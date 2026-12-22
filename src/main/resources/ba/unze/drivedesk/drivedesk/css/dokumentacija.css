@@ -10,17 +10,23 @@
 
 /* ========== HERO HEADER BANNER ========== */
 .hero-banner {
-    -fx-background-color: linear-gradient(to bottom right, #0B1120, #17203A, #2E2A72);
-    -fx-background-radius: 18px;
+    -fx-background-color: linear-gradient(to right, #0f172a, #1e1b4b, #312e81);
+    -fx-background-radius: 16px;
     -fx-border-color: rgba(165, 180, 252, 0.28);
-    -fx-border-radius: 18px;
+    -fx-border-radius: 16px;
     -fx-border-width: 1px;
     -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.26), 24, 0, 0, 8);
 }
 
+.doc-action-btn { -fx-background-radius: 999px; -fx-border-radius: 999px; -fx-padding: 5px 10px; -fx-font-size: 10px; -fx-font-weight: bold; -fx-cursor: hand; }
+.doc-action-btn:hover { -fx-effect: dropshadow(gaussian, rgba(30,41,59,0.18), 8, 0, 0, 2); }
+
 .hero-banner-content {
     -fx-padding: 24px 28px;
 }
+
+.candidate-selected { -fx-border-color: #6366F1; -fx-background-color: linear-gradient(to right, #EEF2FF, #FFFFFF); -fx-effect: dropshadow(gaussian, rgba(79,70,229,0.20), 12, 0, 0, 3); }
+.candidate-item .progress-bar { -fx-pref-height: 6px; }
 
 .hero-icon-emblem {
     -fx-min-width: 58px;
@@ -53,6 +59,9 @@
     -fx-font-size: 13px;
     -fx-text-fill: #CBD5E1;
 }
+
+.hero-kicker { -fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #A5B4FC; }
+.hero-tag { -fx-background-color: rgba(255,255,255,0.10); -fx-background-radius: 999px; -fx-padding: 4px 9px; -fx-font-size: 10px; -fx-text-fill: #E0E7FF; }
 
 .hero-count-chip {
     -fx-background-color: rgba(255, 255, 255, 0.14);

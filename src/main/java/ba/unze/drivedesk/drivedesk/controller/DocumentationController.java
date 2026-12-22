@@ -24,6 +24,9 @@ import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
 import javafx.animation.PauseTransition;
 import javafx.animation.ScaleTransition;
+import javafx.animation.Timeline;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
@@ -159,12 +162,20 @@ public class DocumentationController {
 
     // Candidate Documentation View
     @FXML private VBox candidateDocsView;
+    @FXML private HBox candidateSplitRow;
+    @FXML private VBox candidateListPane;
+    @FXML private VBox candidateDetailPane;
+    @FXML private Label candidateListHeadingLabel;
     @FXML private Label totalLabel;
     @FXML private Label completeLabel;
     @FXML private Label incompleteLabel;
     @FXML private Label missingLabel;
     @FXML private TextField searchField;
     @FXML private ComboBox<String> statusFilter;
+    @FXML private Button allDocsFilterButton;
+    @FXML private Button medicalDocsFilterButton;
+    @FXML private Button incompleteDocsFilterButton;
+    @FXML private Button completeDocsFilterButton;
     @FXML private VBox candidatesList;
     @FXML private Label listCountLabel;
     @FXML private Label candidateAvatarLabel;
@@ -222,6 +233,8 @@ public class DocumentationController {
 
     @FXML
     private void initialize() {
+        HelloApplication.enhanceButtons(pageContent);
+        HelloApplication.enhanceButtons(documentOverlay);
         if (documentOverlay != null) {
             documentOverlay.setVisible(false);
             documentOverlay.setManaged(false);
@@ -243,6 +256,10 @@ public class DocumentationController {
         configureFormControls();
         configureCandidateFilters();
         configureHoverEffects();
+        if (candidateSplitRow != null && candidateListPane != null) {
+            candidateSplitRow.widthProperty().addListener((obs, oldWidth, newWidth) ->
+                    candidateListPane.setPrefWidth(Math.max(240, newWidth.doubleValue() - 12) * 0.30));
+        }
 
         switchToRepositoryTabImmediate();
         loadRepositoryData();
@@ -265,6 +282,7 @@ public class DocumentationController {
     }
 
     private void applyRolePermissions() {
+        if (candidateListHeadingLabel != null) candidateListHeadingLabel.setText(isAdmin ? "Svi kandidati" : "Moji kandidati");
         if (addDocumentButton != null) {
             addDocumentButton.setVisible(canManageDocs);
             addDocumentButton.setManaged(canManageDocs);
@@ -496,25 +514,39 @@ public class DocumentationController {
                 });
                 editBtn.setOnAction(e -> {
                     Document doc = getTableRow() == null ? null : getTableRow().getItem();
-                    if (doc != null && canManageDocs) openEditDocumentOverlay(doc);
+                    if (doc != null && canEditDocument(doc)) openEditDocumentOverlay(doc);
                 });
                 deleteBtn.setOnAction(e -> {
                     Document doc = getTableRow() == null ? null : getTableRow().getItem();
-                    if (doc != null && canManageDocs) openDeleteConfirmOverlay(doc);
+                    if (doc != null && canEditDocument(doc)) openDeleteConfirmOverlay(doc);
                 });
 
                 box.getChildren().addAll(openBtn, downloadBtn);
                 if (canManageDocs) {
                     box.getChildren().addAll(editBtn, deleteBtn);
                 }
+                HelloApplication.enhanceButtons(box);
             }
 
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
-                setGraphic(empty || getTableRow() == null || getTableRow().getItem() == null ? null : box);
+                Document doc = getTableRow() == null ? null : getTableRow().getItem();
+                boolean editable = doc != null && canEditDocument(doc);
+                editBtn.setVisible(editable);
+                editBtn.setManaged(editable);
+                deleteBtn.setVisible(editable);
+                deleteBtn.setManaged(editable);
+                setGraphic(empty || doc == null ? null : box);
             }
         });
+    }
+
+    private boolean canEditDocument(Document doc) {
+        if (doc == null || !canManageDocs) return false;
+        if (isAdmin) return true;
+        return currentInstructorId != null && doc.getInstructorId() != null
+                && currentInstructorId.equals(doc.getInstructorId());
     }
 
     private void configureFormControls() {
@@ -550,6 +582,26 @@ public class DocumentationController {
         }
     }
 
+    @FXML private void filterAllCandidateDocs() { setCandidateFilter("Sva dokumentacija"); }
+    @FXML private void filterMissingMedicalDocs() { setCandidateFilter("Fali ljekarsko"); }
+    @FXML private void filterIncompleteCandidateDocs() { setCandidateFilter("Nepotpuna"); }
+    @FXML private void filterCompleteCandidateDocs() { setCandidateFilter("Kompletna"); }
+
+    private void setCandidateFilter(String filter) {
+        if (statusFilter != null) statusFilter.setValue(filter);
+        Button selected = switch (filter) {
+            case "Fali ljekarsko" -> medicalDocsFilterButton;
+            case "Nepotpuna" -> incompleteDocsFilterButton;
+            case "Kompletna" -> completeDocsFilterButton;
+            default -> allDocsFilterButton;
+        };
+        for (Button button : List.of(allDocsFilterButton, medicalDocsFilterButton, incompleteDocsFilterButton, completeDocsFilterButton)) {
+            if (button != null) button.getStyleClass().remove("tab-active");
+        }
+        if (selected != null && !selected.getStyleClass().contains("tab-active")) selected.getStyleClass().add("tab-active");
+        renderCandidatesList();
+    }
+
     private void configureHoverEffects() {
         attachButtonHover(addDocumentButton);
         attachButtonHover(checkEmailsButton);
@@ -575,7 +627,7 @@ public class DocumentationController {
         if (kpiCardsRow != null) {
             List<Node> kpis = kpiCardsRow.getChildren();
             for (int i = 0; i < kpis.size(); i++) {
-                animateFadeSlideIn(kpis.get(i), 80L + i * 55L);
+                animateFadeSlideIn(kpis.get(i), 80L + i * 60L);
             }
         }
     }
@@ -1294,6 +1346,9 @@ public class DocumentationController {
                         || (c.getJmbg() != null && c.getJmbg().contains(query)))
                 .filter(c -> {
                     if ("Kompletna".equals(filter)) return c.isComplete();
+                    if ("Fali ljekarsko".equals(filter)) return c.getItems().stream()
+                            .anyMatch(item -> !item.isSubmitted() && item.getDocumentName() != null
+                                    && item.getDocumentName().toLowerCase(BS_LOCALE).contains("ljekarsko"));
                     if ("Nepotpuna".equals(filter) || "Nedostaje".equals(filter)) return !c.isComplete();
                     return true;
                 })
@@ -1307,8 +1362,7 @@ public class DocumentationController {
         } else {
             int idx = 0;
             for (CandidateDocumentSummary summary : filtered) {
-                HBox item = new HBox(10);
-                item.setAlignment(Pos.CENTER_LEFT);
+                VBox item = new VBox(5);
                 item.getStyleClass().add("candidate-item");
                 if (selectedCandidateSummary != null
                         && selectedCandidateSummary.getCandidateId() == summary.getCandidateId()) {
@@ -1329,7 +1383,18 @@ public class DocumentationController {
                 Label countPill = new Label(summary.getSubmittedCount() + " / " + summary.getTotalCount());
                 countPill.getStyleClass().addAll("pill", summary.isComplete() ? "pill-green" : "pill-orange");
 
-                item.getChildren().addAll(avatar, textBox, countPill);
+                HBox line = new HBox(10, avatar, textBox, countPill);
+                line.setAlignment(Pos.CENTER_LEFT);
+                ProgressBar progress = new ProgressBar(summary.getTotalCount() == 0 ? 0
+                        : (double) summary.getSubmittedCount() / summary.getTotalCount());
+                double progressTarget = summary.getTotalCount() == 0 ? 0
+                        : (double) summary.getSubmittedCount() / summary.getTotalCount();
+                progress.setProgress(0);
+                progress.setMaxWidth(Double.MAX_VALUE);
+                item.getChildren().addAll(line, progress);
+                attachCardHover(item);
+                new Timeline(new KeyFrame(Duration.ZERO, new KeyValue(progress.progressProperty(), 0.0)),
+                        new KeyFrame(Duration.millis(420), new KeyValue(progress.progressProperty(), progressTarget, SPRING_OUT))).play();
                 item.setOnMouseClicked(e -> {
                     selectCandidateSummary(summary);
                     renderCandidatesList();
@@ -1346,13 +1411,23 @@ public class DocumentationController {
         candidateAvatarLabel.setText(summary.getInitials());
         candidateNameLabel.setText(summary.getFullName());
         candidateInfoLabel.setText("JMBG: " + (summary.getJmbg() != null ? summary.getJmbg() : "—"));
+        try {
+            Optional<Candidate> candidate = candidateDAO.findById(summary.getCandidateId());
+            if (candidate.isPresent() && candidate.get().getPhone() != null && !candidate.get().getPhone().isBlank()) {
+                candidateInfoLabel.setText(candidateInfoLabel.getText() + "  •  Telefon: " + candidate.get().getPhone());
+            }
+        } catch (DAOException ignored) { }
 
         int submitted = summary.getSubmittedCount();
         int total = summary.getTotalCount();
         docCountLabel.setText(submitted + " / " + total + " dokumenata");
         docCountLabel.getStyleClass().removeAll("pill-gray", "pill-green", "pill-orange");
         docCountLabel.getStyleClass().add(summary.isComplete() ? "pill-green" : "pill-orange");
-        docProgress.setProgress(total > 0 ? (double) submitted / total : 0.0);
+        Timeline progressAnimation = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(docProgress.progressProperty(), docProgress.getProgress())),
+                new KeyFrame(Duration.millis(420), new KeyValue(docProgress.progressProperty(), total > 0 ? (double) submitted / total : 0.0, SPRING_OUT))
+        );
+        progressAnimation.play();
 
         checklistContainer.getChildren().clear();
         int idx = 0;

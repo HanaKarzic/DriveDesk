@@ -6,14 +6,13 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Arc?>
 <?import javafx.scene.shape.Circle?>
 <?import javafx.scene.shape.Line?>
-<?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.shape.SVGPath?>
 
 <StackPane xmlns="http://javafx.com/javafx"
@@ -27,7 +26,7 @@
     <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" styleClass="statistics-scroll">
         <VBox fx:id="bentoRoot" styleClass="statistics-body" spacing="12" maxWidth="Infinity">
 
-            <!-- RED 1: HERO BANNER + UI-ONLY PERIOD FILTER -->
+            <!-- RED 1: HERO BANNER + PERIOD FILTER -->
             <StackPane fx:id="heroBannerCard" styleClass="hero-banner">
                 <Pane mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity">
                     <Circle fx:id="heroAmbientOrb" radius="135" layoutX="260" layoutY="34" styleClass="hero-ambient-orb"/>
@@ -38,24 +37,23 @@
 
                 <HBox alignment="CENTER_LEFT" spacing="12" styleClass="hero-banner-content">
                     <HBox alignment="CENTER_LEFT" spacing="12" HBox.hgrow="ALWAYS" minWidth="0">
-                    <StackPane styleClass="hero-icon-emblem">
-                        <SVGPath content="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                                 styleClass="hero-emblem-svg" scaleX="0.92" scaleY="0.92"/>
-                    </StackPane>
+                        <StackPane styleClass="hero-icon-emblem">
+                            <SVGPath content="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                                     styleClass="hero-emblem-svg" scaleX="0.92" scaleY="0.92"/>
+                        </StackPane>
 
-                    <VBox spacing="3" minWidth="0">
-                        <HBox alignment="CENTER_LEFT" spacing="10">
-                            <Label text="Statistika i analitika" styleClass="hero-title"/>
-                            <Label text="ADMIN" styleClass="hero-role-chip"/>
-                        </HBox>
-                        <Label text="Pregled ključnih pokazatelja poslovanja, prolaznosti i finansijske strukture"
-                               styleClass="hero-subtitle" wrapText="true"/>
-                    </VBox>
-
+                        <VBox spacing="3" minWidth="0">
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Label fx:id="statisticsTitleLabel" text="Statistika i analitika" styleClass="hero-title"/>
+                                <Label fx:id="roleChipLabel" text="ADMIN" styleClass="hero-role-chip"/>
+                            </HBox>
+                            <Label fx:id="heroSubtitleLabel"
+                                   text="Pregled ključnih pokazatelja poslovanja, prolaznosti i finansijske strukture"
+                                   styleClass="hero-subtitle" wrapText="true"/>
+                        </VBox>
                     </HBox>
                     <Region HBox.hgrow="ALWAYS"/>
 
-                    <!-- UI-only vremenski filter dugmad -->
                     <HBox spacing="4" alignment="CENTER" styleClass="period-filter-strip">
                         <Button fx:id="periodMonthButton"
                                 text="Ovaj mjesec"
@@ -77,7 +75,7 @@
                 </HBox>
             </StackPane>
 
-            <!-- RED 2: 4 ČISTE EXECUTIVE ELEVATED KPI KARTICE (neutralni placeholderi) -->
+            <!-- RED 2: 4 KPI KARTICE -->
             <HBox spacing="14" styleClass="kpi-row">
 
                 <!-- KPI 1: UKUPNA ZARADA -->
@@ -85,17 +83,17 @@
                            HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
                     <VBox styleClass="kpi-card-inner" spacing="6">
                         <HBox alignment="CENTER_LEFT">
-                            <Label text="UKUPNA ZARADA" styleClass="kpi-label"/>
+                            <Label text="UKUPNA NAPLATA" styleClass="kpi-label"/>
                             <Region HBox.hgrow="ALWAYS"/>
                             <StackPane styleClass="kpi-icon-circle, kpi-well-indigo">
                                 <SVGPath content="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 1v8m0 0v1"
                                          styleClass="kpi-svg-indigo" scaleX="0.72" scaleY="0.72"/>
                             </StackPane>
                         </HBox>
-                        <Label text="0,00 KM" styleClass="kpi-number"/>
+                        <Label fx:id="kpiRevenueValueLabel" text="0,00 KM" styleClass="kpi-number"/>
                         <HBox alignment="CENTER_LEFT" spacing="8">
-                            <Label text="—" styleClass="kpi-neutral-pill"/>
-                            <Label text="Čeka podatke o uplatama" styleClass="kpi-description"/>
+                            <Label fx:id="kpiRevenuePillLabel" text="0 uplata" styleClass="kpi-neutral-pill"/>
+                            <Label fx:id="kpiRevenueDescLabel" text="U odabranom periodu" styleClass="kpi-description"/>
                         </HBox>
                     </VBox>
                 </StackPane>
@@ -112,10 +110,10 @@
                                          styleClass="kpi-svg-slate" scaleX="0.68" scaleY="0.68"/>
                             </StackPane>
                         </HBox>
-                        <Label text="0" styleClass="kpi-number"/>
+                        <Label fx:id="kpiCandidatesValueLabel" text="0" styleClass="kpi-number"/>
                         <HBox alignment="CENTER_LEFT" spacing="8">
-                            <Label text="0 ukupno" styleClass="kpi-neutral-pill"/>
-                            <Label text="Nema učitanih kandidata" styleClass="kpi-description"/>
+                            <Label fx:id="kpiCandidatesPillLabel" text="0 ukupno" styleClass="kpi-neutral-pill"/>
+                            <Label fx:id="kpiCandidatesDescLabel" text="0 završenih obuka" styleClass="kpi-description"/>
                         </HBox>
                     </VBox>
                 </StackPane>
@@ -132,10 +130,10 @@
                                          styleClass="kpi-svg-indigo" scaleX="0.72" scaleY="0.72"/>
                             </StackPane>
                         </HBox>
-                        <Label text="0" styleClass="kpi-number"/>
+                        <Label fx:id="kpiLessonsValueLabel" text="0" styleClass="kpi-number"/>
                         <HBox alignment="CENTER_LEFT" spacing="8">
-                            <Label text="—" styleClass="kpi-neutral-pill"/>
-                            <Label text="0 teorija • 0 vožnja" styleClass="kpi-description"/>
+                            <Label fx:id="kpiLessonsPillLabel" text="0 zakazano" styleClass="kpi-neutral-pill"/>
+                            <Label fx:id="kpiLessonsDescLabel" text="0 teorija • 0 vožnja" styleClass="kpi-description"/>
                         </HBox>
                     </VBox>
                 </StackPane>
@@ -152,24 +150,24 @@
                                          styleClass="kpi-svg-emerald" scaleX="0.72" scaleY="0.72"/>
                             </StackPane>
                         </HBox>
-                        <Label text="0,0%" styleClass="kpi-number"/>
+                        <Label fx:id="kpiPassRateValueLabel" text="0,0%" styleClass="kpi-number"/>
                         <HBox alignment="CENTER_LEFT" spacing="8">
-                            <Label text="0 položeno" styleClass="kpi-neutral-pill"/>
-                            <Label text="od 0 ocijenjenih ispita" styleClass="kpi-description"/>
+                            <Label fx:id="kpiPassRatePillLabel" text="0 položeno" styleClass="kpi-neutral-pill"/>
+                            <Label fx:id="kpiPassRateDescLabel" text="od 0 ocijenjenih ispita" styleClass="kpi-description"/>
                         </HBox>
                     </VBox>
                 </StackPane>
 
             </HBox>
 
-            <!-- RED 3: BENTO GRAFIKONI (60% LIJEVO / 40% DESNO — ČISTI WIREFRAME) -->
+            <!-- RED 3: BENTO GRAFIKONI -->
             <GridPane fx:id="chartsRow" hgap="16">
                 <columnConstraints>
                     <ColumnConstraints percentWidth="60" minWidth="0"/>
                     <ColumnConstraints percentWidth="40" minWidth="0"/>
                 </columnConstraints>
 
-                <!-- LIJEVO: MJESEČNI PREGLED PRIHODA (WIREFRAME) -->
+                <!-- LIJEVO: MJESEČNI PREGLED PRIHODA -->
                 <VBox fx:id="revenueChartCard" styleClass="bento-card" spacing="12" GridPane.columnIndex="0" minHeight="325">
                     <HBox alignment="CENTER_LEFT" spacing="10" styleClass="bento-card-header-strip">
                         <StackPane styleClass="card-badge-icon, card-badge-indigo">
@@ -178,10 +176,10 @@
                         </StackPane>
                         <VBox spacing="2">
                             <Label text="Mjesečni pregled prihoda (KM)" styleClass="card-title"/>
-                            <Label text="Vizuelni raspored naplate po mjesecima" styleClass="card-subtitle"/>
+                            <Label text="Zadnjih 6 mjeseci evidentiranih uplata" styleClass="card-subtitle"/>
                         </VBox>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="0,00 KM" styleClass="header-chip"/>
+                        <Label fx:id="revenueChartChipLabel" text="0,00 KM" styleClass="header-chip"/>
                     </HBox>
 
                     <StackPane VBox.vgrow="ALWAYS" styleClass="chart-wireframe-box">
@@ -192,38 +190,13 @@
                             <Line endX="480" styleClass="wireframe-grid-line"/>
                         </VBox>
 
-                        <HBox alignment="BOTTOM_CENTER" spacing="24" styleClass="wireframe-bars-row">
-                            <VBox alignment="BOTTOM_CENTER" spacing="6">
-                                <Rectangle width="34" height="58" arcWidth="8" arcHeight="8" styleClass="wireframe-bar-slot"/>
-                                <Label text="Jan" styleClass="wireframe-axis-label"/>
-                            </VBox>
-                            <VBox alignment="BOTTOM_CENTER" spacing="6">
-                                <Rectangle width="34" height="82" arcWidth="8" arcHeight="8" styleClass="wireframe-bar-slot"/>
-                                <Label text="Feb" styleClass="wireframe-axis-label"/>
-                            </VBox>
-                            <VBox alignment="BOTTOM_CENTER" spacing="6">
-                                <Rectangle width="34" height="68" arcWidth="8" arcHeight="8" styleClass="wireframe-bar-slot"/>
-                                <Label text="Mar" styleClass="wireframe-axis-label"/>
-                            </VBox>
-                            <VBox alignment="BOTTOM_CENTER" spacing="6">
-                                <Rectangle width="34" height="96" arcWidth="8" arcHeight="8" styleClass="wireframe-bar-slot"/>
-                                <Label text="Apr" styleClass="wireframe-axis-label"/>
-                            </VBox>
-                            <VBox alignment="BOTTOM_CENTER" spacing="6">
-                                <Rectangle width="34" height="74" arcWidth="8" arcHeight="8" styleClass="wireframe-bar-slot"/>
-                                <Label text="Maj" styleClass="wireframe-axis-label"/>
-                            </VBox>
-                            <VBox alignment="BOTTOM_CENTER" spacing="6">
-                                <Rectangle width="34" height="110" arcWidth="8" arcHeight="8" styleClass="wireframe-bar-slot"/>
-                                <Label text="Jun" styleClass="wireframe-axis-label"/>
-                            </VBox>
-                        </HBox>
+                        <HBox fx:id="revenueBarsContainer" alignment="BOTTOM_CENTER" spacing="24" styleClass="wireframe-bars-row"/>
 
-                        <Label text="Prikaz spreman za povezivanje sa podacima" styleClass="wireframe-notice-pill"/>
+                        <Label fx:id="revenueEmptyPill" text="Nema uplata u odabranom periodu" styleClass="wireframe-notice-pill" visible="false" managed="false"/>
                     </StackPane>
                 </VBox>
 
-                <!-- DESNO: PROLAZNOST PO TIPU ISPITA (WIREFRAME) -->
+                <!-- DESNO: PROLAZNOST PO TIPU ISPITA -->
                 <VBox fx:id="examChartCard" styleClass="bento-card" spacing="12" GridPane.columnIndex="1" minHeight="325">
                     <HBox alignment="CENTER_LEFT" spacing="10" styleClass="bento-card-header-strip">
                         <StackPane styleClass="card-badge-icon, card-badge-emerald">
@@ -235,13 +208,17 @@
                             <Label text="Struktura ishoda po kategoriji testa" styleClass="card-subtitle"/>
                         </VBox>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="0 ocijenjenih" styleClass="header-chip"/>
+                        <Label fx:id="examChartChipLabel" text="0 ocijenjenih" styleClass="header-chip"/>
                     </HBox>
 
                     <StackPane VBox.vgrow="ALWAYS" minHeight="145">
-                        <Circle radius="54" styleClass="wireframe-donut-ring"/>
+                        <Circle radius="54" styleClass="donut-track-ring"/>
+                        <Arc fx:id="theoryPassArc" radiusX="54" radiusY="54" startAngle="90" length="0" type="OPEN" styleClass="donut-segment, donut-segment-theory"/>
+                        <Arc fx:id="firstAidPassArc" radiusX="54" radiusY="54" startAngle="90" length="0" type="OPEN" styleClass="donut-segment, donut-segment-firstaid"/>
+                        <Arc fx:id="practicalPassArc" radiusX="54" radiusY="54" startAngle="90" length="0" type="OPEN" styleClass="donut-segment, donut-segment-practical"/>
+                        <Circle radius="40" styleClass="donut-center-hole"/>
                         <VBox alignment="CENTER" spacing="1">
-                            <Label text="0%" styleClass="wireframe-donut-value"/>
+                            <Label fx:id="donutValueLabel" text="0%" styleClass="wireframe-donut-value"/>
                             <Label text="Prolaznost" styleClass="wireframe-donut-caption"/>
                         </VBox>
                     </StackPane>
@@ -251,32 +228,33 @@
                             <Region styleClass="pie-legend-dot, dot-indigo"/>
                             <Label text="Teorija (Testovi)" styleClass="pie-legend-label"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Label text="0 / 0 (—)" styleClass="pie-legend-meta"/>
+                            <Label fx:id="theoryStatsLabel" text="0 / 0 (—)" styleClass="pie-legend-meta"/>
                         </HBox>
                         <HBox alignment="CENTER_LEFT" spacing="8" styleClass="pie-legend-row">
                             <Region styleClass="pie-legend-dot, dot-emerald"/>
                             <Label text="Prva pomoć" styleClass="pie-legend-label"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Label text="0 / 0 (—)" styleClass="pie-legend-meta"/>
+                            <Label fx:id="firstAidStatsLabel" text="0 / 0 (—)" styleClass="pie-legend-meta"/>
                         </HBox>
                         <HBox alignment="CENTER_LEFT" spacing="8" styleClass="pie-legend-row">
                             <Region styleClass="pie-legend-dot, dot-slate"/>
                             <Label text="Vožnja (Praktični dio)" styleClass="pie-legend-label"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Label text="0 / 0 (—)" styleClass="pie-legend-meta"/>
+                            <Label fx:id="practicalStatsLabel" text="0 / 0 (—)" styleClass="pie-legend-meta"/>
                         </HBox>
                     </VBox>
+                    <Label fx:id="examFocusLabel" text="Fokus: Nema dovoljno podataka za preporuku." wrapText="true" styleClass="exam-focus-notice"/>
                 </VBox>
             </GridPane>
 
-            <!-- RED 4: OPERATIVNA I FINANSIJSKA ANALITIKA (50% / 50% — ČISTI WIREFRAME) -->
+            <!-- RED 4: OPERATIVNA I FINANSIJSKA ANALITIKA -->
             <GridPane fx:id="bottomRow" hgap="16">
                 <columnConstraints>
                     <ColumnConstraints percentWidth="50" minWidth="0"/>
                     <ColumnConstraints percentWidth="50" minWidth="0"/>
                 </columnConstraints>
 
-                <!-- LIJEVO: PREGLED PO INSTRUKTORIMA (WIREFRAME) -->
+                <!-- LIJEVO: PREGLED PO INSTRUKTORIMA -->
                 <VBox fx:id="instructorSectionCard" styleClass="bento-card" spacing="12" GridPane.columnIndex="0">
                     <HBox alignment="CENTER_LEFT" spacing="10" styleClass="bento-card-header-strip">
                         <StackPane styleClass="card-badge-icon, card-badge-indigo">
@@ -285,58 +263,16 @@
                         </StackPane>
                         <VBox spacing="2">
                             <Label text="Pregled po instruktorima" styleClass="card-title"/>
-                            <Label text="Struktura prikaza kandidata, časova i prolaznosti" styleClass="card-subtitle"/>
+                            <Label text="Aktivni kandidati, održani časovi i prolaznost" styleClass="card-subtitle"/>
                         </VBox>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="0 instruktora" styleClass="header-chip"/>
+                        <Label fx:id="instructorCountChipLabel" text="0 instruktora" styleClass="header-chip"/>
                     </HBox>
 
-                    <VBox spacing="9">
-                        <VBox styleClass="instructor-row-card" spacing="8">
-                            <HBox alignment="CENTER_LEFT" spacing="10">
-                                <StackPane styleClass="avatar-circle, avatar-wireframe">
-                                    <Label text="—" styleClass="avatar-text-muted"/>
-                                </StackPane>
-                                <VBox spacing="2" HBox.hgrow="ALWAYS">
-                                    <Label text="Slot instruktora #1" styleClass="instructor-name"/>
-                                    <Label text="0 aktivnih kandidata · 0 održanih časova" styleClass="instructor-meta"/>
-                                </VBox>
-                                <Label text="— %" styleClass="instructor-rate-pill"/>
-                            </HBox>
-                            <ProgressBar progress="0" maxWidth="Infinity" styleClass="stat-progress"/>
-                        </VBox>
-
-                        <VBox styleClass="instructor-row-card" spacing="8">
-                            <HBox alignment="CENTER_LEFT" spacing="10">
-                                <StackPane styleClass="avatar-circle, avatar-wireframe">
-                                    <Label text="—" styleClass="avatar-text-muted"/>
-                                </StackPane>
-                                <VBox spacing="2" HBox.hgrow="ALWAYS">
-                                    <Label text="Slot instruktora #2" styleClass="instructor-name"/>
-                                    <Label text="0 aktivnih kandidata · 0 održanih časova" styleClass="instructor-meta"/>
-                                </VBox>
-                                <Label text="— %" styleClass="instructor-rate-pill"/>
-                            </HBox>
-                            <ProgressBar progress="0" maxWidth="Infinity" styleClass="stat-progress"/>
-                        </VBox>
-
-                        <VBox styleClass="instructor-row-card" spacing="8">
-                            <HBox alignment="CENTER_LEFT" spacing="10">
-                                <StackPane styleClass="avatar-circle, avatar-wireframe">
-                                    <Label text="—" styleClass="avatar-text-muted"/>
-                                </StackPane>
-                                <VBox spacing="2" HBox.hgrow="ALWAYS">
-                                    <Label text="Slot instruktora #3" styleClass="instructor-name"/>
-                                    <Label text="0 aktivnih kandidata · 0 održanih časova" styleClass="instructor-meta"/>
-                                </VBox>
-                                <Label text="— %" styleClass="instructor-rate-pill"/>
-                            </HBox>
-                            <ProgressBar progress="0" maxWidth="Infinity" styleClass="stat-progress"/>
-                        </VBox>
-                    </VBox>
+                    <VBox fx:id="instructorListContainer" spacing="9"/>
                 </VBox>
 
-                <!-- DESNO: FINANSIJSKA STRUKTURA PRIHODA (WIREFRAME) -->
+                <!-- DESNO: FINANSIJSKA STRUKTURA PRIHODA -->
                 <VBox fx:id="financialSectionCard" styleClass="bento-card" spacing="12" GridPane.columnIndex="1">
                     <HBox alignment="CENTER_LEFT" spacing="10" styleClass="bento-card-header-strip">
                         <StackPane styleClass="card-badge-icon, card-badge-slate">
@@ -345,59 +281,59 @@
                         </StackPane>
                         <VBox spacing="2">
                             <Label text="Finansijska struktura prihoda" styleClass="card-title"/>
-                            <Label text="Pregled ukupne zarade i kanala naplate" styleClass="card-subtitle"/>
+                            <Label text="Ugovorena vrijednost, naplata i kanali plaćanja" styleClass="card-subtitle"/>
                         </VBox>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="0,0% naplaćeno" styleClass="header-chip"/>
+                        <Label fx:id="collectionRateChipLabel" text="0,0% naplaćeno" styleClass="header-chip"/>
                     </HBox>
 
                     <VBox styleClass="tuition-hero-box" spacing="10">
                         <HBox spacing="12">
                             <VBox spacing="2" HBox.hgrow="ALWAYS">
-                                <Label text="UKUPNA ZARADA" styleClass="tuition-metric-label"/>
-                                <Label text="0,00 KM" styleClass="tuition-metric-value"/>
+                                <Label text="UGOVORENO" styleClass="tuition-metric-label"/>
+                                <Label fx:id="contractedAmountLabel" text="0,00 KM" styleClass="tuition-metric-value"/>
                             </VBox>
                             <VBox spacing="2" HBox.hgrow="ALWAYS">
                                 <Label text="NAPLAĆENO" styleClass="tuition-metric-label"/>
-                                <Label text="0,00 KM" styleClass="tuition-metric-collected"/>
+                                <Label fx:id="collectedAmountLabel" text="0,00 KM" styleClass="tuition-metric-collected"/>
                             </VBox>
                             <VBox spacing="2" HBox.hgrow="ALWAYS">
                                 <Label text="PREOSTALO" styleClass="tuition-metric-label"/>
-                                <Label text="0,00 KM" styleClass="tuition-metric-muted"/>
+                                <Label fx:id="remainingAmountLabel" text="0,00 KM" styleClass="tuition-metric-muted"/>
                             </VBox>
                         </HBox>
-                        <ProgressBar progress="0" maxWidth="Infinity" styleClass="stat-progress"/>
+                        <ProgressBar fx:id="collectionProgressBar" progress="0" maxWidth="Infinity" styleClass="stat-progress"/>
                     </VBox>
 
                     <VBox spacing="8">
                         <VBox styleClass="method-breakdown-row" spacing="6">
                             <HBox alignment="CENTER_LEFT" spacing="8">
                                 <Label text="Gotovina" styleClass="method-pill, method-pill-neutral"/>
-                                <Label text="0 uplata" styleClass="method-count-text"/>
+                                <Label fx:id="cashCountLabel" text="0 uplata" styleClass="method-count-text"/>
                                 <Region HBox.hgrow="ALWAYS"/>
-                                <Label text="0,00 KM" styleClass="method-amount-label"/>
+                                <Label fx:id="cashAmountLabel" text="0,00 KM" styleClass="method-amount-label"/>
                             </HBox>
-                            <ProgressBar progress="0" maxWidth="Infinity" styleClass="stat-progress"/>
+                            <ProgressBar fx:id="cashProgressBar" progress="0" maxWidth="Infinity" styleClass="stat-progress"/>
                         </VBox>
 
                         <VBox styleClass="method-breakdown-row" spacing="6">
                             <HBox alignment="CENTER_LEFT" spacing="8">
-                                <Label text="Žiralno" styleClass="method-pill, method-pill-indigo"/>
-                                <Label text="0 uplata" styleClass="method-count-text"/>
+                                <Label text="Žiralno / Banka" styleClass="method-pill, method-pill-indigo"/>
+                                <Label fx:id="bankCountLabel" text="0 uplata" styleClass="method-count-text"/>
                                 <Region HBox.hgrow="ALWAYS"/>
-                                <Label text="0,00 KM" styleClass="method-amount-label"/>
+                                <Label fx:id="bankAmountLabel" text="0,00 KM" styleClass="method-amount-label"/>
                             </HBox>
-                            <ProgressBar progress="0" maxWidth="Infinity" styleClass="stat-progress"/>
+                            <ProgressBar fx:id="bankProgressBar" progress="0" maxWidth="Infinity" styleClass="stat-progress"/>
                         </VBox>
 
                         <VBox styleClass="method-breakdown-row" spacing="6">
                             <HBox alignment="CENTER_LEFT" spacing="8">
-                                <Label text="Kartica" styleClass="method-pill, method-pill-slate"/>
-                                <Label text="0 uplata" styleClass="method-count-text"/>
+                                <Label text="Kartica / Ostalo" styleClass="method-pill, method-pill-slate"/>
+                                <Label fx:id="cardCountLabel" text="0 uplata" styleClass="method-count-text"/>
                                 <Region HBox.hgrow="ALWAYS"/>
-                                <Label text="0,00 KM" styleClass="method-amount-label"/>
+                                <Label fx:id="cardAmountLabel" text="0,00 KM" styleClass="method-amount-label"/>
                             </HBox>
-                            <ProgressBar progress="0" maxWidth="Infinity" styleClass="stat-progress"/>
+                            <ProgressBar fx:id="cardProgressBar" progress="0" maxWidth="Infinity" styleClass="stat-progress"/>
                         </VBox>
                     </VBox>
                 </VBox>

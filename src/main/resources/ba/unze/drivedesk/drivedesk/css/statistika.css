@@ -82,6 +82,8 @@
     -fx-text-fill: #C7D2FE;
 }
 
+.exam-focus-notice { -fx-background-color: #FFFBEB; -fx-background-radius: 9px; -fx-border-color: #FDE68A; -fx-border-radius: 9px; -fx-padding: 8px 10px; -fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: #92400E; }
+
 .hero-role-chip {
     -fx-background-color: rgba(255, 255, 255, 0.16);
     -fx-border-color: rgba(255, 255, 255, 0.34);
@@ -391,6 +393,12 @@
     -fx-stroke: #E2E8F0;
     -fx-stroke-width: 16px;
 }
+
+.donut-segment { -fx-fill: transparent; -fx-stroke-width: 14px; -fx-stroke-line-cap: butt; }
+.donut-segment-theory { -fx-stroke: #6366F1; }
+.donut-segment-firstaid { -fx-stroke: #10B981; }
+.donut-segment-practical { -fx-stroke: #F59E0B; }
+.donut-center-hole { -fx-fill: #FFFFFF; -fx-stroke: transparent; }
 
 .wireframe-donut-value {
     -fx-font-family: "Consolas", "Segoe UI";
@@ -708,6 +716,10 @@
     -fx-stroke-width: 14px;
     -fx-stroke-line-cap: round;
 }
+
+.revenue-bar-fill, .revenue-bar-fill-active { -fx-fill: linear-gradient(to top, #4f46e5, #818cf8); -fx-arc-width: 9px; -fx-arc-height: 9px; }
+.revenue-bar-fill-active { -fx-fill: linear-gradient(to top, #4338ca, #a5b4fc); }
+.revenue-bar-value { -fx-min-width: 70px; -fx-pref-width: 70px; -fx-alignment: center; -fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #334155; }
 
 .avatar-live-indigo {
     -fx-background-color: linear-gradient(to bottom right, #4F46E5, #7C3AED);

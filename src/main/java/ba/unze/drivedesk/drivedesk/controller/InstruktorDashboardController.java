@@ -131,6 +131,7 @@ public class InstruktorDashboardController {
     @FXML private HBox navExams;
     @FXML private HBox navPayments;
     @FXML private HBox navDocuments;
+    @FXML private HBox navStatistics;
     @FXML private HBox navSettings;
 
     @FXML
@@ -646,6 +647,12 @@ public class InstruktorDashboardController {
     private void showDocuments() {
         setActive(navDocuments);
         loadPage("dokumentacija.fxml");
+    }
+
+    @FXML
+    private void showStatistics() {
+        setActive(navStatistics);
+        loadPage("/ba/unze/drivedesk/drivedesk/statistika.fxml");
     }
 
     @FXML

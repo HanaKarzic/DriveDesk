@@ -61,7 +61,7 @@
         </StackPane>
 
         <!-- VIBRANT GRADIENT KPI SUMMARY STRIP -->
-        <HBox spacing="14" styleClass="statistics-row">
+        <HBox spacing="18" styleClass="statistics-row">
 
             <!-- KPI 1: UKUPNO UPLAĆENO (Emerald/Teal) -->
             <StackPane fx:id="kpiTotalCard" styleClass="kpi-card, kpi-card-emerald"
@@ -214,7 +214,7 @@
         </HBox>
 
         <!-- TABELA UPLATA -->
-        <VBox fx:id="tableCard" styleClass="table-card" spacing="0" VBox.vgrow="ALWAYS">
+        <VBox fx:id="tableCard" styleClass="table-card" spacing="0" VBox.vgrow="ALWAYS" maxHeight="Infinity">
             <HBox styleClass="table-heading" alignment="CENTER_LEFT" spacing="10">
                 <VBox spacing="1">
                     <Label text="Evidentirane uplate" styleClass="section-title"/>
@@ -226,12 +226,12 @@
                 <Label fx:id="paginationInfo" text="Prikazano 0 od 0 uplata" styleClass="pagination-info"/>
             </HBox>
 
-            <TableView fx:id="paymentsTable" styleClass="payments-table" VBox.vgrow="ALWAYS">
+            <TableView fx:id="paymentsTable" styleClass="payments-table" VBox.vgrow="ALWAYS" maxHeight="Infinity">
                 <columnResizePolicy>
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
                 </columnResizePolicy>
                 <columns>
-                    <TableColumn fx:id="candidateColumn" text="KANDIDAT" minWidth="185" prefWidth="215"/>
+                    <TableColumn fx:id="candidateColumn" text="KANDIDAT / JMBG" minWidth="185" prefWidth="215"/>
                     <TableColumn fx:id="instructorColumn" text="INSTRUKTOR" minWidth="125" prefWidth="145"/>
                     <TableColumn fx:id="methodColumn" text="NAČIN" minWidth="92" prefWidth="105"/>
                     <TableColumn fx:id="statusColumn" text="STATUS" minWidth="110" prefWidth="120"/>

@@ -1,5 +1,6 @@
 package ba.unze.drivedesk.drivedesk.controller;
 
+import ba.unze.drivedesk.drivedesk.HelloApplication;
 import ba.unze.drivedesk.drivedesk.dao.CandidateDAO;
 import ba.unze.drivedesk.drivedesk.dao.DAOException;
 import ba.unze.drivedesk.drivedesk.dao.InstructorDAO;
@@ -102,7 +103,9 @@ public class StatisticsController {
     @FXML private StackPane heroBannerCard;
     @FXML private Circle heroAmbientOrb;
     @FXML private Label roleChipLabel;
+    @FXML private Label statisticsTitleLabel;
     @FXML private Label heroSubtitleLabel;
+    @FXML private Label examFocusLabel;
     @FXML private Button periodMonthButton;
     @FXML private Button periodQuarterButton;
     @FXML private Button periodYearButton;
@@ -136,7 +139,9 @@ public class StatisticsController {
 
     @FXML private VBox examChartCard;
     @FXML private Label examChartChipLabel;
-    @FXML private Arc passRateArc;
+    @FXML private Arc theoryPassArc;
+    @FXML private Arc firstAidPassArc;
+    @FXML private Arc practicalPassArc;
     @FXML private Label donutValueLabel;
     @FXML private Label theoryStatsLabel;
     @FXML private Label firstAidStatsLabel;
@@ -167,6 +172,7 @@ public class StatisticsController {
 
     @FXML
     private void initialize() {
+        HelloApplication.enhanceButtons(bentoRoot);
         applyRoundedClip(heroBannerCard, 28);
         applyRoundedClip(kpiRevenueCard, 28);
         applyRoundedClip(kpiCandidatesCard, 28);
@@ -198,8 +204,9 @@ public class StatisticsController {
                             roleChipLabel.getStyleClass().add("role-chip-instructor");
                         }
                     }
+                    if (statisticsTitleLabel != null) statisticsTitleLabel.setText("Moja statistika i rezultati");
                     if (heroSubtitleLabel != null) {
-                        heroSubtitleLabel.setText("Pregled vaših kandidata, održanih časova, prolaznosti i naplate");
+                        heroSubtitleLabel.setText("Live pregled Va\u0161ih kandidata, odr\u017Eanih \u010Dasova, prolaznosti na ispitima i naplate");
                     }
                 }
             } catch (DAOException e) {
@@ -210,48 +217,33 @@ public class StatisticsController {
 
     private void loadData() {
         try {
-            allInstructors = instructorDAO.findAll();
+            allInstructors = isAdmin ? instructorDAO.findAll()
+                    : scopedInstructorId == null ? List.of()
+                    : instructorDAO.findById(scopedInstructorId).map(List::of).orElseGet(List::of);
         } catch (DAOException e) {
             allInstructors = List.of();
         }
         try {
-            allCandidates = (scopedInstructorId != null)
-                    ? candidateDAO.findByInstructorId(scopedInstructorId)
-                    : candidateDAO.findAll();
+            allCandidates = isAdmin ? candidateDAO.findAll()
+                    : scopedInstructorId == null ? List.of() : candidateDAO.findByInstructorId(scopedInstructorId);
         } catch (DAOException e) {
             allCandidates = List.of();
         }
         try {
-            allLessons = (scopedInstructorId != null)
-                    ? lessonDAO.findByInstructorId(scopedInstructorId)
-                    : lessonDAO.findAll();
+            allLessons = isAdmin ? lessonDAO.findAll()
+                    : scopedInstructorId == null ? List.of() : lessonDAO.findByInstructorId(scopedInstructorId);
         } catch (DAOException e) {
             allLessons = List.of();
         }
         try {
-            allExams = (scopedInstructorId != null)
-                    ? examService.findByInstructorId(scopedInstructorId)
-                    : examService.findAll();
+            allExams = isAdmin ? examService.findAll()
+                    : scopedInstructorId == null ? List.of() : examService.findByInstructorId(scopedInstructorId);
         } catch (DAOException e) {
             allExams = List.of();
         }
         try {
-            List<Payment> payments = paymentDAO.findAll();
-            if (scopedInstructorId != null) {
-                Set<Integer> allowedCandidateIds = new HashSet<>();
-                for (Candidate c : allCandidates) {
-                    allowedCandidateIds.add(c.getCandidateId());
-                }
-                List<Payment> scoped = new ArrayList<>();
-                for (Payment p : payments) {
-                    if (allowedCandidateIds.contains(p.getCandidateId())) {
-                        scoped.add(p);
-                    }
-                }
-                allPayments = scoped;
-            } else {
-                allPayments = payments;
-            }
+            allPayments = isAdmin ? paymentDAO.findAll()
+                    : scopedInstructorId == null ? List.of() : paymentDAO.findByInstructorId(scopedInstructorId);
         } catch (DAOException e) {
             allPayments = List.of();
         }
@@ -348,7 +340,9 @@ public class StatisticsController {
         // KPI 1: Revenue
         if (kpiRevenueValueLabel != null) kpiRevenueValueLabel.setText(formatMoney(periodRevenue));
         if (kpiRevenuePillLabel != null) kpiRevenuePillLabel.setText(periodPayments.size() + " uplata");
-        if (kpiRevenueDescLabel != null) kpiRevenueDescLabel.setText(periodLabelText());
+        double collectionPct = totalContracted.compareTo(BigDecimal.ZERO) > 0
+                ? Math.min(100.0, periodRevenue.doubleValue() * 100.0 / totalContracted.doubleValue()) : 0.0;
+        if (kpiRevenueDescLabel != null) kpiRevenueDescLabel.setText(formatPercent(collectionPct) + " ukupno naplaćeno");
 
         // KPI 2: Candidates
         if (kpiCandidatesValueLabel != null) kpiCandidatesValueLabel.setText(String.valueOf(activeCandidates));
@@ -424,6 +418,7 @@ public class StatisticsController {
             valueLabel.getStyleClass().add("revenue-bar-value");
 
             Rectangle bar = new Rectangle(38, barHeight);
+            bar.setHeight(0);
             bar.setArcWidth(8);
             bar.setArcHeight(8);
             if (val.compareTo(BigDecimal.ZERO) > 0) {
@@ -441,6 +436,13 @@ public class StatisticsController {
 
             col.getChildren().addAll(valueLabel, bar, axisLabel);
             revenueBarsContainer.getChildren().add(col);
+            Timeline growBar = new Timeline(
+                    new KeyFrame(Duration.ZERO, new KeyValue(bar.heightProperty(), 0.0), new KeyValue(valueLabel.opacityProperty(), 0.0)),
+                    new KeyFrame(Duration.millis(520), new KeyValue(bar.heightProperty(), barHeight, Interpolator.EASE_OUT),
+                            new KeyValue(valueLabel.opacityProperty(), 1.0, Interpolator.EASE_OUT))
+            );
+            growBar.setDelay(Duration.millis(monthlyTotals.size() * 15L));
+            growBar.play();
         }
     }
 
@@ -451,18 +453,44 @@ public class StatisticsController {
         if (donutValueLabel != null) {
             donutValueLabel.setText(Math.round(passRate) + "%");
         }
-        if (passRateArc != null) {
-            double targetLength = -(passRate / 100.0) * 360.0;
-            Timeline arcAnim = new Timeline(
-                    new KeyFrame(Duration.ZERO, new KeyValue(passRateArc.lengthProperty(), 0.0)),
-                    new KeyFrame(Duration.millis(550), new KeyValue(passRateArc.lengthProperty(), targetLength, Interpolator.EASE_OUT))
-            );
-            arcAnim.play();
-        }
-
         updateExamTypeRow(theoryStatsLabel, exams, ExamType.THEORY);
         updateExamTypeRow(firstAidStatsLabel, exams, ExamType.FIRST_AID);
         updateExamTypeRow(practicalStatsLabel, exams, ExamType.PRACTICAL);
+        int[] passed = new int[3];
+        int[] graded = new int[3];
+        ExamType[] types = {ExamType.THEORY, ExamType.FIRST_AID, ExamType.PRACTICAL};
+        String[] names = {"Teorija (Testovi)", "Prva pomoć", "Vožnja (Praktični dio)"};
+        for (Exam exam : exams) {
+            for (int i = 0; i < types.length; i++) if (exam.getExamType() == types[i]) {
+                if (exam.getStatus() == ExamStatus.PASSED) { passed[i]++; graded[i]++; }
+                else if (exam.getStatus() == ExamStatus.FAILED) graded[i]++;
+            }
+        }
+        Arc[] arcs = {theoryPassArc, firstAidPassArc, practicalPassArc};
+        int totalGraded = Math.max(1, graded[0] + graded[1] + graded[2]);
+        double startAngle = 90.0;
+        for (int i = 0; i < arcs.length; i++) {
+            double segmentLength = (graded[i] * 360.0) / totalGraded;
+            if (arcs[i] != null) {
+                arcs[i].setStartAngle(startAngle);
+                Timeline arcAnim = new Timeline(
+                        new KeyFrame(Duration.ZERO, new KeyValue(arcs[i].lengthProperty(), 0.0)),
+                        new KeyFrame(Duration.millis(620), new KeyValue(arcs[i].lengthProperty(), -segmentLength, Interpolator.EASE_OUT))
+                );
+                arcAnim.play();
+            }
+            startAngle -= segmentLength;
+        }
+
+        int weakest = -1;
+        double weakestRate = Double.MAX_VALUE;
+        for (int i = 0; i < types.length; i++) if (graded[i] > 0) {
+            double rate = passed[i] * 100.0 / graded[i];
+            if (rate < weakestRate) { weakestRate = rate; weakest = i; }
+        }
+        if (examFocusLabel != null) examFocusLabel.setText(weakest < 0
+                ? "Fokus: Nema dovoljno ocijenjenih ispita za preporuku."
+                : "Fokus: " + names[weakest] + " ima najnižu prolaznost (" + Math.round(weakestRate) + "%).");
     }
 
     private void updateExamTypeRow(Label target, List<Exam> exams, ExamType type) {
@@ -607,7 +635,7 @@ public class StatisticsController {
         if (contractedAmountLabel != null) contractedAmountLabel.setText(formatMoney(totalContracted));
         if (collectedAmountLabel != null) collectedAmountLabel.setText(formatMoney(allCollected));
         if (remainingAmountLabel != null) remainingAmountLabel.setText(formatMoney(remaining));
-        if (collectionProgressBar != null) collectionProgressBar.setProgress(collectionRatio);
+        animateProgress(collectionProgressBar, collectionRatio);
 
         BigDecimal cashSum = BigDecimal.ZERO;
         BigDecimal bankSum = BigDecimal.ZERO;
@@ -635,15 +663,24 @@ public class StatisticsController {
 
         if (cashCountLabel != null) cashCountLabel.setText(cashCount + " uplata");
         if (cashAmountLabel != null) cashAmountLabel.setText(formatMoney(cashSum));
-        if (cashProgressBar != null) cashProgressBar.setProgress(periodCollected.compareTo(BigDecimal.ZERO) > 0 ? cashSum.doubleValue() / denom : 0.0);
+        animateProgress(cashProgressBar, periodCollected.compareTo(BigDecimal.ZERO) > 0 ? cashSum.doubleValue() / denom : 0.0);
 
         if (bankCountLabel != null) bankCountLabel.setText(bankCount + " uplata");
         if (bankAmountLabel != null) bankAmountLabel.setText(formatMoney(bankSum));
-        if (bankProgressBar != null) bankProgressBar.setProgress(periodCollected.compareTo(BigDecimal.ZERO) > 0 ? bankSum.doubleValue() / denom : 0.0);
+        animateProgress(bankProgressBar, periodCollected.compareTo(BigDecimal.ZERO) > 0 ? bankSum.doubleValue() / denom : 0.0);
 
         if (cardCountLabel != null) cardCountLabel.setText(cardCount + " uplata");
         if (cardAmountLabel != null) cardAmountLabel.setText(formatMoney(cardSum));
-        if (cardProgressBar != null) cardProgressBar.setProgress(periodCollected.compareTo(BigDecimal.ZERO) > 0 ? cardSum.doubleValue() / denom : 0.0);
+        animateProgress(cardProgressBar, periodCollected.compareTo(BigDecimal.ZERO) > 0 ? cardSum.doubleValue() / denom : 0.0);
+    }
+
+    private void animateProgress(ProgressBar bar, double value) {
+        if (bar == null) return;
+        Timeline animation = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(bar.progressProperty(), 0.0)),
+                new KeyFrame(Duration.millis(460), new KeyValue(bar.progressProperty(), Math.max(0.0, Math.min(1.0, value)), Interpolator.EASE_OUT))
+        );
+        animation.play();
     }
 
     private String periodLabelText() {

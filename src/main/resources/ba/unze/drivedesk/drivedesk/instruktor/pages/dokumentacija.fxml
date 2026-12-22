@@ -36,50 +36,41 @@
                              styleClass="hero-emblem-svg" scaleX="0.92" scaleY="0.92"/>
                 </StackPane>
 
-                <VBox spacing="3" minWidth="0">
+                <VBox spacing="5" minWidth="0">
+                    <Label text="DRIVEDESK - CENTRALNI ARHIV AUTOŠKOLE" styleClass="hero-kicker"/>
                     <HBox alignment="CENTER_LEFT" spacing="9">
                         <Label fx:id="pageHeadingLabel" text="Dokumentacija" styleClass="hero-title"/>
                         <Label fx:id="totalCountBadge" text="(0 dokumenata)" styleClass="hero-count-chip"/>
                         <Label fx:id="roleAccessBadge" text="Instruktor • Puna dokumentacija" styleClass="role-pill, role-pill-instructor"/>
                     </HBox>
-                    <Label text="Pregled, dodavanje, preuzimanje i upravljanje dokumentacijom vaših kandidata"
-                           styleClass="hero-subtitle" wrapText="true"/>
+                    <Label text="Dodavanje, uređivanje, pregled i preuzimanje BiH pravilnika, obrazaca i dokumentacije Vaših dodijeljenih kandidata" styleClass="hero-subtitle" wrapText="true"/>
+                    <HBox spacing="6" styleClass="hero-tags"><Label text="BiH propisi i obrasci" styleClass="hero-tag"/><Label text="PDF • DOCX • PNG • JPG" styleClass="hero-tag"/><Label text="IMAP automatska obrada" styleClass="hero-tag"/></HBox>
                 </VBox>
 
                 <Region HBox.hgrow="ALWAYS"/>
 
-                <HBox spacing="8" alignment="CENTER_RIGHT">
-                    <Button fx:id="imapSettingsButton"
-                            text="IMAP postavke"
-                            styleClass="hero-ghost-btn"
-                            onAction="#openImapSettingsOverlay"/>
-
-                    <Button fx:id="checkEmailsButton"
-                            text="Provjeri e-mailove"
-                            styleClass="hero-teal-btn"
-                            onAction="#handleCheckIncomingEmails"/>
-
-                    <Button fx:id="exportCsvButton"
-                            text="Izvoz u CSV"
-                            styleClass="hero-ghost-btn"
-                            onAction="#handleExportCsv"/>
-
+                <VBox spacing="7" alignment="CENTER_RIGHT">
                     <Button fx:id="addDocumentButton"
                             text="+ Dodaj dokument"
                             styleClass="hero-cta-button"
                             onAction="#openAddDocumentOverlay"/>
-                </HBox>
+                    <HBox spacing="7">
+                        <Button fx:id="imapSettingsButton" text="IMAP postavke" styleClass="hero-ghost-btn" onAction="#openImapSettingsOverlay"/>
+                        <Button fx:id="checkEmailsButton" text="Provjeri pristigle e-mailove" styleClass="hero-teal-btn" onAction="#handleCheckIncomingEmails"/>
+                    </HBox>
+                    <Button fx:id="exportCsvButton" text="Izvoz u CSV" styleClass="hero-ghost-btn" onAction="#handleExportCsv"/>
+                </VBox>
             </HBox>
         </StackPane>
 
         <!-- SEGMENTED TAB STRIP -->
         <HBox styleClass="tab-strip" spacing="4" alignment="CENTER_LEFT">
             <Button fx:id="repoTabButton"
-                    text="Dostupni dokumenti"
+                    text="Repozitorij dokumenata"
                     styleClass="doc-tab-btn, tab-active"
                     onAction="#switchToRepositoryTab"/>
             <Button fx:id="candidatesTabButton"
-                    text="Dokumentacija mojih kandidata"
+                    text="Evidencija dokumenata kandidata"
                     styleClass="doc-tab-btn"
                     onAction="#switchToCandidatesTab"/>
         </HBox>
@@ -235,16 +226,22 @@
                 </VBox>
             </HBox>
 
-            <HBox spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
-                <VBox styleClass="side-card" spacing="10" minWidth="270" prefWidth="310" maxWidth="310" minHeight="0">
-                    <Label text="Kandidati" styleClass="side-title"/>
+            <HBox fx:id="candidateSplitRow" spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
+                <VBox fx:id="candidateListPane" styleClass="side-card" spacing="10" minWidth="0" prefWidth="0" maxWidth="Infinity" minHeight="0">
+                    <Label fx:id="candidateListHeadingLabel" text="Moji kandidati" styleClass="side-title"/>
 
                     <TextField fx:id="searchField"
                                promptText="Pretraži po imenu ili JMBG-u..."
                                styleClass="filter-search"
                                maxWidth="Infinity"/>
 
-                    <ComboBox fx:id="statusFilter" styleClass="filter-combo" maxWidth="Infinity"/>
+                    <HBox spacing="5" styleClass="candidate-filter-pills">
+                        <Button fx:id="allDocsFilterButton" text="Svi" onAction="#filterAllCandidateDocs" styleClass="doc-tab-btn, tab-active"/>
+                        <Button fx:id="medicalDocsFilterButton" text="Fali ljekarsko" onAction="#filterMissingMedicalDocs" styleClass="doc-tab-btn"/>
+                        <Button fx:id="incompleteDocsFilterButton" text="Nepotpuno" onAction="#filterIncompleteCandidateDocs" styleClass="doc-tab-btn"/>
+                        <Button fx:id="completeDocsFilterButton" text="Kompletno" onAction="#filterCompleteCandidateDocs" styleClass="doc-tab-btn"/>
+                    </HBox>
+                    <ComboBox fx:id="statusFilter" visible="false" managed="false"/>
 
                     <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="list-scroll">
                         <VBox fx:id="candidatesList" styleClass="list-body" spacing="6"/>
@@ -253,7 +250,7 @@
                     <Label fx:id="listCountLabel" text="Prikazano 0 od 0 kandidata" styleClass="footer-text"/>
                 </VBox>
 
-                <VBox styleClass="side-card" spacing="12" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0" minHeight="0">
+                <VBox fx:id="candidateDetailPane" styleClass="side-card" spacing="12" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0" minHeight="0">
                     <HBox alignment="CENTER_LEFT" spacing="12" minHeight="-Infinity">
                         <StackPane styleClass="avatar-circle-lg">
                             <Label fx:id="candidateAvatarLabel" text="?" styleClass="avatar-text-lg"/>

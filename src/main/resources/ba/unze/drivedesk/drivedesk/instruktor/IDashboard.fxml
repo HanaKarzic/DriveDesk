@@ -157,6 +157,18 @@
                     <Label text="Dokumentacija" styleClass="nav-label"/>
                 </HBox>
 
+                <!-- STATISTIKA -->
+                <HBox fx:id="navStatistics"
+                      alignment="CENTER_LEFT"
+                      styleClass="nav-item"
+                      onMouseClicked="#showStatistics">
+                    <StackPane minWidth="20" prefWidth="20" maxWidth="20" minHeight="20" prefHeight="20" maxHeight="20">
+                        <SVGPath styleClass="nav-svg-icon"
+                                 content="M2 15.5 L16 15.5 M4.5 12.5 L4.5 8.5 M9 12.5 L9 3.5 M13.5 12.5 L13.5 6.5"/>
+                    </StackPane>
+                    <Label text="Statistika" styleClass="nav-label"/>
+                </HBox>
+
                 <!-- POSTAVKE -->
                 <HBox fx:id="navSettings"
                       alignment="CENTER_LEFT"
