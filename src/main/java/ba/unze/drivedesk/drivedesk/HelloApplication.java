@@ -2,16 +2,36 @@
 package ba.unze.drivedesk.drivedesk;
 
 import javafx.application.Application;
+import javafx.application.HostServices;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.nio.file.Path;
 
 public class HelloApplication extends Application {
 
+    private static HostServices appHostServices;
+
+    public static void openExternalFile(Path path) {
+        if (appHostServices != null && path != null) {
+            appHostServices.showDocument(path.toUri().toString());
+        }
+    }
+
     @Override
     public void start(Stage stage) throws IOException {
+        appHostServices = getHostServices();
+
+        Thread seedThread = new Thread(() -> {
+            try {
+                new ba.unze.drivedesk.drivedesk.service.DocumentService().seedSystemDocumentsIfMissing();
+            } catch (Exception ignored) {
+            }
+        }, "drivedesk-seed-documents");
+        seedThread.setDaemon(true);
+        seedThread.start();
 
         FXMLLoader fxmlLoader = new FXMLLoader(
                 HelloApplication.class.getResource(
