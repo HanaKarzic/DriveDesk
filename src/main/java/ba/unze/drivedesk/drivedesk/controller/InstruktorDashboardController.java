@@ -659,130 +659,27 @@ public class InstruktorDashboardController {
         return value == null ? "" : value.trim();
     }
 
+
     // Označavanje trenutno aktivne stranice
     private void setActive(HBox selectedItem) {
-        for (HBox item : List.of(navHome, navCandidates, navSchedule, navLessons,
-                navExams, navPayments, navDocuments, navStatistics, navSettings)) {
+        for (HBox item : List.of(
+                navHome,
+                navCandidates,
+                navSchedule,
+                navLessons,
+                navExams,
+                navPayments,
+                navDocuments,
+                navStatistics,
+                navSettings,
+                navProfile
+        )) {
             item.getStyleClass().remove("active");
+        }
 
-        navHome.getStyleClass().remove("active");
-        navCandidates.getStyleClass().remove("active");
-        navSchedule.getStyleClass().remove("active");
-        navLessons.getStyleClass().remove("active");
-        navExams.getStyleClass().remove("active");
-        navPayments.getStyleClass().remove("active");
-        navDocuments.getStyleClass().remove("active");
-        navProfile.getStyleClass().remove("active");
-
-        if (!selectedItem.getStyleClass().contains("active")) {
+        if (selectedItem != null) {
             selectedItem.getStyleClass().add("active");
         }
-        if (selectedItem != null) selectedItem.getStyleClass().add("active");
     }
-
-    @FXML
-    private void showHome() {
-        setActive(navHome);
-        contentArea.setPadding(Insets.EMPTY);
-        contentArea.getChildren().setAll(homeContent);
-        refreshHomeDashboardData();
     }
-
-    @FXML
-    private void showCandidates() {
-        setActive(navCandidates);
-        loadPage("moji-kandidati.fxml");
-    }
-
-    @FXML
-    private void showSchedule() {
-        setActive(navSchedule);
-        loadPage("raspored-casova.fxml");
-    }
-
-    @FXML
-    private void showLessons() {
-        setActive(navLessons);
-        loadPage("evidencija-casova.fxml");
-    }
-
-    @FXML
-    private void showExams() {
-        setActive(navExams);
-        loadPage("ispiti.fxml");
-    }
-
-    @FXML
-    private void showPayments() {
-        setActive(navPayments);
-        loadPage("/ba/unze/drivedesk/drivedesk/uplate.fxml");
-    }
-
-    @FXML
-    private void showDocuments() {
-        setActive(navDocuments);
-        loadPage("/ba/unze/drivedesk/drivedesk/dokumentacija.fxml");
-    }
-
-    @FXML
-    private void showStatistics() {
-        setActive(navStatistics);
-        loadPage("/ba/unze/drivedesk/drivedesk/statistika.fxml");
-    }
-
-    @FXML
-    private void showProfile() {
-        setActive(navProfile);
-        loadPage("/ba/unze/drivedesk/drivedesk/profil-instruktor.fxml");
-    }
-
-    // Učitavanje odabrane stranice
-    private void loadPage(String fileName) {
-        try {
-            String path = fileName.startsWith("/")
-                    ? fileName
-                    : "/ba/unze/drivedesk/drivedesk/instruktor/pages/" + fileName;
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(path));
-            Parent page = loader.load();
-            if (loader.getController() instanceof ProfileController profile) {
-                profile.restoreEditsFrom(profileController);
-                profileController = profile;
-                profile.setNavigation(destination -> {
-                    switch (destination) {
-                        case "kandidati" -> showCandidates();
-                        case "raspored" -> showSchedule();
-                        case "casovi" -> showLessons();
-                        case "ispiti" -> showExams();
-                        case "dokumentacija" -> showDocuments();
-                    }
-                });
-            }
-            contentArea.setPadding((loader.getController() instanceof ProfileController || fileName.endsWith("uplate.fxml"))
-                    ? new Insets(18, 28, 18, 28) : Insets.EMPTY);
-            contentArea.getChildren().setAll(page);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    @FXML
-    private void handleLogout() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/ba/unze/drivedesk/drivedesk/login.fxml")
-            );
-
-            Parent loginRoot = loader.load();
-            Stage stage = (Stage) contentArea.getScene().getWindow();
-            UserSession.clear();
-
-            stage.setTitle("DriveDesk - Prijava");
-            stage.setScene(new Scene(loginRoot));
-            stage.show();
-        } catch (IOException | RuntimeException e) {
-            e.printStackTrace();
-        }
-    }
-}
 
