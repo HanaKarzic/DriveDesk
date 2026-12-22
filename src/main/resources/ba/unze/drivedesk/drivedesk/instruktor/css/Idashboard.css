@@ -420,3 +420,12 @@
     -fx-background-radius: 9;
     -fx-padding: 12;
 }
+
+.nav-svg-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #C7D2FE;
+    -fx-stroke-width: 1.9;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+.nav-item:hover .nav-svg-icon, .nav-item.active .nav-svg-icon { -fx-stroke: white; }

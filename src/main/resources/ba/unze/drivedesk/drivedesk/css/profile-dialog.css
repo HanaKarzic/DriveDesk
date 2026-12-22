@@ -1,0 +1,9 @@
+.profile-edit-dialog .drawer-title { -fx-font-size: 17px; }
+.profile-edit-dialog .drawer-subtitle { -fx-font-size: 11px; }
+.profile-edit-dialog .drawer-header { -fx-min-height: 64px; -fx-pref-height: 64px; -fx-padding: 10px 14px; }
+.profile-edit-dialog .candidate-form-body { -fx-padding: 12px; }
+.profile-edit-dialog .form-section { -fx-padding: 10px; }
+.profile-edit-dialog .section-title { -fx-font-size: 12px; }
+.profile-edit-dialog .field-label { -fx-font-size: 11px; }
+.profile-edit-dialog .form-field { -fx-min-height: 34px; -fx-pref-height: 34px; -fx-max-height: 34px; -fx-font-size: 12px; }
+.profile-edit-dialog .secondary-button, .profile-edit-dialog .primary-button { -fx-min-height: 34px; -fx-font-size: 12px; }

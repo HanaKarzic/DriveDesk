@@ -8,6 +8,7 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.effect.ColorAdjust?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -17,6 +18,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.paint.ImagePattern?>
 
 <StackPane xmlns="http://javafx.com/javafx"
@@ -182,9 +184,17 @@
                     </ImageView>
 
                     <Label text="Postavke" styleClass="nav-label"/>
+                <HBox fx:id="navProfile" alignment="CENTER_LEFT" styleClass="nav-item" onMouseClicked="#showProfile">
+                    <StackPane minWidth="20" prefWidth="20" maxWidth="20" minHeight="20" prefHeight="20" maxHeight="20">
+                        <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                            <image><Image url="@../images/person.png"/></image>
+                            <effect><ColorAdjust brightness="1.0"/></effect>
+                        </ImageView>
+                    </StackPane>
+                    <Label text="Profil" styleClass="nav-label"/>
                 </HBox>
 
-            </VBox>
+</VBox>
 
             <!-- PROSTOR I ODJAVA -->
             <VBox VBox.vgrow="ALWAYS"/>
@@ -266,7 +276,7 @@
                 </StackPane>
 
                 <!-- PROFIL -->
-                <HBox styleClass="profile-box"
+                <HBox styleClass="profile-box" onMouseClicked="#showProfile"
                       alignment="CENTER_LEFT"
                       spacing="10">
 
@@ -290,12 +300,6 @@
                                styleClass="profile-role"/>
 
                     </VBox>
-
-                    <ImageView fitWidth="12" fitHeight="12" preserveRatio="true">
-                        <image>
-                            <Image url="@images/chevron-down.png"/>
-                        </image>
-                    </ImageView>
 
                 </HBox>
 

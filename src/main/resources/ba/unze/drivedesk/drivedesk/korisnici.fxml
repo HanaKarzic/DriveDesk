@@ -1,226 +1,91 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import java.lang.String?>
-<?import javafx.collections.FXCollections?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.MenuButton?>
-<?import javafx.scene.control.MenuItem?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.SVGPath?>
-
-<!-- Stranica KORISNICI - samo sadržaj (sidebar i zaglavlje ostaju u glavnom prozoru). Bez skrolanja. -->
-<VBox xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
-      styleClass="main-content"
-      stylesheets="@css/korisnici.css">
-
-    <VBox styleClass="korisnici-body" spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
-
-        <!-- NASLOV + AKCIJE (F01, F02) -->
-        <HBox alignment="CENTER_LEFT" spacing="10" minHeight="-Infinity">
-            <Label text="Korisnici" styleClass="page-heading"/>
-            <Label text="(0 ukupno)" styleClass="count-badge"/>
-
-            <Region HBox.hgrow="ALWAYS"/>
-
-            <Button fx:id="newUserButton" styleClass="action-button, action-primary" minWidth="-Infinity">
-                <graphic>
-                    <Label text="＋" styleClass="action-primary-icon"/>
-                </graphic>
-                <text>Novi korisnik</text>
-            </Button>
-        </HBox>
-
-        <!-- PRETRAGA I FILTRIRANJE (F09) -->
-        <HBox styleClass="filter-card" spacing="10" alignment="BOTTOM_LEFT" minHeight="-Infinity">
-
-            <TextField fx:id="searchField"
-                       promptText="Pretraži po imenu, korisničkom imenu ili e-mailu..."
-                       styleClass="filter-search"
-                       HBox.hgrow="ALWAYS"
-                       minWidth="140"
-                       prefWidth="320"/>
-
-            <VBox spacing="4" HBox.hgrow="ALWAYS" minWidth="110" prefWidth="160">
-                <Label text="Uloga" styleClass="filter-label"/>
-                <ComboBox fx:id="roleFilter" promptText="Sve uloge" styleClass="filter-combo"
-                          maxWidth="Infinity" minWidth="0">
-                    <items>
-                        <FXCollections fx:factory="observableArrayList">
-                            <String fx:value="Sve uloge"/>
-                            <String fx:value="Administrator"/>
-                            <String fx:value="Zaposlenik / Instruktor"/>
-                        </FXCollections>
-                    </items>
-                </ComboBox>
-            </VBox>
-
-            <VBox spacing="4" HBox.hgrow="ALWAYS" minWidth="100" prefWidth="150">
-                <Label text="Status računa" styleClass="filter-label"/>
-                <ComboBox fx:id="statusFilter" promptText="Svi statusi" styleClass="filter-combo"
-                          maxWidth="Infinity" minWidth="0">
-                    <items>
-                        <FXCollections fx:factory="observableArrayList">
-                            <String fx:value="Svi statusi"/>
-                            <String fx:value="Aktivan"/>
-                            <String fx:value="Deaktiviran"/>
-                        </FXCollections>
-                    </items>
-                </ComboBox>
-            </VBox>
-
-            <Button fx:id="applyFiltersButton" text="Primijeni" styleClass="action-button" minWidth="-Infinity">
-                <graphic>
-                    <SVGPath styleClass="action-icon"
-                             content="M2 2.5 H14 L9.5 8.2 V13.5 L6.5 12 V8.2 Z"/>
-                </graphic>
-            </Button>
-
-            <Button fx:id="clearFiltersButton" text="Očisti" styleClass="clear-button" minWidth="-Infinity"/>
-
-        </HBox>
-
-        <!-- GLAVNI DIO: LIJEVO TABELA KORISNIKA, DESNO ULOGE I SIGURNOST -->
-        <HBox spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
-
-            <!-- ===== LIJEVO: TABELA KORISNIKA ===== -->
-            <VBox styleClass="table-card" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0" minHeight="0">
-
-                <GridPane styleClass="table-header" hgap="10" minHeight="-Infinity">
-                    <columnConstraints>
-                        <ColumnConstraints percentWidth="27"/>
-                        <ColumnConstraints percentWidth="16"/>
-                        <ColumnConstraints percentWidth="16"/>
-                        <ColumnConstraints percentWidth="17"/>
-                        <ColumnConstraints percentWidth="10"/>
-                        <ColumnConstraints percentWidth="14"/>
-                    </columnConstraints>
-                    <Label text="Korisnik" GridPane.columnIndex="0"/>
-                    <Label text="Korisničko ime" GridPane.columnIndex="1"/>
-                    <Label text="Uloga" GridPane.columnIndex="2"/>
-                    <Label text="Posljednja prijava" GridPane.columnIndex="3"/>
-                    <Label text="Status" GridPane.columnIndex="4"/>
-                    <Label text="Akcije" GridPane.columnIndex="5" GridPane.halignment="RIGHT"/>
-                </GridPane>
-
-                <!-- Redovi korisnika se dodaju u usersList kad se poveže baza. -->
-                <VBox fx:id="usersList" styleClass="table-body" VBox.vgrow="ALWAYS" minHeight="0">
-
-                    <VBox fx:id="emptyState" alignment="CENTER" spacing="6" VBox.vgrow="ALWAYS">
-                        <Label text="Nema još korisnika" styleClass="table-empty-title"/>
-                        <Label text="Korisnici će biti prikazani nakon povezivanja baze podataka."
-                               styleClass="table-empty-description"/>
-                    </VBox>
-
-                    <!--
-                    PRIMJER JEDNOG REDA (za kasnije, kad se poveže baza) - kopirati u kod kontrolera:
-
-                    <GridPane styleClass="table-row" hgap="10">
-                        <columnConstraints> ...iste kao u zaglavlju... </columnConstraints>
-
-                        <HBox GridPane.columnIndex="0" spacing="10" alignment="CENTER_LEFT">
-                            <StackPane styleClass="avatar-circle, avatar-small"><Label text="MH" styleClass="avatar-text"/></StackPane>
-                            <VBox spacing="1">
-                                <Label text="Marko Horvat" styleClass="cell-name"/>
-                                <Label text="marko@email.com" styleClass="cell-muted"/>
-                            </VBox>
-                        </HBox>
-                        <Label GridPane.columnIndex="1" text="mhorvat" styleClass="cell-text"/>
-                        <Label GridPane.columnIndex="2" text="Administrator" styleClass="pill, pill-purple"/>
-                        <Label GridPane.columnIndex="3" text="10. 12. 2026. 13:24" styleClass="cell-text"/>
-                        <Label GridPane.columnIndex="4" text="Aktivan" styleClass="pill, pill-green"/>
-                        <HBox GridPane.columnIndex="5" spacing="6" alignment="CENTER_RIGHT">
-                            <Button text="✎" styleClass="row-icon-button"/>
-                            <MenuButton text="⋯" styleClass="row-icon-button, row-menu-button">
-                                <items>
-                                    <MenuItem text="Promijeni ulogu"/>
-                                    <MenuItem text="Resetuj lozinku"/>
-                                    <MenuItem text="Deaktiviraj"/>
-                                    <MenuItem text="Obriši"/>
-                                </items>
-                            </MenuButton>
-                        </HBox>
-                    </GridPane>
-                    -->
-                </VBox>
-
-                <!-- PODNOŽJE -->
-                <HBox styleClass="table-footer" alignment="CENTER_LEFT" minHeight="-Infinity">
-                    <Label fx:id="pageInfoLabel" text="Prikazano 0 od 0 korisnika" styleClass="footer-text"/>
-
-                    <Region HBox.hgrow="ALWAYS"/>
-
-                    <HBox alignment="CENTER" spacing="6">
-                        <Button fx:id="prevPageButton" text="‹  Prethodna" styleClass="page-nav" disable="true"/>
-                        <Button text="1" styleClass="page-number, page-active"/>
-                        <Button fx:id="nextPageButton" text="Sljedeća  ›" styleClass="page-nav" disable="true"/>
-                    </HBox>
-                </HBox>
-
-            </VBox>
-
-            <!-- ===== DESNO: ULOGE I PRAVA PRISTUPA (F02) + SIGURNOST (F01) ===== -->
-            <VBox spacing="12" minWidth="270" prefWidth="290" maxWidth="290">
-
-                <VBox styleClass="side-card" spacing="10" VBox.vgrow="ALWAYS" minHeight="0">
-                    <Label text="Uloge i prava pristupa" styleClass="side-title"/>
-
-                    <VBox styleClass="role-block" spacing="5">
-                        <HBox alignment="CENTER_LEFT" spacing="8">
-                            <Label text="Administrator" styleClass="pill, pill-purple"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="adminCountLabel" text="0" styleClass="summary-row-value"/>
-                        </HBox>
-                        <Label text="✓  Potpun pristup svim modulima" styleClass="perm-item"/>
-                        <Label text="✓  Upravljanje korisnicima i ulogama" styleClass="perm-item"/>
-                        <Label text="✓  Izvještaji i sigurnosna kopija baze" styleClass="perm-item"/>
-                    </VBox>
-
-                    <VBox styleClass="role-block" spacing="5">
-                        <HBox alignment="CENTER_LEFT" spacing="8">
-                            <Label text="Zaposlenik / Instruktor" styleClass="pill, pill-blue"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="employeeCountLabel" text="0" styleClass="summary-row-value"/>
-                        </HBox>
-                        <Label text="✓  Kandidati, časovi, ispiti, uplate" styleClass="perm-item"/>
-                        <Label text="✓  Pregled vlastitih kandidata" styleClass="perm-item"/>
-                        <Label text="✗  Bez upravljanja korisnicima" styleClass="perm-item, perm-denied"/>
-                    </VBox>
-
-                    <Region VBox.vgrow="ALWAYS"/>
-
-                    <HBox styleClass="summary-row" alignment="CENTER_LEFT" spacing="8">
-                        <Label text="●" styleClass="dot-green"/>
-                        <Label text="Aktivni računi" styleClass="summary-row-label"/>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="activeCountLabel" text="0" styleClass="summary-row-value"/>
-                    </HBox>
-
-                    <HBox styleClass="summary-row" alignment="CENTER_LEFT" spacing="8">
-                        <Label text="●" styleClass="dot-red"/>
-                        <Label text="Deaktivirani računi" styleClass="summary-row-label"/>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="inactiveCountLabel" text="0" styleClass="summary-row-value"/>
-                    </HBox>
-                </VBox>
-
-                <VBox styleClass="side-card" spacing="6" minHeight="-Infinity">
-                    <Label text="Sigurnost" styleClass="side-title"/>
-                    <Label text="Lozinke se u bazi čuvaju isključivo u hashiranom obliku. Administrator može resetovati lozinku, ali je ne može vidjeti."
-                           styleClass="cell-muted" wrapText="true"/>
-                </VBox>
-
-            </VBox>
-
-        </HBox>
-
-    </VBox>
-
-</VBox>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+ fx:controller="ba.unze.drivedesk.drivedesk.controller.UserDirectoryViewController"
+ styleClass="users-page" stylesheets="@css/korisnici.css" maxWidth="Infinity" maxHeight="Infinity">
+ <VBox fx:id="pageContent" spacing="12" styleClass="users-content" minHeight="0">
+  <StackPane styleClass="hero-banner">
+   <HBox alignment="CENTER_LEFT" spacing="14" styleClass="hero-banner-content">
+    <StackPane styleClass="hero-icon-emblem"><SVGPath content="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.9 M16 3a4 4 0 0 1 0 8" styleClass="hero-emblem-svg"/></StackPane>
+    <VBox spacing="3"><Label text="Korisnici" styleClass="hero-title"/><Label text="Pregled korisničkih računa u sistemu" styleClass="hero-subtitle"/></VBox>
+    
+   </HBox>
+  </StackPane>
+  <HBox fx:id="statsRow" spacing="14" styleClass="statistics-row">
+  <StackPane styleClass="kpi-card, kpi-card-indigo" HBox.hgrow="ALWAYS" prefWidth="0" minWidth="0">
+ <Pane mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity"><Circle radius="48" layoutX="210" layoutY="12" styleClass="kpi-decor-circle"/><Circle radius="28" layoutX="178" layoutY="86" styleClass="kpi-decor-circle-soft"/></Pane>
+ <VBox spacing="5" styleClass="kpi-card-inner"><HBox alignment="CENTER_LEFT" spacing="8"><Label text="UKUPNO KORISNIKA" styleClass="kpi-label" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="kpi-icon-circle, kpi-well-indigo"><SVGPath content="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.9 M16 3a4 4 0 0 1 0 8" styleClass="kpi-svg-indigo" scaleX="0.7" scaleY="0.7"/></StackPane></HBox><Label text="2" styleClass="kpi-number"/><Label text="Registrovani korisnici" styleClass="kpi-description"/></VBox>
+ </StackPane>
+<StackPane styleClass="kpi-card, kpi-card-emerald" HBox.hgrow="ALWAYS" prefWidth="0" minWidth="0">
+ <Pane mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity"><Circle radius="48" layoutX="210" layoutY="12" styleClass="kpi-decor-circle"/><Circle radius="28" layoutX="178" layoutY="86" styleClass="kpi-decor-circle-soft"/></Pane>
+ <VBox spacing="5" styleClass="kpi-card-inner"><HBox alignment="CENTER_LEFT" spacing="8"><Label text="AKTIVNI RAČUNI" styleClass="kpi-label" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="kpi-icon-circle, kpi-well-emerald"><SVGPath content="M9 12l2 2 4-4 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" styleClass="kpi-svg-emerald" scaleX="0.7" scaleY="0.7"/></StackPane></HBox><Label text="2" styleClass="kpi-number"/><Label text="Trenutno aktivni" styleClass="kpi-description"/></VBox>
+ </StackPane>
+<StackPane styleClass="kpi-card, kpi-card-amber" HBox.hgrow="ALWAYS" prefWidth="0" minWidth="0">
+ <Pane mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity"><Circle radius="48" layoutX="210" layoutY="12" styleClass="kpi-decor-circle"/><Circle radius="28" layoutX="178" layoutY="86" styleClass="kpi-decor-circle-soft"/></Pane>
+ <VBox spacing="5" styleClass="kpi-card-inner"><HBox alignment="CENTER_LEFT" spacing="8"><Label text="ADMINISTRATORI" styleClass="kpi-label" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="kpi-icon-circle, kpi-well-amber"><SVGPath content="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z M8 12l3 3 5-6" styleClass="kpi-svg-amber" scaleX="0.7" scaleY="0.7"/></StackPane></HBox><Label text="1" styleClass="kpi-number"/><Label text="Administratorski računi" styleClass="kpi-description"/></VBox>
+ </StackPane>
+<StackPane styleClass="kpi-card, kpi-card-rose" HBox.hgrow="ALWAYS" prefWidth="0" minWidth="0">
+ <Pane mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity"><Circle radius="48" layoutX="210" layoutY="12" styleClass="kpi-decor-circle"/><Circle radius="28" layoutX="178" layoutY="86" styleClass="kpi-decor-circle-soft"/></Pane>
+ <VBox spacing="5" styleClass="kpi-card-inner"><HBox alignment="CENTER_LEFT" spacing="8"><Label text="INSTRUKTORI" styleClass="kpi-label" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="kpi-icon-circle, kpi-well-rose"><SVGPath content="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" styleClass="kpi-svg-rose" scaleX="0.7" scaleY="0.7"/></StackPane></HBox><Label text="1" styleClass="kpi-number"/><Label text="Računi instruktora" styleClass="kpi-description"/></VBox>
+ </StackPane>
+  </HBox>
+  <HBox styleClass="filter-card" alignment="BOTTOM_LEFT" spacing="12">
+   <VBox spacing="4" HBox.hgrow="ALWAYS"><Label text="Pretraga" styleClass="filter-label"/><TextField fx:id="searchField" promptText="Ime, korisničko ime ili e-mail..." styleClass="filter-search"/></VBox>
+   <VBox spacing="4" prefWidth="180"><Label text="Uloga" styleClass="filter-label"/><ComboBox fx:id="roleFilter" maxWidth="Infinity" styleClass="filter-combo"/></VBox>
+   <VBox spacing="4" prefWidth="150"><Label text="Status" styleClass="filter-label"/><ComboBox fx:id="statusFilter" maxWidth="Infinity" styleClass="filter-combo"/></VBox>
+   <Button text="Očisti" onAction="#clearFilters" styleClass="clear-button"/>
+  </HBox>
+  <HBox spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
+  <VBox styleClass="users-table" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0" minHeight="0">
+   <HBox styleClass="users-table-heading" alignment="CENTER_LEFT" spacing="8">
+    <VBox spacing="2"><Label text="Lista korisnika" styleClass="users-heading"/><Label text="Demo podaci za vizuelni prikaz" styleClass="users-muted"/></VBox>
+    <Region HBox.hgrow="ALWAYS"/><Label fx:id="countLabel" text="2 korisnika" styleClass="count-badge"/>
+   </HBox>
+   <GridPane styleClass="table-header" hgap="10"><columnConstraints><ColumnConstraints percentWidth="30"/><ColumnConstraints percentWidth="18"/><ColumnConstraints percentWidth="20"/><ColumnConstraints percentWidth="18"/><ColumnConstraints percentWidth="14"/></columnConstraints><Label text="Korisnik" GridPane.columnIndex="0"/><Label text="Korisničko ime" GridPane.columnIndex="1"/><Label text="Uloga" GridPane.columnIndex="2"/><Label text="Posljednja prijava" GridPane.columnIndex="3"/><Label text="Status" GridPane.columnIndex="4"/></GridPane>
+   <VBox fx:id="usersList" styleClass="table-body">
+   <GridPane styleClass="table-row" hgap="10"><columnConstraints><ColumnConstraints percentWidth="30"/><ColumnConstraints percentWidth="18"/><ColumnConstraints percentWidth="20"/><ColumnConstraints percentWidth="18"/><ColumnConstraints percentWidth="14"/></columnConstraints>
+ <HBox GridPane.columnIndex="0" alignment="CENTER_LEFT" spacing="10"><StackPane styleClass="avatar-circle"><Label text="MH" styleClass="avatar-text"/></StackPane><VBox spacing="2"><Label text="Marko Horvat" styleClass="cell-name"/><Label text="marko.horvat@example.com" styleClass="cell-muted"/></VBox></HBox>
+ <Label GridPane.columnIndex="1" text="admin" styleClass="cell-text"/>
+ <Label GridPane.columnIndex="2" text="Administrator" styleClass="pill, pill-purple"/>
+ <Label GridPane.columnIndex="3" text="9. 12. 2026." styleClass="cell-text"/>
+ <Label GridPane.columnIndex="4" text="Aktivan" styleClass="pill, pill-green"/>
+ </GridPane>
+<GridPane styleClass="table-row" hgap="10"><columnConstraints><ColumnConstraints percentWidth="30"/><ColumnConstraints percentWidth="18"/><ColumnConstraints percentWidth="20"/><ColumnConstraints percentWidth="18"/><ColumnConstraints percentWidth="14"/></columnConstraints>
+ <HBox GridPane.columnIndex="0" alignment="CENTER_LEFT" spacing="10"><StackPane styleClass="avatar-circle"><Label text="AK" styleClass="avatar-text"/></StackPane><VBox spacing="2"><Label text="Amir Kovač" styleClass="cell-name"/><Label text="amir.kovac@example.com" styleClass="cell-muted"/></VBox></HBox>
+ <Label GridPane.columnIndex="1" text="amir.kovac" styleClass="cell-text"/>
+ <Label GridPane.columnIndex="2" text="Instruktor" styleClass="pill, pill-blue"/>
+ <Label GridPane.columnIndex="3" text="12. 12. 2026." styleClass="cell-text"/>
+ <Label GridPane.columnIndex="4" text="Aktivan" styleClass="pill, pill-green"/>
+ </GridPane>
+   </VBox>
+   <Region VBox.vgrow="ALWAYS"/>
+   <HBox styleClass="table-footer"><Label fx:id="footerLabel" text="Prikazano 2 od 2 korisnika" styleClass="footer-text"/></HBox>
+  </VBox>
+  <VBox styleClass="users-roles-card" spacing="12" minWidth="265" prefWidth="285" maxWidth="300">
+   <VBox spacing="3">
+    <Label text="Objašnjenje uloga" styleClass="users-heading"/>
+    <Label text="Odgovornosti u autoškoli" styleClass="users-muted" wrapText="true"/>
+   </VBox>
+   <VBox styleClass="users-role-description" spacing="7">
+    <Label text="Administrator" styleClass="pill, pill-purple"/>
+    <Label text="• Koordinira rad autoškole" styleClass="cell-text" wrapText="true"/>
+    <Label text="• Vodi administrativnu evidenciju" styleClass="cell-text" wrapText="true"/>
+    <Label text="• Prati izvještaje i organizaciju obuke" styleClass="cell-text" wrapText="true"/>
+   </VBox>
+   <VBox styleClass="users-role-description" spacing="7">
+    <Label text="Instruktor" styleClass="pill, pill-blue"/>
+    <Label text="• Održava časove vožnje" styleClass="cell-text" wrapText="true"/>
+    <Label text="• Prati napredak kandidata" styleClass="cell-text" wrapText="true"/>
+    <Label text="• Evidentira održane časove" styleClass="cell-text" wrapText="true"/>
+   </VBox>
+   <Region VBox.vgrow="ALWAYS"/>
+   <VBox spacing="8">
+    <Button text="Aktiviraj račun" onAction="#previewActivation" maxWidth="Infinity" styleClass="users-preview-activate"/>
+    <Button text="Deaktiviraj" onAction="#previewDeactivation" maxWidth="Infinity" styleClass="users-preview-deactivate"/>
+   </VBox>
+  </VBox>
+  </HBox>
+ </VBox>
+</StackPane>

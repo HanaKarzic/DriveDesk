@@ -26,6 +26,7 @@ import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
+import javafx.geometry.Insets;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
@@ -651,6 +652,9 @@ public class InstruktorDashboardController {
         st.play();
     }
 
+    @FXML private HBox navProfile;
+    private ProfileController profileController;
+
     private String safe(String value) {
         return value == null ? "" : value.trim();
     }
@@ -660,6 +664,18 @@ public class InstruktorDashboardController {
         for (HBox item : List.of(navHome, navCandidates, navSchedule, navLessons,
                 navExams, navPayments, navDocuments, navStatistics, navSettings)) {
             item.getStyleClass().remove("active");
+
+        navHome.getStyleClass().remove("active");
+        navCandidates.getStyleClass().remove("active");
+        navSchedule.getStyleClass().remove("active");
+        navLessons.getStyleClass().remove("active");
+        navExams.getStyleClass().remove("active");
+        navPayments.getStyleClass().remove("active");
+        navDocuments.getStyleClass().remove("active");
+        navProfile.getStyleClass().remove("active");
+
+        if (!selectedItem.getStyleClass().contains("active")) {
+            selectedItem.getStyleClass().add("active");
         }
         if (selectedItem != null) selectedItem.getStyleClass().add("active");
     }
@@ -667,6 +683,7 @@ public class InstruktorDashboardController {
     @FXML
     private void showHome() {
         setActive(navHome);
+        contentArea.setPadding(Insets.EMPTY);
         contentArea.getChildren().setAll(homeContent);
         refreshHomeDashboardData();
     }
@@ -714,9 +731,9 @@ public class InstruktorDashboardController {
     }
 
     @FXML
-    private void showSettings() {
-        setActive(navSettings);
-        loadPage("postavke.fxml");
+    private void showProfile() {
+        setActive(navProfile);
+        loadPage("/ba/unze/drivedesk/drivedesk/profil-instruktor.fxml");
     }
 
     // Učitavanje odabrane stranice
@@ -728,7 +745,21 @@ public class InstruktorDashboardController {
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource(path));
             Parent page = loader.load();
-
+            if (loader.getController() instanceof ProfileController profile) {
+                profile.restoreEditsFrom(profileController);
+                profileController = profile;
+                profile.setNavigation(destination -> {
+                    switch (destination) {
+                        case "kandidati" -> showCandidates();
+                        case "raspored" -> showSchedule();
+                        case "casovi" -> showLessons();
+                        case "ispiti" -> showExams();
+                        case "dokumentacija" -> showDocuments();
+                    }
+                });
+            }
+            contentArea.setPadding((loader.getController() instanceof ProfileController || fileName.endsWith("uplate.fxml"))
+                    ? new Insets(18, 28, 18, 28) : Insets.EMPTY);
             contentArea.getChildren().setAll(page);
         } catch (IOException e) {
             e.printStackTrace();
