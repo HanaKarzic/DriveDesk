@@ -5,6 +5,7 @@ module ba.unze.drivedesk.drivedesk {
     requires java.prefs;
     requires jbcrypt;
     requires mysql.connector.j;
+    requires jakarta.mail;
     opens ba.unze.drivedesk.drivedesk to javafx.fxml;
     opens ba.unze.drivedesk.drivedesk.controller to javafx.fxml;
     exports ba.unze.drivedesk.drivedesk;

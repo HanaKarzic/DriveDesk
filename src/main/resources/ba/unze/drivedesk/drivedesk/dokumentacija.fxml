@@ -1,219 +1,498 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import java.lang.String?>
-<?import javafx.collections.FXCollections?>
+
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
 <?import javafx.scene.shape.SVGPath?>
 
-<!-- Stranica DOKUMENTACIJA - samo sadržaj (sidebar i zaglavlje ostaju u glavnom prozoru). Bez skrolanja. -->
-<VBox xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
-      styleClass="main-content"
-      stylesheets="@css/dokumentacija.css">
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="ba.unze.drivedesk.drivedesk.controller.DocumentationController"
+           styleClass="docs-page"
+           stylesheets="@css/dokumentacija.css"
+           maxWidth="Infinity"
+           maxHeight="Infinity">
 
-    <VBox styleClass="dokumentacija-body" spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
+    <VBox fx:id="pageContent" styleClass="dokumentacija-body" spacing="12" minHeight="0" maxWidth="Infinity" maxHeight="Infinity">
 
-        <!-- NASLOV + AKCIJE (F11, F08, F14) -->
-        <HBox alignment="CENTER_LEFT" spacing="10" minHeight="-Infinity">
-            <Label text="Dokumentacija kandidata" styleClass="page-heading"/>
-            <Label text="(0 kandidata)" styleClass="count-badge"/>
+        <!-- HERO HEADER BANNER -->
+        <StackPane fx:id="heroBannerCard" styleClass="hero-banner"
+                   minHeight="135" prefHeight="135" maxHeight="135" VBox.vgrow="NEVER">
+            <Pane mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity">
+                <children>
+                    <Circle radius="78" layoutX="900" layoutY="18" styleClass="hero-decor-circle"/>
+                    <Circle radius="48" layoutX="1010" layoutY="118" styleClass="hero-decor-circle-soft"/>
+                    <Circle radius="34" layoutX="780" layoutY="125" styleClass="hero-decor-circle"/>
+                </children>
+            </Pane>
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="hero-banner-content">
+                <StackPane styleClass="hero-icon-emblem">
+                    <SVGPath content="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                             styleClass="hero-emblem-svg" scaleX="0.92" scaleY="0.92"/>
+                </StackPane>
 
-            <Region HBox.hgrow="ALWAYS"/>
-
-            <Button fx:id="pdfButton" text="PDF izvještaj" styleClass="action-button" minWidth="-Infinity">
-                <graphic>
-                    <SVGPath styleClass="action-icon"
-                             content="M3.5 1.5 H9.5 L12.5 4.5 V14.5 H3.5 Z M9.5 1.5 V4.5 H12.5 M5.5 8 H10.5 M5.5 10.5 H10.5"/>
-                </graphic>
-            </Button>
-
-            <Button fx:id="exportButton" text="Izvoz u Excel / CSV" styleClass="action-button" minWidth="-Infinity">
-                <graphic>
-                    <SVGPath styleClass="action-icon"
-                             content="M8 1.5 V10 M4.5 6.5 L8 10 L11.5 6.5 M2 12 V14 H14 V12"/>
-                </graphic>
-            </Button>
-        </HBox>
-
-        <!-- STATISTIKA -->
-        <HBox spacing="12" minHeight="-Infinity">
-
-            <VBox styleClass="summary-card" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
-                <Label text="Ukupno kandidata" styleClass="summary-title"/>
-                <Label fx:id="totalLabel" text="0" styleClass="summary-value"/>
-            </VBox>
-
-            <VBox styleClass="summary-card" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
-                <Label text="Kompletna dokumentacija" styleClass="summary-title"/>
-                <Label fx:id="completeLabel" text="0" styleClass="summary-value, value-green"/>
-            </VBox>
-
-            <VBox styleClass="summary-card" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
-                <Label text="Dokumentacija nepotpuna" styleClass="summary-title"/>
-                <Label fx:id="incompleteLabel" text="0" styleClass="summary-value, value-orange"/>
-            </VBox>
-
-            <VBox styleClass="summary-card" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
-                <Label text="Dokumenata koji nedostaju" styleClass="summary-title"/>
-                <Label fx:id="missingLabel" text="0" styleClass="summary-value, value-red"/>
-            </VBox>
-
-        </HBox>
-
-        <!-- GLAVNI DIO: LIJEVO LISTA KANDIDATA, DESNO DOKUMENTI ODABRANOG KANDIDATA -->
-        <HBox spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
-
-            <!-- ===== LIJEVO: KANDIDATI (F09) ===== -->
-            <VBox styleClass="side-card" spacing="8" minWidth="260" prefWidth="300" maxWidth="300" minHeight="0">
-                <Label text="Kandidati" styleClass="side-title"/>
-
-                <TextField fx:id="searchField"
-                           promptText="Pretraži po imenu ili JMBG-u..."
-                           styleClass="filter-search"
-                           maxWidth="Infinity"/>
-
-                <ComboBox fx:id="statusFilter" promptText="Sva dokumentacija" styleClass="filter-combo"
-                          maxWidth="Infinity">
-                    <items>
-                        <FXCollections fx:factory="observableArrayList">
-                            <String fx:value="Sva dokumentacija"/>
-                            <String fx:value="Kompletna"/>
-                            <String fx:value="Nedostaje"/>
-                        </FXCollections>
-                    </items>
-                </ComboBox>
-
-                <!-- Kandidati se dodaju u candidatesList kad se poveže baza -->
-                <VBox fx:id="candidatesList" styleClass="list-body" spacing="6" VBox.vgrow="ALWAYS" minHeight="0">
-                    <VBox fx:id="listEmpty" alignment="CENTER" spacing="6" VBox.vgrow="ALWAYS">
-                        <Label text="Nema kandidata" styleClass="table-empty-title"/>
-                        <Label text="Lista će biti popunjena nakon povezivanja baze."
-                               styleClass="table-empty-description" wrapText="true"/>
-                    </VBox>
-
-                    <!--
-                    PRIMJER STAVKE KANDIDATA (za kasnije, kad se poveže baza) - kopirati u kod kontrolera:
-
-                    <HBox styleClass="candidate-item, candidate-selected" alignment="CENTER_LEFT" spacing="10">
-                        <StackPane styleClass="avatar-circle"><Label text="EH" styleClass="avatar-text"/></StackPane>
-                        <VBox spacing="1" HBox.hgrow="ALWAYS">
-                            <Label text="Emir Hadžić" styleClass="cell-name"/>
-                            <Label text="2024-082 • B" styleClass="cell-muted"/>
-                        </VBox>
-                        <Label text="4 / 6" styleClass="pill, pill-orange"/>
+                <VBox spacing="5" minWidth="0">
+                    <Label text="DRIVEDESK - CENTRALNI ARHIV AUTOŠKOLE" styleClass="hero-kicker"/>
+                    <HBox alignment="CENTER_LEFT" spacing="9">
+                        <Label fx:id="pageHeadingLabel" text="Dokumentacija" styleClass="hero-title"/>
+                        <Label fx:id="totalCountBadge" text="(0 dokumenata)" styleClass="hero-count-chip"/>
+                        <Label fx:id="roleAccessBadge" text="Instruktor • Puna dokumentacija" styleClass="role-pill, role-pill-instructor"/>
                     </HBox>
-                    -->
+                    <Label text="Dodavanje, uređivanje, pregled i preuzimanje BiH pravilnika, obrazaca i dokumentacije Vaših dodijeljenih kandidata" styleClass="hero-subtitle" wrapText="true"/>
+                    <HBox spacing="6" styleClass="hero-tags"><Label text="BiH propisi i obrasci" styleClass="hero-tag"/><Label text="PDF • DOCX • PNG • JPG" styleClass="hero-tag"/><Label text="IMAP automatska obrada" styleClass="hero-tag"/></HBox>
                 </VBox>
 
-                <Label fx:id="listCountLabel" text="Prikazano 0 od 0 kandidata" styleClass="footer-text"/>
-            </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
 
-            <!-- ===== DESNO: DOKUMENTI ODABRANOG KANDIDATA (F11) ===== -->
-            <VBox styleClass="side-card" spacing="12" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0" minHeight="0">
+                <VBox spacing="7" alignment="CENTER_RIGHT">
+                    <Button fx:id="addDocumentButton"
+                            text="+ Dodaj dokument"
+                            styleClass="hero-cta-button"
+                            onAction="#openAddDocumentOverlay"/>
+                    <HBox spacing="8" alignment="CENTER_RIGHT">
+                        <Button fx:id="imapSettingsButton" text="IMAP postavke" styleClass="hero-ghost-btn" onAction="#openImapSettingsOverlay"/>
+                        <Button fx:id="checkEmailsButton" text="Provjeri pristigle e-mailove" styleClass="hero-teal-btn" onAction="#handleCheckIncomingEmails"/>
+                        <Button fx:id="exportCsvButton" text="Izvoz u CSV" styleClass="hero-ghost-btn" onAction="#handleExportCsv"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+        </StackPane>
 
-                <!-- Zaglavlje kandidata -->
-                <HBox alignment="CENTER_LEFT" spacing="12" minHeight="-Infinity">
-                    <StackPane styleClass="avatar-circle">
-                        <Label text="?" styleClass="avatar-text"/>
-                    </StackPane>
-                    <VBox spacing="2">
-                        <Label fx:id="candidateNameLabel" text="Nije odabran kandidat" styleClass="detail-name"/>
-                        <Label fx:id="candidateInfoLabel" text="Odaberite kandidata sa liste da vidite dokumentaciju."
-                               styleClass="cell-muted"/>
-                    </VBox>
+        <!-- SEGMENTED TAB STRIP -->
+        <HBox styleClass="tab-strip" spacing="4" alignment="CENTER_LEFT">
+            <Button fx:id="repoTabButton"
+                    text="Repozitorij dokumenata"
+                    styleClass="doc-tab-btn, tab-active"
+                    onAction="#switchToRepositoryTab"/>
+            <Button fx:id="candidatesTabButton"
+                    text="Evidencija dokumenata kandidata"
+                    styleClass="doc-tab-btn"
+                    onAction="#switchToCandidatesTab"/>
+        </HBox>
+
+        <!-- TAB 1: REPOZITORIJ DOKUMENATA -->
+        <VBox fx:id="repositoryView" spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
+
+            <HBox fx:id="kpiCardsRow" spacing="12" minHeight="-Infinity">
+                <VBox styleClass="kpi-card, kpi-indigo" spacing="5" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="DOSTUPNO ZA PREGLED" styleClass="kpi-label"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <StackPane styleClass="kpi-icon-well, kpi-well-indigo">
+                            <SVGPath content="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                     styleClass="kpi-svg-indigo" scaleX="0.68" scaleY="0.68"/>
+                        </StackPane>
+                    </HBox>
+                    <Label fx:id="kpiTotalDocsLabel" text="0" styleClass="kpi-value"/>
+                    <Label text="Ukupno dostupnih datoteka" styleClass="kpi-caption"/>
+                </VBox>
+
+                <VBox styleClass="kpi-card, kpi-emerald" spacing="5" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="DIJELJENI DOKUMENTI" styleClass="kpi-label"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <StackPane styleClass="kpi-icon-well, kpi-well-emerald">
+                            <SVGPath content="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                                     styleClass="kpi-svg-emerald" scaleX="0.72" scaleY="0.72"/>
+                        </StackPane>
+                    </HBox>
+                    <Label fx:id="kpiInstructorDocsLabel" text="0" styleClass="kpi-value, value-emerald"/>
+                    <Label text="Obrasci i pravilnici" styleClass="kpi-caption"/>
+                </VBox>
+
+                <VBox fx:id="kpiAdminOnlyCard" styleClass="kpi-card, kpi-amber" spacing="5" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="LIČNI / INTERNI" styleClass="kpi-label"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <StackPane styleClass="kpi-icon-well, kpi-well-amber">
+                            <SVGPath content="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                                     styleClass="kpi-svg-amber" scaleX="0.68" scaleY="0.68"/>
+                        </StackPane>
+                    </HBox>
+                    <Label fx:id="kpiAdminOnlyDocsLabel" text="0" styleClass="kpi-value, value-amber"/>
+                    <Label text="Ograničena vidljivost" styleClass="kpi-caption"/>
+                </VBox>
+
+                <VBox styleClass="kpi-card, kpi-rose" spacing="5" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="PDF DOKUMENTI" styleClass="kpi-label"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <StackPane styleClass="kpi-icon-well, kpi-well-rose">
+                            <SVGPath content="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                     styleClass="kpi-svg-rose" scaleX="0.68" scaleY="0.68"/>
+                        </StackPane>
+                    </HBox>
+                    <Label fx:id="kpiPdfDocsLabel" text="0" styleClass="kpi-value, value-rose"/>
+                    <Label text="Spremno za pregled i štampu" styleClass="kpi-caption"/>
+                </VBox>
+            </HBox>
+
+            <HBox fx:id="filterBarCard" styleClass="filter-card" spacing="10" alignment="CENTER_LEFT">
+                <HBox styleClass="search-box-inline" alignment="CENTER_LEFT" spacing="8" HBox.hgrow="ALWAYS">
+                    <SVGPath content="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+                             styleClass="search-svg" scaleX="0.68" scaleY="0.68"/>
+                    <TextField fx:id="docSearchField"
+                               promptText="Pretraži dokument po nazivu, opisu ili datoteci..."
+                               styleClass="search-field-inline"
+                               HBox.hgrow="ALWAYS"/>
+                </HBox>
+
+                <ComboBox fx:id="docCategoryFilter"
+                          styleClass="filter-combo"
+                          prefWidth="195"/>
+
+                <ComboBox fx:id="docFormatFilter"
+                          styleClass="filter-combo"
+                          prefWidth="155"/>
+
+                <ComboBox fx:id="docVisibilityFilter"
+                          styleClass="filter-combo"
+                          prefWidth="175"
+                          visible="false"
+                          managed="false"/>
+
+                <Button fx:id="clearDocFiltersButton"
+                        text="Očisti"
+                        styleClass="clear-button"
+                        onAction="#clearRepositoryFilters"/>
+            </HBox>
+
+            <VBox fx:id="tableContainerCard" styleClass="table-card" spacing="0" VBox.vgrow="ALWAYS" minHeight="0">
+                <TableView fx:id="documentsTable" styleClass="repo-table" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="docTitleColumn" text="NAZIV DOKUMENTA" minWidth="230" prefWidth="260"/>
+                        <TableColumn fx:id="docCategoryColumn" text="KATEGORIJA" minWidth="110" prefWidth="125"/>
+                        <TableColumn fx:id="docFormatColumn" text="FORMAT / VELIČINA" minWidth="120" prefWidth="130"/>
+                        <TableColumn fx:id="docCandidateColumn" text="KANDIDAT / NAMJENA" minWidth="135" prefWidth="150"/>
+                        <TableColumn fx:id="docVisibilityColumn" text="PRAVA PRISTUPA" minWidth="130" prefWidth="140"/>
+                        <TableColumn fx:id="docDateColumn" text="DATUM" minWidth="92" prefWidth="100"/>
+                        <TableColumn fx:id="docActionsColumn" text="AKCIJE" minWidth="220" prefWidth="240"/>
+                    </columns>
+
+                    <placeholder>
+                        <VBox alignment="CENTER" spacing="8">
+                            <Label text="Nema dostupnih dokumenata" styleClass="table-empty-title"/>
+                            <Label text="Dodajte novi dokument ili prilagodite filtere za pretragu."
+                                   styleClass="table-empty-description"/>
+                        </VBox>
+                    </placeholder>
+                </TableView>
+
+                <HBox styleClass="table-footer" alignment="CENTER_LEFT" spacing="8">
+                    <Label fx:id="docPaginationInfo" text="Prikazano 0 od 0 dokumenata" styleClass="footer-text"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="docCountLabel" text="0 / 6 dokumenata" styleClass="pill, pill-gray"/>
+                    <Button fx:id="docPrevPageBtn" text="‹" styleClass="page-nav" onAction="#prevRepoPage" disable="true"/>
+                    <HBox fx:id="docPageNumbersBox" spacing="4" alignment="CENTER"/>
+                    <Button fx:id="docNextPageBtn" text="›" styleClass="page-nav" onAction="#nextRepoPage" disable="true"/>
                 </HBox>
-
-                <ProgressBar fx:id="docProgress" progress="0" styleClass="drive-progress" maxWidth="Infinity"
-                             minHeight="-Infinity"/>
-
-                <!-- Lista dokumenata (obavezni i opcioni) -->
-                <VBox spacing="6" VBox.vgrow="ALWAYS" minHeight="0">
-
-                    <HBox styleClass="doc-row" alignment="CENTER_LEFT" spacing="12">
-                        <CheckBox fx:id="docId" disable="true"/>
-                        <VBox spacing="1">
-                            <Label text="Lična karta (kopija)" styleClass="cell-name"/>
-                            <Label text="Obavezno" styleClass="cell-muted"/>
-                        </VBox>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="—" styleClass="pill, pill-gray"/>
-                    </HBox>
-
-                    <HBox styleClass="doc-row" alignment="CENTER_LEFT" spacing="12">
-                        <CheckBox fx:id="docMedical" disable="true"/>
-                        <VBox spacing="1">
-                            <Label text="Ljekarsko uvjerenje" styleClass="cell-name"/>
-                            <Label text="Obavezno" styleClass="cell-muted"/>
-                        </VBox>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="—" styleClass="pill, pill-gray"/>
-                    </HBox>
-
-                    <HBox styleClass="doc-row" alignment="CENTER_LEFT" spacing="12">
-                        <CheckBox fx:id="docPhoto" disable="true"/>
-                        <VBox spacing="1">
-                            <Label text="Fotografije" styleClass="cell-name"/>
-                            <Label text="Obavezno" styleClass="cell-muted"/>
-                        </VBox>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="—" styleClass="pill, pill-gray"/>
-                    </HBox>
-
-                    <HBox styleClass="doc-row" alignment="CENTER_LEFT" spacing="12">
-                        <CheckBox fx:id="docContract" disable="true"/>
-                        <VBox spacing="1">
-                            <Label text="Ugovor o obuci / prijava" styleClass="cell-name"/>
-                            <Label text="Obavezno" styleClass="cell-muted"/>
-                        </VBox>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="—" styleClass="pill, pill-gray"/>
-                    </HBox>
-
-                    <HBox styleClass="doc-row" alignment="CENTER_LEFT" spacing="12">
-                        <CheckBox fx:id="docConsent" disable="true"/>
-                        <VBox spacing="1">
-                            <Label text="Saglasnost roditelja / staratelja" styleClass="cell-name"/>
-                            <Label text="Za maloljetne kandidate" styleClass="cell-muted"/>
-                        </VBox>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="—" styleClass="pill, pill-gray"/>
-                    </HBox>
-
-                    <HBox styleClass="doc-row" alignment="CENTER_LEFT" spacing="12">
-                        <CheckBox fx:id="docLicense" disable="true"/>
-                        <VBox spacing="1">
-                            <Label text="Kopija postojeće vozačke dozvole" styleClass="cell-name"/>
-                            <Label text="Za dodatnu kategoriju" styleClass="cell-muted"/>
-                        </VBox>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="—" styleClass="pill, pill-gray"/>
-                    </HBox>
-
-                </VBox>
-
-                <!-- Napomena + spremanje -->
-                <HBox spacing="10" alignment="CENTER_LEFT" minHeight="-Infinity">
-                    <TextField fx:id="noteField" promptText="Napomena (npr. ljekarsko donosi u petak)..."
-                               styleClass="filter-search" HBox.hgrow="ALWAYS" disable="true"/>
-                    <Button fx:id="cancelButton" text="Otkaži" styleClass="clear-button" minWidth="-Infinity" disable="true"/>
-                    <Button fx:id="saveButton" text="Sačuvaj promjene" styleClass="action-button, action-primary"
-                            minWidth="-Infinity" disable="true"/>
-                </HBox>
-
             </VBox>
 
-        </HBox>
+        </VBox>
+
+        <!-- TAB 2: EVIDENCIJA DOKUMENATA MOJIH KANDIDATA -->
+        <VBox fx:id="candidateDocsView" spacing="12" VBox.vgrow="ALWAYS" minHeight="0" visible="false" managed="false">
+
+            <HBox spacing="12" minHeight="-Infinity">
+                <VBox styleClass="kpi-card, kpi-indigo" spacing="5" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
+                    <Label text="MOJI KANDIDATI" styleClass="kpi-label"/>
+                    <Label fx:id="totalLabel" text="0" styleClass="kpi-value"/>
+                    <Label text="Sa praćenom dokumentacijom" styleClass="kpi-caption"/>
+                </VBox>
+
+                <VBox styleClass="kpi-card, kpi-emerald" spacing="5" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
+                    <Label text="KOMPLETNA DOKUMENTACIJA" styleClass="kpi-label"/>
+                    <Label fx:id="completeLabel" text="0" styleClass="kpi-value, value-emerald"/>
+                    <Label text="Spremni za polaganje ispita" styleClass="kpi-caption"/>
+                </VBox>
+
+                <VBox styleClass="kpi-card, kpi-amber" spacing="5" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
+                    <Label text="NEPOTPUNA DOKUMENTACIJA" styleClass="kpi-label"/>
+                    <Label fx:id="incompleteLabel" text="0" styleClass="kpi-value, value-amber"/>
+                    <Label text="Potrebna dopuna priloga" styleClass="kpi-caption"/>
+                </VBox>
+
+                <VBox styleClass="kpi-card, kpi-rose" spacing="5" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="0">
+                    <Label text="DOKUMENATA KOJI NEDOSTAJU" styleClass="kpi-label"/>
+                    <Label fx:id="missingLabel" text="0" styleClass="kpi-value, value-rose"/>
+                    <Label text="Ukupno stavki na čekanju" styleClass="kpi-caption"/>
+                </VBox>
+            </HBox>
+
+            <HBox fx:id="candidateSplitRow" spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
+                <VBox fx:id="candidateListPane" styleClass="side-card" spacing="10" minWidth="0" prefWidth="0" maxWidth="Infinity" minHeight="0">
+                    <Label fx:id="candidateListHeadingLabel" text="Moji kandidati" styleClass="side-title"/>
+
+                    <TextField fx:id="searchField"
+                               promptText="Pretraži po imenu ili JMBG-u..."
+                               styleClass="filter-search"
+                               maxWidth="Infinity"/>
+                    <ComboBox fx:id="candidateInstructorFilter" promptText="Svi instruktori"
+                              styleClass="filter-combo" maxWidth="Infinity"
+                              visible="false" managed="false"/>
+
+                    <HBox spacing="5" styleClass="candidate-filter-pills">
+                        <Button fx:id="allDocsFilterButton" text="Svi" onAction="#filterAllCandidateDocs" styleClass="doc-tab-btn, tab-active"/>
+                        <Button fx:id="medicalDocsFilterButton" text="Fali ljekarsko" onAction="#filterMissingMedicalDocs" styleClass="doc-tab-btn"/>
+                        <Button fx:id="incompleteDocsFilterButton" text="Nepotpuno" onAction="#filterIncompleteCandidateDocs" styleClass="doc-tab-btn"/>
+                        <Button fx:id="completeDocsFilterButton" text="Kompletno" onAction="#filterCompleteCandidateDocs" styleClass="doc-tab-btn"/>
+                    </HBox>
+                    <ComboBox fx:id="statusFilter" visible="false" managed="false"/>
+
+                    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="list-scroll">
+                        <VBox fx:id="candidatesList" styleClass="list-body" spacing="6"/>
+                    </ScrollPane>
+
+                    <Label fx:id="listCountLabel" text="Prikazano 0 od 0 kandidata" styleClass="footer-text"/>
+                </VBox>
+
+                <VBox fx:id="candidateDetailPane" styleClass="side-card" spacing="12" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0" minHeight="0">
+                    <HBox alignment="CENTER_LEFT" spacing="12" minHeight="-Infinity">
+                        <StackPane styleClass="avatar-circle-lg">
+                            <Label fx:id="candidateAvatarLabel" text="?" styleClass="avatar-text-lg"/>
+                        </StackPane>
+                        <VBox spacing="2">
+                            <Label fx:id="candidateNameLabel" text="Nije odabran kandidat" styleClass="detail-name"/>
+                            <Label fx:id="candidateInfoLabel"
+                                   text="Odaberite kandidata sa liste da vidite njegovu dokumentaciju."
+                                   styleClass="cell-muted"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="docCountLabel" text="0 / 0 dokumenata" styleClass="pill, pill-gray"/>
+                    </HBox>
+
+                    <ProgressBar fx:id="docProgress" progress="0" styleClass="drive-progress" maxWidth="Infinity"/>
+
+                    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="list-scroll">
+                        <VBox fx:id="checklistContainer" spacing="8"/>
+                    </ScrollPane>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT" minHeight="-Infinity">
+                        <TextField fx:id="noteField"
+                                   promptText="Napomena o dokumentaciji kandidata..."
+                                   styleClass="filter-search"
+                                   HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="cancelButton"
+                                text="Otkaži"
+                                styleClass="clear-button"
+                                onAction="#handleCancelCandidateChecklist"/>
+                        <Button text="Izvoz dosjea" styleClass="action-button"
+                                onAction="#handleExportCandidateDossier"/>
+                        <Button fx:id="saveButton"
+                                text="Sačuvaj promjene"
+                                styleClass="action-button, action-primary"
+                                onAction="#handleSaveCandidateChecklist"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+
+        </VBox>
 
     </VBox>
 
-</VBox>
+    <!-- ANIMIRANA TOAST NOTIFIKACIJA -->
+    <HBox fx:id="toastBanner"
+          styleClass="toast-banner, toast-success"
+          alignment="CENTER_LEFT"
+          spacing="12"
+          maxWidth="540"
+          maxHeight="-Infinity"
+          StackPane.alignment="TOP_RIGHT"
+          visible="false"
+          managed="false">
+        <Label text="✓" styleClass="toast-icon"/>
+        <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <Label fx:id="toastTitleLabel" text="Obavijest" styleClass="toast-title"/>
+            <Label fx:id="toastMessageLabel" text="" styleClass="toast-message" wrapText="true"/>
+        </VBox>
+        <Button text="✕" styleClass="toast-close" onAction="#dismissToast"/>
+    </HBox>
+
+    <!-- OVERLAY DRAWER -->
+    <StackPane fx:id="documentOverlay" alignment="CENTER_RIGHT" visible="false" managed="false">
+        <Region fx:id="overlayBackdrop" styleClass="overlay-backdrop" onMouseClicked="#closeOverlay"/>
+
+        <VBox fx:id="drawerCard" styleClass="drawer-card" maxWidth="480" prefWidth="480" spacing="14">
+
+            <!-- FORMA DODAJ / UREDI -->
+            <VBox fx:id="formView" spacing="12" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="drawer-header-box">
+                    <VBox spacing="2" HBox.hgrow="ALWAYS">
+                        <Label fx:id="formTitleLabel" text="Dodaj dokument" styleClass="drawer-title"/>
+                        <Label fx:id="formSubtitleLabel" text="" styleClass="drawer-subtitle" wrapText="true"/>
+                    </VBox>
+                    <Button text="✕" styleClass="drawer-close-btn" onAction="#closeOverlay"/>
+                </HBox>
+
+                <VBox spacing="6" styleClass="file-picker-box">
+                    <Label text="Datoteka s računara (PDF, DOCX, XLSX, PNG, JPG, TXT) *" styleClass="field-label"/>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Button fx:id="pickFileButton"
+                                text="Odaberi datoteku s računara..."
+                                styleClass="action-button"
+                                onAction="#pickFileFromComputer"/>
+                    </HBox>
+                    <Label fx:id="selectedFileLabel"
+                           text="Nijedna datoteka nije odabrana"
+                           styleClass="cell-muted"
+                           wrapText="true"/>
+                </VBox>
+
+                <VBox spacing="6">
+                    <Label text="Naziv dokumenta *" styleClass="field-label"/>
+                    <TextField fx:id="docTitleField" promptText="npr. Ljekarsko uvjerenje" styleClass="filter-search"/>
+                </VBox>
+
+                <HBox spacing="10">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="Kategorija *" styleClass="field-label"/>
+                        <ComboBox fx:id="docCategoryCombo" maxWidth="Infinity" styleClass="filter-combo"/>
+                    </VBox>
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="Prava pristupa *" styleClass="field-label"/>
+                        <ComboBox fx:id="docVisibilityCombo" maxWidth="Infinity" styleClass="filter-combo"/>
+                    </VBox>
+                </HBox>
+
+                <VBox spacing="6">
+                    <Label text="Povezani kandidat (opcionalno)" styleClass="field-label"/>
+                    <ComboBox fx:id="docCandidateCombo" maxWidth="Infinity" styleClass="filter-combo"/>
+                </VBox>
+
+                <VBox spacing="6" VBox.vgrow="ALWAYS">
+                    <Label text="Opis dokumenta" styleClass="field-label"/>
+                    <TextArea fx:id="docDescriptionArea"
+                              promptText="Kratki opis sadržaja i namjene dokumenta..."
+                              wrapText="true"
+                              prefRowCount="3"
+                              styleClass="drawer-textarea"/>
+                </VBox>
+
+                <Label fx:id="formErrorLabel" styleClass="form-error-label" wrapText="true" visible="false" managed="false"/>
+
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button text="Odustani" styleClass="clear-button" onAction="#closeOverlay"/>
+                    <Button fx:id="saveDocButton" text="Sačuvaj dokument" styleClass="action-button, action-primary" onAction="#saveDocument"/>
+                </HBox>
+            </VBox>
+
+            <!-- PREGLED / OTVARANJE DOKUMENTA -->
+            <VBox fx:id="previewView" spacing="12" VBox.vgrow="ALWAYS" visible="false" managed="false">
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="drawer-header-box">
+                    <VBox spacing="2" HBox.hgrow="ALWAYS">
+                        <Label fx:id="previewTitleLabel" text="Dokument" styleClass="drawer-title" wrapText="true"/>
+                        <Label fx:id="previewMetaLabel" text="" styleClass="drawer-subtitle" wrapText="true"/>
+                    </VBox>
+                    <Button text="✕" styleClass="drawer-close-btn" onAction="#closeOverlay"/>
+                </HBox>
+
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label fx:id="previewCategoryBadge" text="Kategorija" styleClass="category-chip"/>
+                    <Label fx:id="previewVisibilityBadge" text="Dostupno" styleClass="pill, pill-green"/>
+                </HBox>
+
+                <Label fx:id="previewDescriptionLabel" text="" styleClass="cell-text" wrapText="true"/>
+
+                <StackPane styleClass="preview-stage" VBox.vgrow="ALWAYS">
+                    <ImageView fx:id="previewImageView" fitWidth="400" fitHeight="320" preserveRatio="true" visible="false" managed="false"/>
+                    <TextArea fx:id="previewTextArea" editable="false" wrapText="true" visible="false" managed="false" styleClass="drawer-textarea"/>
+                    <VBox fx:id="previewExternalHintBox" alignment="CENTER" spacing="10" visible="false" managed="false">
+                        <Label text="Dokument je spreman za pregled i preuzimanje." styleClass="cell-name"/>
+                        <Label text="Kliknite 'Otvori u pregledniku' za otvaranje datoteke ili 'Preuzmi' za pohranu na računar."
+                               styleClass="cell-muted" wrapText="true" textAlignment="CENTER"/>
+                    </VBox>
+                </StackPane>
+
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button text="Zatvori" styleClass="clear-button" onAction="#closeOverlay"/>
+                    <Button fx:id="previewOpenExternalBtn" text="Otvori u pregledniku" styleClass="action-button" onAction="#handleOpenExternalFromPreview"/>
+                    <Button fx:id="previewDownloadBtn" text="Preuzmi" styleClass="action-button, action-primary" onAction="#handleDownloadFromPreview"/>
+                </HBox>
+            </VBox>
+
+            <!-- POTVRDA BRISANJA -->
+            <VBox fx:id="deleteView" spacing="14" visible="false" managed="false">
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="drawer-header-box">
+                    <Label text="Brisanje dokumenta" styleClass="drawer-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="✕" styleClass="drawer-close-btn" onAction="#closeOverlay"/>
+                </HBox>
+                <Label fx:id="deleteDocSummaryLabel" text="" styleClass="cell-text" wrapText="true"/>
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button text="Odustani" styleClass="clear-button" onAction="#closeOverlay"/>
+                    <Button text="Da, obriši" styleClass="action-button, action-danger" onAction="#confirmDeleteDocument"/>
+                </HBox>
+            </VBox>
+
+            <!-- IMAP POSTAVKE -->
+            <VBox fx:id="imapSettingsView" spacing="12" visible="false" managed="false">
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="drawer-header-box">
+                    <VBox spacing="2" HBox.hgrow="ALWAYS">
+                        <Label text="IMAP E-mail integracija" styleClass="drawer-title"/>
+                        <Label text="Automatsko prikupljanje i klasifikacija priloga kandidata iz pristigle pošte."
+                               styleClass="drawer-subtitle" wrapText="true"/>
+                    </VBox>
+                    <Button text="✕" styleClass="drawer-close-btn" onAction="#closeOverlay"/>
+                </HBox>
+
+                <HBox spacing="10">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="IMAP Host *" styleClass="field-label"/>
+                        <TextField fx:id="imapHostField" promptText="imap.gmail.com" styleClass="filter-search"/>
+                    </VBox>
+                    <VBox spacing="6" prefWidth="105">
+                        <Label text="Port *" styleClass="field-label"/>
+                        <TextField fx:id="imapPortField" promptText="993" styleClass="filter-search"/>
+                    </VBox>
+                </HBox>
+
+                <VBox spacing="6">
+                    <Label text="E-mail adresa autoškole *" styleClass="field-label"/>
+                    <TextField fx:id="imapEmailField" promptText="autoskola@example.com" styleClass="filter-search"/>
+                </VBox>
+
+                <VBox spacing="6">
+                    <Label text="App Password / Lozinka *" styleClass="field-label"/>
+                    <PasswordField fx:id="imapPasswordField" promptText="Unesite aplikacijsku lozinku..." styleClass="filter-search"/>
+                </VBox>
+
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <CheckBox fx:id="imapSslCheckBox" text="Koristi SSL (IMAPS)" selected="true"/>
+                    <CheckBox fx:id="imapAutoSyncCheckBox" text="Automatska provjera u pozadini"/>
+                </HBox>
+
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Interval provjere (min):" styleClass="field-label"/>
+                    <TextField fx:id="imapIntervalField" promptText="5" prefWidth="80" styleClass="filter-search"/>
+                </HBox>
+
+                <Label fx:id="imapErrorLabel" styleClass="form-error-label" wrapText="true" visible="false" managed="false"/>
+
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button text="Odustani" styleClass="clear-button" onAction="#closeOverlay"/>
+                    <Button text="Sačuvaj" styleClass="action-button" onAction="#saveImapSettings"/>
+                    <Button text="Sačuvaj i provjeri odmah" styleClass="action-button, action-primary" onAction="#saveAndCheckImap"/>
+                </HBox>
+            </VBox>
+
+        </VBox>
+    </StackPane>
+
+</StackPane>

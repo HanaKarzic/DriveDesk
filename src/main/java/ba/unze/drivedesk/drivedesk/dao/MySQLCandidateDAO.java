@@ -13,6 +13,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -66,6 +67,21 @@ public class MySQLCandidateDAO implements CandidateDAO {
                 training_status = ?,
                 total_price = ?
             WHERE candidate_id = ?
+            """;
+
+    private static final String SELECT_BY_INSTRUCTOR_SQL = """
+            SELECT *
+            FROM candidates
+            WHERE instructor_id = ?
+            ORDER BY last_name, first_name
+            """;
+
+    private static final String UPSERT_CANDIDATE_CATEGORY_SQL = """
+            INSERT INTO candidate_categories (candidate_id, category_id, enrollment_date, status)
+            VALUES (?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                enrollment_date = VALUES(enrollment_date),
+                status = VALUES(status)
             """;
 
     private static final String DELETE_SQL = """
@@ -219,6 +235,42 @@ public class MySQLCandidateDAO implements CandidateDAO {
                     "Greška prilikom učitavanja kandidata.",
                     e
             );
+        }
+    }
+
+    @Override
+    public List<Candidate> findByInstructorId(int instructorId) {
+        List<Candidate> candidates = new ArrayList<>();
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(SELECT_BY_INSTRUCTOR_SQL)) {
+            statement.setInt(1, instructorId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    candidates.add(CandidateMapper.map(resultSet));
+                }
+            }
+            return candidates;
+        } catch (SQLException e) {
+            throw new DAOException("Greška prilikom učitavanja kandidata za instruktora.", e);
+        }
+    }
+
+    @Override
+    public void saveCandidateCategory(int candidateId, int categoryId, LocalDate enrollmentDate, TrainingStatus status) {
+        if (candidateId <= 0 || categoryId <= 0) {
+            return;
+        }
+        LocalDate effectiveDate = enrollmentDate != null ? enrollmentDate : LocalDate.now();
+        TrainingStatus effectiveStatus = status != null ? status : TrainingStatus.ACTIVE;
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(UPSERT_CANDIDATE_CATEGORY_SQL)) {
+            statement.setInt(1, candidateId);
+            statement.setInt(2, categoryId);
+            statement.setDate(3, Date.valueOf(effectiveDate));
+            statement.setString(4, effectiveStatus.name());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new DAOException("Greška prilikom povezivanja kategorije kandidata.", e);
         }
     }
 

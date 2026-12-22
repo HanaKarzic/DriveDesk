@@ -1,55 +1,669 @@
-
 package ba.unze.drivedesk.drivedesk.controller;
 
+import ba.unze.drivedesk.drivedesk.HelloApplication;
+import ba.unze.drivedesk.drivedesk.dao.CandidateDAO;
+import ba.unze.drivedesk.drivedesk.dao.DAOException;
+import ba.unze.drivedesk.drivedesk.dao.InstructorDAO;
+import ba.unze.drivedesk.drivedesk.dao.LessonDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLCandidateDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLInstructorDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLLessonDAO;
+import ba.unze.drivedesk.drivedesk.model.Candidate;
+import ba.unze.drivedesk.drivedesk.model.CandidateDocumentSummary;
+import ba.unze.drivedesk.drivedesk.model.Document;
+import ba.unze.drivedesk.drivedesk.model.Exam;
+import ba.unze.drivedesk.drivedesk.model.ExamStatus;
+import ba.unze.drivedesk.drivedesk.model.Instructor;
+import ba.unze.drivedesk.drivedesk.model.Lesson;
+import ba.unze.drivedesk.drivedesk.model.LessonStatus;
+import ba.unze.drivedesk.drivedesk.model.LessonType;
+import ba.unze.drivedesk.drivedesk.model.User;
+import ba.unze.drivedesk.drivedesk.service.DocumentService;
+import ba.unze.drivedesk.drivedesk.service.ExamService;
+import ba.unze.drivedesk.drivedesk.service.UserSession;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
-
-import java.io.IOException;
-import ba.unze.drivedesk.drivedesk.service.UserSession;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.stage.Window;
+import javafx.util.Duration;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
 public class InstruktorDashboardController {
 
-    @FXML
-    private StackPane contentArea;
+    private static final Locale BS_LOCALE = Locale.forLanguageTag("bs-BA");
+    private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter EXAM_DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy. HH:mm");
 
-    @FXML
-    private Parent homeContent;
+    private final InstructorDAO instructorDAO = new MySQLInstructorDAO();
+    private final CandidateDAO candidateDAO = new MySQLCandidateDAO();
+    private final LessonDAO lessonDAO = new MySQLLessonDAO();
+    private final ExamService examService = new ExamService();
+    private final DocumentService documentService = new DocumentService();
+
+    private Map<Integer, Document> medicalDocsByCandidate = Map.of();
+    private Map<Integer, Boolean> medicalChecklistByCandidate = Map.of();
+    private Document activeMedicalDocument;
+
+    @FXML private StackPane contentArea;
+    @FXML private Parent homeContent;
+
+    // Header & Stats
+    @FXML private Label headerWelcomeLabel;
+    @FXML private Label instructorProfileNameLabel;
+    @FXML private Label statCandidatesCount;
+    @FXML private Label statCandidatesNote;
+    @FXML private Label statTodayLessonsCount;
+    @FXML private Label statTodayLessonsNote;
+    @FXML private Label statCompletedLessonsCount;
+    @FXML private Label statCompletedLessonsNote;
+    @FXML private Label statUpcomingExamsCount;
+    @FXML private Label statUpcomingExamsNote;
+
+    // Home Panels
+    @FXML private VBox todayLessonsList;
+    @FXML private VBox todayLessonsEmptyBox;
+    @FXML private Label upcomingExamCandidatesSubtitle;
+    @FXML private VBox upcomingExamCandidatesList;
+    @FXML private VBox upcomingExamCandidatesEmptyBox;
+    @FXML private Label remindersCountBadge;
+    @FXML private VBox remindersContainer;
+    @FXML private VBox remindersEmptyBox;
+
+    // Medical Preview Modal
+    @FXML private StackPane medicalPreviewOverlay;
+    @FXML private VBox medicalPreviewCard;
+    @FXML private Label medPreviewCandidateLabel;
+    @FXML private Label medPreviewSubtitleLabel;
+    @FXML private Label medPreviewStatusBadge;
+    @FXML private Label medPreviewSourceBadge;
+    @FXML private Label medPreviewDocTitleLabel;
+    @FXML private Label medPreviewFileMetaLabel;
+    @FXML private Label medPreviewDescLabel;
+    @FXML private ImageView medPreviewImageView;
+    @FXML private TextArea medPreviewTextArea;
+    @FXML private VBox medPreviewHintBox;
+    @FXML private Label medPreviewHintTitleLabel;
+    @FXML private Label medPreviewHintDescLabel;
+    @FXML private Button medPreviewDownloadBtn;
+    @FXML private Button medPreviewOpenBtn;
 
     // Stavke navigacije
-    @FXML
-    private HBox navHome;
+    @FXML private HBox navHome;
+    @FXML private HBox navCandidates;
+    @FXML private HBox navSchedule;
+    @FXML private HBox navLessons;
+    @FXML private HBox navExams;
+    @FXML private HBox navPayments;
+    @FXML private HBox navDocuments;
+    @FXML private HBox navStatistics;
+    @FXML private HBox navSettings;
 
     @FXML
-    private HBox navCandidates;
+    private void initialize() {
+        if (medicalPreviewOverlay != null) {
+            medicalPreviewOverlay.setVisible(false);
+            medicalPreviewOverlay.setManaged(false);
+        }
+        refreshHomeDashboardData();
+        configureDashboardHoverEffects();
+        playDashboardEntrance();
+    }
+
+    private void configureDashboardHoverEffects() {
+        if (homeContent instanceof VBox content && !content.getChildren().isEmpty()
+                && content.getChildren().get(0) instanceof HBox statCards) {
+            for (Node card : statCards.getChildren()) {
+                card.setOnMouseEntered(event -> animateDashboardCard(card, true));
+                card.setOnMouseExited(event -> animateDashboardCard(card, false));
+            }
+        }
+        for (HBox item : List.of(navHome, navCandidates, navSchedule, navLessons, navExams,
+                navPayments, navDocuments, navStatistics, navSettings)) {
+            if (item == null) continue;
+            item.setOnMouseEntered(event -> animateDashboardScale(item, 1.025));
+            item.setOnMouseExited(event -> animateDashboardScale(item, 1.0));
+        }
+    }
+
+    private void playDashboardEntrance() {
+        if (homeContent == null) return;
+        homeContent.setOpacity(0);
+        homeContent.setTranslateY(12);
+        FadeTransition fade = new FadeTransition(Duration.millis(300), homeContent);
+        fade.setFromValue(0); fade.setToValue(1); fade.setInterpolator(Interpolator.EASE_OUT);
+        TranslateTransition rise = new TranslateTransition(Duration.millis(320), homeContent);
+        rise.setFromY(12); rise.setToY(0); rise.setInterpolator(Interpolator.SPLINE(0.16, 1, 0.30, 1));
+        new ParallelTransition(fade, rise).play();
+        if (homeContent instanceof VBox content && !content.getChildren().isEmpty()
+                && content.getChildren().get(0) instanceof HBox statCards) {
+            int index = 0;
+            for (Node card : statCards.getChildren()) {
+                card.setOpacity(0);
+                card.setTranslateY(8);
+                FadeTransition cardFade = new FadeTransition(Duration.millis(240), card);
+                cardFade.setFromValue(0); cardFade.setToValue(1); cardFade.setInterpolator(Interpolator.EASE_OUT);
+                TranslateTransition cardRise = new TranslateTransition(Duration.millis(260), card);
+                cardRise.setFromY(8); cardRise.setToY(0); cardRise.setInterpolator(Interpolator.EASE_OUT);
+                ParallelTransition entry = new ParallelTransition(cardFade, cardRise);
+                entry.setDelay(Duration.millis(80L + index++ * 55L));
+                entry.play();
+            }
+        }
+    }
+
+    private void animateDashboardCard(Node card, boolean hovering) {
+        ScaleTransition scale = new ScaleTransition(Duration.millis(170), card);
+        scale.setToX(hovering ? 1.015 : 1.0);
+        scale.setToY(hovering ? 1.015 : 1.0);
+        scale.setInterpolator(Interpolator.SPLINE(0.16, 1, 0.30, 1));
+        TranslateTransition lift = new TranslateTransition(Duration.millis(170), card);
+        lift.setToY(hovering ? -3 : 0);
+        lift.setInterpolator(Interpolator.SPLINE(0.16, 1, 0.30, 1));
+        new ParallelTransition(scale, lift).play();
+    }
+
+    private void animateDashboardScale(Node node, double scaleValue) {
+        ScaleTransition scale = new ScaleTransition(Duration.millis(130), node);
+        scale.setToX(scaleValue);
+        scale.setToY(scaleValue);
+        scale.setInterpolator(Interpolator.EASE_OUT);
+        scale.play();
+    }
+
+    private void refreshHomeDashboardData() {
+        User currentUser = UserSession.getCurrentUser();
+        if (currentUser == null) {
+            return;
+        }
+        try {
+            Optional<Instructor> instructorOpt = instructorDAO.findByUserId(currentUser.getUserId());
+            if (instructorOpt.isEmpty()) {
+                return;
+            }
+            Instructor instructor = instructorOpt.get();
+            String fullName = (safe(instructor.getFirstName()) + " " + safe(instructor.getLastName())).trim();
+            if (!fullName.isEmpty()) {
+                if (headerWelcomeLabel != null) {
+                    headerWelcomeLabel.setText("Dobrodošli, " + instructor.getFirstName());
+                }
+                if (instructorProfileNameLabel != null) {
+                    instructorProfileNameLabel.setText(fullName);
+                }
+            }
+
+            List<Candidate> myCandidates = candidateDAO.findAll().stream()
+                    .filter(c -> c.getInstructorId() == instructor.getInstructorId())
+                    .toList();
+            Map<Integer, Candidate> candidateById = new HashMap<>();
+            for (Candidate c : myCandidates) {
+                candidateById.put(c.getCandidateId(), c);
+            }
+
+            List<Lesson> myLessons = lessonDAO.findByInstructorId(instructor.getInstructorId());
+            List<Exam> myExams = examService.findByInstructorId(instructor.getInstructorId());
+
+            LocalDate today = LocalDate.now();
+            List<Lesson> todaysLessons = myLessons.stream()
+                    .filter(l -> l.getLessonDate() != null && l.getLessonDate().toLocalDate().equals(today))
+                    .sorted(Comparator.comparing(Lesson::getLessonDate))
+                    .toList();
+
+            long completedLessons = myLessons.stream()
+                    .filter(l -> l.getLessonStatus() == LessonStatus.COMPLETED)
+                    .count();
+
+            LocalDateTime cutoff = LocalDateTime.now().minusHours(1);
+            List<Exam> upcomingExams = myExams.stream()
+                    .filter(e -> e.getStatus() == ExamStatus.SCHEDULED)
+                    .filter(e -> e.getExamDate() == null || !e.getExamDate().isBefore(cutoff))
+                    .sorted(Comparator.comparing(e -> e.getExamDate() != null ? e.getExamDate() : LocalDateTime.MAX))
+                    .toList();
+            if (upcomingExams.isEmpty()) {
+                upcomingExams = myExams.stream()
+                        .filter(e -> e.getStatus() == ExamStatus.SCHEDULED)
+                        .sorted(Comparator.comparing(e -> e.getExamDate() != null ? e.getExamDate() : LocalDateTime.MAX))
+                        .toList();
+            }
+
+            updateStatCards(myCandidates.size(), todaysLessons.size(), completedLessons, upcomingExams.size());
+            loadMedicalStatuses(currentUser, instructor.getInstructorId(), myCandidates, upcomingExams);
+            renderTodayLessons(todaysLessons, candidateById);
+            renderUpcomingExamCandidates(upcomingExams, candidateById);
+            renderReminders(upcomingExams);
+        } catch (DAOException ignored) {
+        }
+    }
+
+    private void updateStatCards(int candidatesCount, int todayCount, long completedCount, int upcomingExamsCount) {
+        if (statCandidatesCount != null) {
+            statCandidatesCount.setText(String.valueOf(candidatesCount));
+        }
+        if (statCandidatesNote != null) {
+            statCandidatesNote.setText(candidatesCount == 0 ? "Nema dodijeljenih kandidata" : "Aktivno dodijeljeni Vama");
+        }
+        if (statTodayLessonsCount != null) {
+            statTodayLessonsCount.setText(String.valueOf(todayCount));
+        }
+        if (statTodayLessonsNote != null) {
+            statTodayLessonsNote.setText(todayCount == 0 ? "Nema zakazanih časova" : "Zakazano za današnji dan");
+        }
+        if (statCompletedLessonsCount != null) {
+            statCompletedLessonsCount.setText(String.valueOf(completedCount));
+        }
+        if (statCompletedLessonsNote != null) {
+            statCompletedLessonsNote.setText(completedCount == 0 ? "Nema realizovanih časova" : "Ukupno održanih časova");
+        }
+        if (statUpcomingExamsCount != null) {
+            statUpcomingExamsCount.setText(String.valueOf(upcomingExamsCount));
+        }
+        if (statUpcomingExamsNote != null) {
+            statUpcomingExamsNote.setText(upcomingExamsCount == 0 ? "Nema zakazanih ispita" : "Prijavljeni termini ispita");
+        }
+    }
+
+    private void loadMedicalStatuses(User currentUser, int instructorId, List<Candidate> candidates, List<Exam> upcomingExams) {
+        Set<Integer> ids = new LinkedHashSet<>();
+        for (Candidate c : candidates) {
+            ids.add(c.getCandidateId());
+        }
+        for (Exam exam : upcomingExams) {
+            if (exam.getCandidateId() > 0) {
+                ids.add(exam.getCandidateId());
+            }
+        }
+        if (ids.isEmpty()) {
+            medicalDocsByCandidate = Map.of();
+            medicalChecklistByCandidate = Map.of();
+            return;
+        }
+        try {
+            medicalDocsByCandidate = documentService.findMedicalDocumentsForCandidates(new ArrayList<>(ids));
+        } catch (Exception e) {
+            medicalDocsByCandidate = Map.of();
+        }
+
+        Map<Integer, Boolean> checklist = new HashMap<>();
+        try {
+            List<CandidateDocumentSummary> summaries = documentService.findCandidateDocumentsForUser(currentUser, instructorId);
+            for (CandidateDocumentSummary summary : summaries) {
+                boolean submitted = summary.getItems().stream()
+                        .anyMatch(it -> it.isSubmitted()
+                                && it.getDocumentName() != null
+                                && it.getDocumentName().toLowerCase(BS_LOCALE).contains("ljekarsko"));
+                checklist.put(summary.getCandidateId(), submitted);
+            }
+        } catch (Exception ignored) {
+        }
+        medicalChecklistByCandidate = checklist;
+    }
+
+    private void renderTodayLessons(List<Lesson> lessons, Map<Integer, Candidate> candidateById) {
+        if (todayLessonsList == null || todayLessonsEmptyBox == null) {
+            return;
+        }
+        todayLessonsList.getChildren().clear();
+        if (lessons.isEmpty()) {
+            todayLessonsEmptyBox.setVisible(true);
+            todayLessonsEmptyBox.setManaged(true);
+            return;
+        }
+        todayLessonsEmptyBox.setVisible(false);
+        todayLessonsEmptyBox.setManaged(false);
+
+        for (Lesson lesson : lessons) {
+            GridPane row = new GridPane();
+            row.setHgap(10);
+            row.getStyleClass().add("schedule-row");
+            for (double pct : new double[]{16, 30, 27, 27}) {
+                ColumnConstraints cc = new ColumnConstraints();
+                cc.setPercentWidth(pct);
+                row.getColumnConstraints().add(cc);
+            }
+
+            Candidate c = candidateById.get(lesson.getCandidateId());
+            String candName = c != null ? (safe(c.getFirstName()) + " " + safe(c.getLastName())).trim() : ("Kandidat #" + lesson.getCandidateId());
+            String timeText = lesson.getLessonDate() != null ? lesson.getLessonDate().format(TIME_FMT) : "—";
+            String typeText = lesson.getLessonType() == LessonType.THEORY ? "Teorija" : "Praktična vožnja";
+            String statusText = switch (lesson.getLessonStatus() != null ? lesson.getLessonStatus() : LessonStatus.SCHEDULED) {
+                case COMPLETED -> "Održan";
+                case CANCELLED -> "Otkazan";
+                default -> "Zakazan";
+            };
+
+            Label timeLbl = new Label(timeText);
+            timeLbl.getStyleClass().add("schedule-row-time");
+            Label candLbl = new Label(candName);
+            candLbl.getStyleClass().add("schedule-row-text");
+            Label typeLbl = new Label(typeText);
+            typeLbl.getStyleClass().add("schedule-row-text");
+            Label statusLbl = new Label(statusText);
+            statusLbl.getStyleClass().add("schedule-row-text");
+
+            row.add(timeLbl, 0, 0);
+            row.add(candLbl, 1, 0);
+            row.add(typeLbl, 2, 0);
+            row.add(statusLbl, 3, 0);
+            todayLessonsList.getChildren().add(row);
+        }
+    }
+
+    private void renderUpcomingExamCandidates(List<Exam> upcomingExams, Map<Integer, Candidate> candidateById) {
+        if (upcomingExamCandidatesList == null || upcomingExamCandidatesEmptyBox == null) {
+            return;
+        }
+        upcomingExamCandidatesList.getChildren().clear();
+        if (upcomingExams.isEmpty()) {
+            upcomingExamCandidatesEmptyBox.setVisible(true);
+            upcomingExamCandidatesEmptyBox.setManaged(true);
+            if (upcomingExamCandidatesSubtitle != null) {
+                upcomingExamCandidatesSubtitle.setText("Provjera ljekarskog uvjerenja prije ispita");
+            }
+            return;
+        }
+
+        upcomingExamCandidatesEmptyBox.setVisible(false);
+        upcomingExamCandidatesEmptyBox.setManaged(false);
+        if (upcomingExamCandidatesSubtitle != null) {
+            upcomingExamCandidatesSubtitle.setText("Kliknite na badge za pregled ljekarskog uvjerenja");
+        }
+
+        for (Exam exam : upcomingExams) {
+            HBox row = new HBox(10);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.getStyleClass().add("exam-candidate-row");
+
+            Candidate cand = candidateById.get(exam.getCandidateId());
+            String candName = !safe(exam.getCandidateName()).isEmpty()
+                    ? exam.getCandidateName()
+                    : (cand != null ? (safe(cand.getFirstName()) + " " + safe(cand.getLastName())).trim() : "Kandidat #" + exam.getCandidateId());
+
+            String dateStr = exam.getExamDate() != null ? exam.getExamDate().format(EXAM_DATE_FMT) : "Termin na čekanju";
+            String typeLabel = exam.getExamType() != null ? exam.getExamType().getBadgeLabel() : "Ispit";
+            String catLabel = !safe(exam.getCategoryCode()).isEmpty() ? exam.getCategoryCode() : "B";
+
+            Label nameLbl = new Label(candName);
+            nameLbl.getStyleClass().add("exam-candidate-name");
+            Label metaLbl = new Label(typeLabel + " (" + catLabel + ") • " + dateStr);
+            metaLbl.getStyleClass().add("exam-candidate-meta");
+
+            VBox infoBox = new VBox(2, nameLbl, metaLbl);
+            HBox.setHgrow(infoBox, Priority.ALWAYS);
+
+            Button medBadge = new Button();
+            medBadge.getStyleClass().add("med-badge");
+            boolean delivered = hasMedicalDelivered(exam.getCandidateId());
+            if (delivered) {
+                medBadge.setText("Ljekarsko: Dostavljeno");
+                medBadge.getStyleClass().add("med-badge-ok");
+            } else {
+                medBadge.setText("Nedostaje ljekarsko");
+                medBadge.getStyleClass().add("med-badge-missing");
+            }
+            medBadge.setOnMouseEntered(e -> playScalePulse(medBadge, 1.03));
+            medBadge.setOnMouseExited(e -> playScalePulse(medBadge, 1.0));
+            medBadge.setOnAction(e -> openMedicalPreviewForCandidate(exam.getCandidateId(), candName));
+
+            row.getChildren().addAll(infoBox, medBadge);
+            upcomingExamCandidatesList.getChildren().add(row);
+        }
+    }
+
+    private void renderReminders(List<Exam> upcomingExams) {
+        if (remindersContainer == null || remindersEmptyBox == null || remindersCountBadge == null) {
+            return;
+        }
+        remindersContainer.getChildren().clear();
+        int count = 0;
+
+        for (Exam exam : upcomingExams) {
+            String candName = !safe(exam.getCandidateName()).isEmpty() ? exam.getCandidateName() : "Kandidat";
+            String dateStr = exam.getExamDate() != null ? exam.getExamDate().format(EXAM_DATE_FMT) : "uskoro";
+            boolean delivered = hasMedicalDelivered(exam.getCandidateId());
+
+            VBox item = new VBox(2);
+            item.getStyleClass().add("reminder-row");
+            if (!delivered) {
+                item.getStyleClass().add("reminder-row-warn");
+                Label title = new Label("Nedostaje ljekarsko: " + candName);
+                title.getStyleClass().add("reminder-title");
+                Label desc = new Label("Ispit zakazan za " + dateStr + " — provjerite dokumentaciju.");
+                desc.getStyleClass().add("reminder-desc");
+                desc.setWrapText(true);
+                item.getChildren().addAll(title, desc);
+            } else {
+                Label title = new Label("Ispit: " + candName);
+                title.getStyleClass().add("reminder-title");
+                Label desc = new Label((exam.getExamType() != null ? exam.getExamType().getDisplayName() : "Ispit")
+                        + " • " + dateStr + " (Ljekarsko dostavljeno)");
+                desc.getStyleClass().add("reminder-desc");
+                desc.setWrapText(true);
+                item.getChildren().addAll(title, desc);
+            }
+            item.setOnMouseClicked(e -> openMedicalPreviewForCandidate(exam.getCandidateId(), candName));
+            remindersContainer.getChildren().add(item);
+            count++;
+        }
+
+        remindersCountBadge.setText(String.valueOf(count));
+        boolean empty = count == 0;
+        remindersEmptyBox.setVisible(empty);
+        remindersEmptyBox.setManaged(empty);
+    }
+
+    private boolean hasMedicalDelivered(int candidateId) {
+        return medicalDocsByCandidate.containsKey(candidateId)
+                || Boolean.TRUE.equals(medicalChecklistByCandidate.get(candidateId));
+    }
+
+    private void openMedicalPreviewForCandidate(int candidateId, String candidateName) {
+        if (medicalPreviewOverlay == null || medicalPreviewCard == null) {
+            return;
+        }
+        Document doc = medicalDocsByCandidate.get(candidateId);
+        if (doc == null) {
+            try {
+                doc = documentService.findCandidateMedicalDocument(candidateId).orElse(null);
+            } catch (Exception ignored) {
+            }
+        }
+        activeMedicalDocument = doc;
+
+        medPreviewCandidateLabel.setText(!safe(candidateName).isEmpty() ? candidateName : "Kandidat");
+        medPreviewSubtitleLabel.setText("Pregled ljekarskog uvjerenja prije ispita");
+        medPreviewImageView.setVisible(false);
+        medPreviewImageView.setManaged(false);
+        medPreviewTextArea.setVisible(false);
+        medPreviewTextArea.setManaged(false);
+        medPreviewHintBox.setVisible(false);
+        medPreviewHintBox.setManaged(false);
+
+        medPreviewStatusBadge.getStyleClass().removeAll("med-badge-ok", "med-badge-missing");
+
+        if (doc != null) {
+            medPreviewStatusBadge.setText("Ljekarsko: Dostavljeno");
+            medPreviewStatusBadge.getStyleClass().add("med-badge-ok");
+            medPreviewSourceBadge.setText("EMAIL_IMAP".equalsIgnoreCase(doc.getSource()) ? "E-mail (IMAP)" : "Ručno pohranjeno");
+            medPreviewDocTitleLabel.setText(!safe(doc.getTitle()).isEmpty() ? doc.getTitle() : "Ljekarsko uvjerenje");
+            medPreviewFileMetaLabel.setText(safe(doc.getFileName()) + " • " + doc.getFormattedSize()
+                    + (doc.getUploadedAt() != null ? " • " + doc.getUploadedAt().format(EXAM_DATE_FMT) : ""));
+            medPreviewDescLabel.setText(!safe(doc.getDescription()).isEmpty()
+                    ? doc.getDescription()
+                    : "Dokument povezan sa profilom kandidata.");
+            medPreviewDownloadBtn.setDisable(false);
+            medPreviewOpenBtn.setDisable(false);
+
+            String ext = doc.getFileExtension() == null ? "" : doc.getFileExtension().toLowerCase(Locale.ROOT);
+            try {
+                byte[] bytes = documentService.loadReadableBytes(UserSession.getCurrentUser(), doc);
+                if (List.of("png", "jpg", "jpeg").contains(ext)) {
+                    medPreviewImageView.setImage(new Image(new ByteArrayInputStream(bytes)));
+                    medPreviewImageView.setVisible(true);
+                    medPreviewImageView.setManaged(true);
+                } else if ("txt".equals(ext)) {
+                    medPreviewTextArea.setText(new String(bytes, StandardCharsets.UTF_8));
+                    medPreviewTextArea.setVisible(true);
+                    medPreviewTextArea.setManaged(true);
+                } else {
+                    medPreviewHintTitleLabel.setText("PDF / Dokument spreman za pregled");
+                    medPreviewHintDescLabel.setText("Kliknite na 'Otvori u pregledniku' za prikaz ljekarskog uvjerenja.");
+                    medPreviewHintBox.setVisible(true);
+                    medPreviewHintBox.setManaged(true);
+                }
+            } catch (Exception ex) {
+                medPreviewHintTitleLabel.setText("Ljekarsko uvjerenje evidentirano");
+                medPreviewHintDescLabel.setText("Dokument možete otvoriti u vanjskom pregledniku ili preuzeti.");
+                medPreviewHintBox.setVisible(true);
+                medPreviewHintBox.setManaged(true);
+            }
+        } else if (Boolean.TRUE.equals(medicalChecklistByCandidate.get(candidateId))) {
+            medPreviewStatusBadge.setText("Ljekarsko: Dostavljeno");
+            medPreviewStatusBadge.getStyleClass().add("med-badge-ok");
+            medPreviewSourceBadge.setText("Evidencija kandidata");
+            medPreviewDocTitleLabel.setText("Ljekarsko uvjerenje potvrđeno u evidenciji");
+            medPreviewFileMetaLabel.setText("Papirni dokument bez digitalnog priloga");
+            medPreviewDescLabel.setText("Administrator je označio da je kandidat predao ljekarsko uvjerenje.");
+            medPreviewDownloadBtn.setDisable(true);
+            medPreviewOpenBtn.setDisable(true);
+            medPreviewHintTitleLabel.setText("Potvrđeno u evidenciji");
+            medPreviewHintDescLabel.setText("Nema priložene digitalne datoteke za pregled.");
+            medPreviewHintBox.setVisible(true);
+            medPreviewHintBox.setManaged(true);
+        } else {
+            medPreviewStatusBadge.setText("Nedostaje ljekarsko");
+            medPreviewStatusBadge.getStyleClass().add("med-badge-missing");
+            medPreviewSourceBadge.setText("Potrebna dostava");
+            medPreviewDocTitleLabel.setText("Ljekarsko uvjerenje još nije dostavljeno");
+            medPreviewFileMetaLabel.setText("Nema pronađenog dokumenta u bazi niti e-mail prilozima");
+            medPreviewDescLabel.setText("Kandidat može poslati skenirano uvjerenje putem e-maila ili ga administrator može učitati u Dokumentaciju.");
+            medPreviewDownloadBtn.setDisable(true);
+            medPreviewOpenBtn.setDisable(true);
+            medPreviewHintTitleLabel.setText("Nedostaje ljekarsko uvjerenje");
+            medPreviewHintDescLabel.setText("Provjerite dostavu dokumenta prije početka ispita.");
+            medPreviewHintBox.setVisible(true);
+            medPreviewHintBox.setManaged(true);
+        }
+
+        medicalPreviewOverlay.setOpacity(0);
+        medicalPreviewOverlay.setManaged(true);
+        medicalPreviewOverlay.setVisible(true);
+        medicalPreviewCard.setScaleX(0.95);
+        medicalPreviewCard.setScaleY(0.95);
+
+        FadeTransition fade = new FadeTransition(Duration.millis(180), medicalPreviewOverlay);
+        fade.setFromValue(0);
+        fade.setToValue(1);
+        ScaleTransition scale = new ScaleTransition(Duration.millis(200), medicalPreviewCard);
+        scale.setToX(1.0);
+        scale.setToY(1.0);
+        new ParallelTransition(fade, scale).play();
+    }
 
     @FXML
-    private HBox navSchedule;
+    private void closeMedicalPreview() {
+        if (medicalPreviewOverlay == null || !medicalPreviewOverlay.isVisible()) {
+            return;
+        }
+        FadeTransition fade = new FadeTransition(Duration.millis(140), medicalPreviewOverlay);
+        fade.setToValue(0);
+        ScaleTransition scale = new ScaleTransition(Duration.millis(140), medicalPreviewCard);
+        scale.setToX(0.96);
+        scale.setToY(0.96);
+        ParallelTransition out = new ParallelTransition(fade, scale);
+        out.setOnFinished(e -> {
+            medicalPreviewOverlay.setVisible(false);
+            medicalPreviewOverlay.setManaged(false);
+        });
+        out.play();
+    }
 
     @FXML
-    private HBox navLessons;
+    private void openMedicalPreviewExternal() {
+        if (activeMedicalDocument == null) {
+            return;
+        }
+        try {
+            Path temp = documentService.prepareTempFileForOpen(UserSession.getCurrentUser(), activeMedicalDocument);
+            HelloApplication.openExternalFile(temp);
+        } catch (Exception ignored) {
+        }
+    }
 
     @FXML
-    private HBox navExams;
+    private void downloadMedicalPreview() {
+        if (activeMedicalDocument == null) {
+            return;
+        }
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Preuzmi ljekarsko uvjerenje");
+        chooser.setInitialFileName(activeMedicalDocument.getFileName());
+        Window owner = contentArea != null && contentArea.getScene() != null ? contentArea.getScene().getWindow() : null;
+        File target = chooser.showSaveDialog(owner);
+        if (target != null) {
+            try {
+                documentService.exportToDestination(UserSession.getCurrentUser(), activeMedicalDocument, target.toPath());
+            } catch (Exception ignored) {
+            }
+        }
+    }
 
-    @FXML
-    private HBox navPayments;
-
-    @FXML
-    private HBox navDocuments;
-
+    private void playScalePulse(Node node, double scale) {
+        ScaleTransition st = new ScaleTransition(Duration.millis(130), node);
+        st.setToX(scale);
+        st.setToY(scale);
+        st.play();
+    }
 
     @FXML private HBox navProfile;
     private ProfileController profileController;
 
+    private String safe(String value) {
+        return value == null ? "" : value.trim();
+    }
 
     // Označavanje trenutno aktivne stranice
     private void setActive(HBox selectedItem) {
+        for (HBox item : List.of(navHome, navCandidates, navSchedule, navLessons,
+                navExams, navPayments, navDocuments, navStatistics, navSettings)) {
+            item.getStyleClass().remove("active");
 
         navHome.getStyleClass().remove("active");
         navCandidates.getStyleClass().remove("active");
@@ -63,14 +677,15 @@ public class InstruktorDashboardController {
         if (!selectedItem.getStyleClass().contains("active")) {
             selectedItem.getStyleClass().add("active");
         }
+        if (selectedItem != null) selectedItem.getStyleClass().add("active");
     }
-
 
     @FXML
     private void showHome() {
         setActive(navHome);
         contentArea.setPadding(Insets.EMPTY);
         contentArea.getChildren().setAll(homeContent);
+        refreshHomeDashboardData();
     }
 
     @FXML
@@ -106,7 +721,13 @@ public class InstruktorDashboardController {
     @FXML
     private void showDocuments() {
         setActive(navDocuments);
-        loadPage("dokumentacija.fxml");
+        loadPage("/ba/unze/drivedesk/drivedesk/dokumentacija.fxml");
+    }
+
+    @FXML
+    private void showStatistics() {
+        setActive(navStatistics);
+        loadPage("/ba/unze/drivedesk/drivedesk/statistika.fxml");
     }
 
     @FXML
@@ -117,7 +738,6 @@ public class InstruktorDashboardController {
 
     // Učitavanje odabrane stranice
     private void loadPage(String fileName) {
-
         try {
             String path = fileName.startsWith("/")
                     ? fileName
@@ -141,33 +761,28 @@ public class InstruktorDashboardController {
             contentArea.setPadding((loader.getController() instanceof ProfileController || fileName.endsWith("uplate.fxml"))
                     ? new Insets(18, 28, 18, 28) : Insets.EMPTY);
             contentArea.getChildren().setAll(page);
-
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
+
     @FXML
     private void handleLogout() {
-
         try {
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource(
-                            "/ba/unze/drivedesk/drivedesk/login.fxml"
-                    )
+                    getClass().getResource("/ba/unze/drivedesk/drivedesk/login.fxml")
             );
 
             Parent loginRoot = loader.load();
-
             Stage stage = (Stage) contentArea.getScene().getWindow();
-
             UserSession.clear();
 
             stage.setTitle("DriveDesk - Prijava");
             stage.setScene(new Scene(loginRoot));
             stage.show();
-
         } catch (IOException | RuntimeException e) {
             e.printStackTrace();
         }
     }
 }
+

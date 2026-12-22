@@ -52,6 +52,19 @@
     -fx-text-fill: white;
 }
 
+.nav-svg-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #D8D3EE;
+    -fx-stroke-width: 1.9;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.nav-item:hover .nav-svg-icon,
+.nav-item.active .nav-svg-icon {
+    -fx-stroke: #FFFFFF;
+}
+
 
 /* ODJAVA */
 
@@ -197,6 +210,10 @@
     -fx-pref-height: 126;
     -fx-max-height: 126;
     -fx-effect: dropshadow(gaussian, rgba(25, 23, 47, 0.08), 12, 0, 0, 3);
+}
+
+.stat-card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(74, 58, 132, 0.22), 20, 0, 0, 6);
 }
 
 /* Prva boja = gornji dio, druga = bijela kartica */

@@ -8,6 +8,13 @@
     -fx-background-color: transparent;
 }
 
+.payments-page-scroll,
+.payments-page-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
 /* =========================================
    HERO HEADER BANNER
    ========================================= */
@@ -231,7 +238,7 @@
 
 .kpi-description {
     -fx-font-size: 11px;
-    -fx-text-fill: rgba(255, 255, 255, 0.86);
+    -fx-text-fill: rgba(255, 255, 255, 0.88);
 }
 
 .kpi-icon-circle {
@@ -260,11 +267,11 @@
    ========================================= */
 .progress-section-card {
     -fx-background-color: #FFFFFF;
-    -fx-background-radius: 13px;
-    -fx-border-color: #E3E7F5;
-    -fx-border-radius: 13px;
-    -fx-padding: 13px 16px;
-    -fx-effect: dropshadow(gaussian, rgba(30, 27, 75, 0.06), 14, 0, 0, 4);
+    -fx-background-radius: 14px;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 14px;
+    -fx-padding: 15px 18px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 14, 0, 0, 4);
 }
 
 .progress-section-header {
@@ -272,8 +279,8 @@
 }
 
 .section-subtitle {
-    -fx-font-size: 11px;
-    -fx-text-fill: #7B8098;
+    -fx-font-size: 11.5px;
+    -fx-text-fill: #475569;
 }
 
 .collection-pill {
@@ -397,6 +404,25 @@
     -fx-text-fill: #B45309;
 }
 
+/* Instructor view keeps the candidate carousel compact so the payment table
+   receives the available height. */
+.payments-body.instructor-mode .statistics-row { -fx-min-height: 92px; -fx-spacing: 18px; }
+.payments-body.instructor-mode .kpi-card { -fx-min-height: 88px; -fx-pref-height: 92px; -fx-max-height: 92px; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.22), 17, 0, 0, 5); }
+.payments-body.instructor-mode .kpi-card-inner { -fx-padding: 14px 18px; -fx-spacing: 3px; }
+.payments-body.instructor-mode .kpi-number { -fx-font-size: 19px; }
+.payments-body.instructor-mode .kpi-label { -fx-font-size: 9px; }
+.payments-body.instructor-mode .kpi-description { -fx-font-size: 10px; }
+.payments-body.instructor-mode .kpi-icon-circle { -fx-min-width: 28px; -fx-pref-width: 28px; -fx-max-width: 28px; -fx-min-height: 28px; -fx-pref-height: 28px; -fx-max-height: 28px; }
+.payments-body.instructor-mode .progress-section-card { -fx-padding: 9px 13px; -fx-spacing: 6px; }
+.payments-body.instructor-mode .progress-scroll { -fx-min-height: 82px; -fx-pref-height: 84px; -fx-max-height: 88px; }
+.payments-body.instructor-mode .candidate-carousel-card { -fx-padding: 6px 8px; -fx-spacing: 5px; }
+.payments-body.instructor-mode .progress-list-container { -fx-spacing: 12px; }
+.payments-body.instructor-mode .candidate-progress-name { -fx-font-size: 11px; }
+.payments-body.instructor-mode .candidate-progress-numbers { -fx-font-size: 10px; }
+.payments-body.instructor-mode .candidate-carousel-card .progress-bar { -fx-pref-height: 5px; }
+.payments-body.instructor-mode .status-pill-compact { -fx-padding: 2px 6px; -fx-font-size: 9px; }
+.payments-body.instructor-mode .table-card { -fx-padding: 13px 15px 12px 15px; }
+
 .remaining-mini-pill-paid {
     -fx-background-color: #DCFCE7;
     -fx-border-color: #86EFAC;
@@ -500,9 +526,9 @@
 }
 
 .filter-label {
-    -fx-font-size: 10px;
+    -fx-font-size: 10.5px;
     -fx-font-weight: bold;
-    -fx-text-fill: #64748B;
+    -fx-text-fill: #475569;
 }
 
 .search-box-inline {
@@ -713,7 +739,10 @@
     -fx-background-radius: 999px;
     -fx-border-radius: 999px;
     -fx-border-width: 1.2px;
-    -fx-padding: 3px 10px;
+    -fx-min-height: 23px;
+    -fx-pref-height: 23px;
+    -fx-alignment: CENTER;
+    -fx-padding: 0 10px;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
 }
@@ -741,8 +770,11 @@
     -fx-background-radius: 999px;
     -fx-border-radius: 999px;
     -fx-border-width: 1px;
-    -fx-padding: 3px 9px;
-    -fx-font-size: 10px;
+    -fx-min-height: 23px;
+    -fx-pref-height: 23px;
+    -fx-alignment: CENTER;
+    -fx-padding: 0 10px;
+    -fx-font-size: 10.5px;
     -fx-font-weight: bold;
 }
 
@@ -1289,4 +1321,69 @@
 }
 .hero-banner-content { -fx-padding: 12px 16px; }
 .hero-title { -fx-font-size: 20px; }
-.hero-subtitle { -fx-font-size: 10px; }
+.hero-subtitle { -fx-font-size: 11px; }
+
+.pay-summary-bar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 14px;
+    -fx-background-radius: 14px;
+    -fx-padding: 13px 18px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.045), 10, 0, 0, 3);
+}
+
+.stats-ratio-track {
+    -fx-background-color: #E2E8F0;
+    -fx-background-radius: 999px;
+    -fx-min-height: 9px;
+    -fx-pref-height: 9px;
+    -fx-max-height: 9px;
+}
+
+.stats-ratio-paid {
+    -fx-background-color: linear-gradient(to right, #059669, #10B981);
+    -fx-background-radius: 999px 0 0 999px;
+}
+
+.stats-ratio-remaining {
+    -fx-background-color: linear-gradient(to right, #F59E0B, #FBBF24);
+    -fx-background-radius: 0 999px 999px 0;
+}
+
+.pay-filter-pill {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 999px;
+    -fx-background-radius: 999px;
+    -fx-padding: 5px 12px;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #334155;
+    -fx-cursor: hand;
+}
+
+.pay-filter-pill:hover {
+    -fx-background-color: #EEF2FF;
+    -fx-border-color: #A5B4FC;
+    -fx-text-fill: #312E81;
+}
+
+.pay-filter-pill-active {
+    -fx-background-color: linear-gradient(to right, #312E81, #4F46E5);
+    -fx-border-color: #4338CA;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Instruktor: više prostora oko sadržaja i među karticama */
+.payments-body.instructor-mode {
+    -fx-padding: 10px 22px 10px 26px;
+    -fx-spacing: 14px;
+}
+
+.payments-body.instructor-mode .kpi-card-inner { -fx-padding: 15px 20px; }
+.payments-body.instructor-mode .kpi-card { -fx-min-height: 108px; -fx-pref-height: 110px; -fx-max-height: 112px; }
+.payments-body.instructor-mode .progress-section-card { -fx-padding: 13px 18px; -fx-spacing: 9px; }
+.payments-body.instructor-mode .progress-scroll { -fx-min-height: 94px; -fx-pref-height: 96px; -fx-max-height: 100px; }
+.payments-body.instructor-mode .progress-list-container { -fx-spacing: 16px; }
+.payments-body.instructor-mode .candidate-carousel-card { -fx-padding: 8px 12px; }
