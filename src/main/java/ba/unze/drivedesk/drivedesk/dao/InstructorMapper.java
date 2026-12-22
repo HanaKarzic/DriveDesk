@@ -22,6 +22,11 @@ public class InstructorMapper {
         instructor.setPhone(resultSet.getString("phone"));
         instructor.setEmail(resultSet.getString("email"));
 
+        instructor.setActive(resultSet.getBoolean("is_active"));
+        instructor.setCandidateCount(resultSet.getInt("candidate_count"));
+        instructor.setLessonCount(resultSet.getInt("lesson_count"));
+        instructor.setCategories(resultSet.getString("categories"));
+
         return instructor;
     }
 }
