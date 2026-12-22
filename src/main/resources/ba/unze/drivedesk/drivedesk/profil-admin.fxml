@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import ba.unze.drivedesk.drivedesk.controller.ProfileFitPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox fx:id="profileBody" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ba.unze.drivedesk.drivedesk.controller.ProfileController"
+      userData="admin" styleClass="profile-body" minHeight="0" maxWidth="Infinity" stylesheets="@css/profil.css">
+ <VBox VBox.vgrow="ALWAYS" minHeight="0">
+  <VBox spacing="14" styleClass="profile-inner" VBox.vgrow="ALWAYS" minHeight="0">
+   <StackPane fx:id="heroBanner" styleClass="profile-hero">
+    <HBox alignment="CENTER_LEFT" spacing="22" fillHeight="false" styleClass="profile-hero-content">
+     <StackPane styleClass="profile-avatar-wrap">
+      <StackPane styleClass="profile-avatar">
+       <SVGPath content="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10z M3 22v-2c0-4 4-7 9-7s9 3 9 7v2z" styleClass="profile-avatar-symbol"/>
+       <ImageView fx:id="avatarImage" fitWidth="112" fitHeight="112" preserveRatio="false" visible="false" managed="false"><clip><Circle centerX="56" centerY="56" radius="56"/></clip></ImageView>
+      </StackPane>
+      <Button onAction="#chooseAvatar" styleClass="profile-camera-button" StackPane.alignment="BOTTOM_RIGHT"><graphic><SVGPath content="M3 7h4l2-3h6l2 3h4v13H3z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8" styleClass="profile-symbol"/></graphic></Button>
+     </StackPane>
+     <VBox spacing="5" alignment="CENTER_LEFT">
+      <Label fx:id="heroName" text="Moj profil" styleClass="profile-hero-title"/>
+      <Label fx:id="heroSubtitle" text="Lični profil" styleClass="profile-hero-subtitle"/>
+      <VBox fx:id="mottoBlock" spacing="5"><Region styleClass="profile-hero-divider"/><Label text="Sigurna vožnja. Bolja budućnost." styleClass="profile-hero-motto"/></VBox>
+     </VBox>
+     <Region HBox.hgrow="ALWAYS"/>
+     <HBox styleClass="profile-role-chip" alignment="CENTER_LEFT" spacing="9">
+      <SVGPath content="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z M8 12l3 3 5-6" styleClass="profile-chip-symbol"/>
+      <VBox spacing="2"><Label fx:id="roleLabel" text="Administrator" styleClass="profile-chip-title"/><Label text="Uloga u sistemu" styleClass="profile-hero-motto"/></VBox>
+     </HBox>
+    </HBox>
+   </StackPane>
+
+   <VBox fx:id="overview" spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
+   <HBox spacing="12" alignment="TOP_LEFT" VBox.vgrow="ALWAYS" minHeight="0">
+    <VBox styleClass="profile-card" spacing="10" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="600">
+     <HBox alignment="CENTER_LEFT" spacing="8">
+      <HBox alignment="CENTER_LEFT" spacing="9"><StackPane styleClass="profile-heading-icon"><ImageView fitWidth="26" fitHeight="26" preserveRatio="true"><image><Image url="@images/osoba.png"/></image></ImageView></StackPane><VBox spacing="2"><Label text="Osnovne informacije" styleClass="profile-panel-title"/><Label text="Vaši osnovni podaci" styleClass="profile-muted"/></VBox></HBox>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Button text="Uredi" onAction="#editBasic" styleClass="profile-outline-button, profile-small-edit"/>
+     </HBox>
+     <GridPane hgap="10" vgap="7" VBox.vgrow="ALWAYS">
+      <rowConstraints><RowConstraints percentHeight="33.33"/><RowConstraints percentHeight="33.33"/><RowConstraints percentHeight="33.34"/></rowConstraints>
+      <columnConstraints><ColumnConstraints percentWidth="50" minWidth="0"/><ColumnConstraints percentWidth="50" minWidth="0"/></columnConstraints>
+      <VBox GridPane.columnIndex="0" GridPane.rowIndex="0"><HBox VBox.vgrow="ALWAYS" styleClass="profile-info-field" alignment="CENTER_LEFT" spacing="12">
+ <StackPane styleClass="profile-info-icon"><ImageView fitWidth="24" fitHeight="24" preserveRatio="true"><image><Image url="@images/osoba.png"/></image></ImageView></StackPane><VBox spacing="2" alignment="CENTER_LEFT"><Label text="Ime i prezime" styleClass="profile-field-label"/><Label fx:id="summaryName" text="—" styleClass="profile-field-value"/></VBox></HBox></VBox>
+      <VBox GridPane.columnIndex="1" GridPane.rowIndex="0"><HBox VBox.vgrow="ALWAYS" styleClass="profile-info-field" alignment="CENTER_LEFT" spacing="12">
+ <StackPane styleClass="profile-info-icon"><ImageView fitWidth="24" fitHeight="24" preserveRatio="true"><image><Image url="@images/jmbg.png"/></image></ImageView></StackPane><VBox spacing="2" alignment="CENTER_LEFT"><Label text="Korisničko ime" styleClass="profile-field-label"/><Label fx:id="summaryUsername" text="—" styleClass="profile-field-value"/></VBox></HBox></VBox>
+      <VBox GridPane.columnIndex="0" GridPane.rowIndex="1"><HBox VBox.vgrow="ALWAYS" styleClass="profile-info-field" alignment="CENTER_LEFT" spacing="12">
+ <StackPane styleClass="profile-info-icon"><ImageView fitWidth="24" fitHeight="24" preserveRatio="true"><image><Image url="@images/profile-email.png"/></image></ImageView></StackPane><VBox spacing="2" alignment="CENTER_LEFT"><Label text="E-mail adresa" styleClass="profile-field-label"/><Label fx:id="summaryEmail" text="—" styleClass="profile-field-value"/></VBox></HBox></VBox>
+      <VBox GridPane.columnIndex="1" GridPane.rowIndex="1"><HBox VBox.vgrow="ALWAYS" styleClass="profile-info-field" alignment="CENTER_LEFT" spacing="12">
+ <StackPane styleClass="profile-info-icon"><SVGPath content="M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v11H5z" styleClass="profile-symbol"/></StackPane><VBox spacing="2" alignment="CENTER_LEFT"><Label text="Korisnička uloga" styleClass="profile-field-label"/><Label fx:id="summaryRole" text="Administrator" styleClass="profile-field-value"/></VBox></HBox></VBox>
+      <VBox GridPane.columnIndex="0" GridPane.rowIndex="2"><HBox VBox.vgrow="ALWAYS" styleClass="profile-info-field" alignment="CENTER_LEFT" spacing="12">
+ <StackPane styleClass="profile-info-icon"><ImageView fitWidth="24" fitHeight="24" preserveRatio="true"><image><Image url="@images/profile-telefon.png"/></image></ImageView></StackPane><VBox spacing="2" alignment="CENTER_LEFT"><Label text="Telefon" styleClass="profile-field-label"/><Label fx:id="summaryPhone" text="—" styleClass="profile-field-value"/></VBox></HBox></VBox>
+      <VBox GridPane.columnIndex="1" GridPane.rowIndex="2"><HBox VBox.vgrow="ALWAYS" styleClass="profile-info-field" alignment="CENTER_LEFT" spacing="12">
+ <StackPane styleClass="profile-info-icon"><ImageView fitWidth="24" fitHeight="24" preserveRatio="true"><image><Image url="@images/kalendar.png"/></image></ImageView></StackPane><VBox spacing="2" alignment="CENTER_LEFT"><Label text="Datum registracije" styleClass="profile-field-label"/><Label fx:id="summaryDate" text="—" styleClass="profile-field-value"/></VBox></HBox></VBox>
+     </GridPane>
+    </VBox>
+    <VBox styleClass="profile-card, profile-role-card" spacing="12" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="400" maxHeight="Infinity">
+     <HBox alignment="CENTER_LEFT" spacing="9"><StackPane styleClass="profile-heading-icon"><SVGPath content="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z M8 12l3 3 5-6" styleClass="profile-symbol"/></StackPane><VBox spacing="2"><Label text="Uloga i podaci" styleClass="profile-panel-title"/><Label text="Vaša uloga u sistemu" styleClass="profile-muted"/></VBox></HBox>
+     <VBox alignment="CENTER" spacing="12" VBox.vgrow="ALWAYS" minHeight="150">
+      <HBox alignment="CENTER" spacing="16">
+       <StackPane styleClass="profile-role-emblem"><SVGPath content="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z M8 12l3 3 5-6" styleClass="profile-emblem-symbol"/></StackPane>
+       <Label fx:id="roleBadge" text="Administrator" styleClass="profile-role-name"/>
+      </HBox>
+      <Label fx:id="roleDescription" text="Imate pristup administrativnom prikazu aplikacije." styleClass="profile-muted" wrapText="true"/>
+     </VBox>
+    </VBox>
+   </HBox>
+
+   <HBox spacing="12" alignment="TOP_LEFT" VBox.vgrow="ALWAYS" minHeight="0">
+    <VBox styleClass="profile-card" spacing="10" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="600">
+     <HBox alignment="CENTER_LEFT" spacing="9"><StackPane styleClass="profile-heading-icon"><ImageView fitWidth="27" fitHeight="27" preserveRatio="true"><image><Image url="@images/stat-driving-purple.png"/></image></ImageView></StackPane><VBox spacing="2"><Label text="Statistika vašeg rada" styleClass="profile-panel-title"/><Label text="Pregled ključnih informacija" styleClass="profile-muted"/></VBox></HBox>
+     <StackPane VBox.vgrow="ALWAYS" minHeight="0"><HBox fx:id="statsRow" alignment="CENTER" spacing="9" minHeight="0" prefHeight="165" maxHeight="165">
+      <StackPane styleClass="profile-stat, profile-stat-emerald" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
+       <Pane styleClass="profile-stat-decoration" mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity"><Circle radius="40" layoutY="8" styleClass="profile-stat-circle"/><Circle radius="23" styleClass="profile-stat-circle-soft"/></Pane>
+       <VBox spacing="5" alignment="CENTER_LEFT" styleClass="profile-stat-content">
+        <HBox alignment="CENTER_LEFT" spacing="3"><Label text="KANDIDATI" styleClass="profile-stat-title" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="profile-stat-icon"><SVGPath content="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8" styleClass="profile-stat-svg"/></StackPane></HBox>
+        <Label fx:id="statCandidates" text="—" styleClass="profile-stat-number"/>
+        <Label text="Kandidata" styleClass="profile-stat-description" wrapText="true"/>
+       </VBox>
+      </StackPane>
+      <StackPane styleClass="profile-stat, profile-stat-amber" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
+       <Pane styleClass="profile-stat-decoration" mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity"><Circle radius="40" layoutY="8" styleClass="profile-stat-circle"/><Circle radius="23" styleClass="profile-stat-circle-soft"/></Pane>
+       <VBox spacing="5" alignment="CENTER_LEFT" styleClass="profile-stat-content">
+        <HBox alignment="CENTER_LEFT" spacing="3"><Label text="DANAS" styleClass="profile-stat-title" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="profile-stat-icon"><SVGPath content="M8 3v4 M16 3v4 M4 10h16 M5 5h14a2 2 0 0 1 2 2v13H3V7a2 2 0 0 1 2-2z" styleClass="profile-stat-svg"/></StackPane></HBox>
+        <Label fx:id="statToday" text="—" styleClass="profile-stat-number"/>
+        <Label text="Časova danas" styleClass="profile-stat-description" wrapText="true"/>
+       </VBox>
+      </StackPane>
+      <StackPane styleClass="profile-stat, profile-stat-indigo" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
+       <Pane styleClass="profile-stat-decoration" mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity"><Circle radius="40" layoutY="8" styleClass="profile-stat-circle"/><Circle radius="23" styleClass="profile-stat-circle-soft"/></Pane>
+       <VBox spacing="5" alignment="CENTER_LEFT" styleClass="profile-stat-content">
+        <HBox alignment="CENTER_LEFT" spacing="3"><Label text="ODRŽANO" styleClass="profile-stat-title" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="profile-stat-icon"><SVGPath content="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M8 12l3 3 5-6" styleClass="profile-stat-svg"/></StackPane></HBox>
+        <Label fx:id="statCompleted" text="—" styleClass="profile-stat-number"/>
+        <Label text="Održanih časova" styleClass="profile-stat-description" wrapText="true"/>
+       </VBox>
+      </StackPane>
+      <StackPane styleClass="profile-stat, profile-stat-emerald" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
+       <Pane styleClass="profile-stat-decoration" mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity"><Circle radius="40" layoutY="8" styleClass="profile-stat-circle"/><Circle radius="23" styleClass="profile-stat-circle-soft"/></Pane>
+       <VBox spacing="5" alignment="CENTER_LEFT" styleClass="profile-stat-content">
+        <HBox alignment="CENTER_LEFT" spacing="3"><Label text="UPLATE" styleClass="profile-stat-title" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="profile-stat-icon"><SVGPath content="M3 6h18v13H3z M3 10h18 M7 15h4" styleClass="profile-stat-svg"/></StackPane></HBox>
+        <Label fx:id="statPayments" text="—" styleClass="profile-stat-number"/>
+        <Label text="Uplata" styleClass="profile-stat-description" wrapText="true"/>
+       </VBox>
+      </StackPane>
+     </HBox></StackPane>
+     <HBox styleClass="profile-info-note" alignment="CENTER_LEFT" spacing="8"><SVGPath content="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 11v6 M12 7v1" styleClass="profile-symbol"/><Label text="Prikazani su demo podaci statistike." styleClass="profile-field-label" wrapText="true"/></HBox>
+    </VBox>
+    <VBox fx:id="quickActionsCard" styleClass="profile-card" spacing="10" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="400">
+     <HBox alignment="CENTER_LEFT" spacing="9"><StackPane styleClass="profile-heading-icon"><SVGPath content="M3 7h4l2-3h6l2 3h4v13H3z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8" styleClass="profile-symbol"/></StackPane><VBox spacing="2"><Label text="Brze akcije" styleClass="profile-panel-title"/><Label text="Najčešće korištene opcije" styleClass="profile-muted"/></VBox></HBox>
+     <GridPane hgap="7" vgap="7" VBox.vgrow="ALWAYS">
+      <rowConstraints><RowConstraints percentHeight="50"/><RowConstraints percentHeight="50"/></rowConstraints>
+      <columnConstraints><ColumnConstraints percentWidth="33.33" minWidth="0"/><ColumnConstraints percentWidth="33.33" minWidth="0"/><ColumnConstraints percentWidth="33.34" minWidth="0"/></columnConstraints>
+      <VBox GridPane.columnIndex="0" GridPane.rowIndex="0"><Button VBox.vgrow="ALWAYS" maxHeight="Infinity" id="kandidati" text="Kandidati" onAction="#quickAction" styleClass="profile-quick-button" maxWidth="Infinity"><graphic><ImageView fitWidth="25" fitHeight="25" preserveRatio="true"><image><Image url="@images/stat-candidates-purple.png"/></image></ImageView></graphic></Button></VBox>
+      <VBox GridPane.columnIndex="1" GridPane.rowIndex="0"><Button VBox.vgrow="ALWAYS" maxHeight="Infinity" id="instruktori" text="Instruktori" onAction="#quickAction" styleClass="profile-quick-button" maxWidth="Infinity"><graphic><ImageView fitWidth="25" fitHeight="25" preserveRatio="true"><image><Image url="@images/stat-theory-purple.png"/></image></ImageView></graphic></Button></VBox>
+      <VBox GridPane.columnIndex="2" GridPane.rowIndex="0"><Button VBox.vgrow="ALWAYS" maxHeight="Infinity" id="casovi" text="Časovi" onAction="#quickAction" styleClass="profile-quick-button" maxWidth="Infinity"><graphic><ImageView fitWidth="25" fitHeight="25" preserveRatio="true"><image><Image url="@images/kalendar.png"/></image></ImageView></graphic></Button></VBox>
+      <VBox GridPane.columnIndex="0" GridPane.rowIndex="1"><Button VBox.vgrow="ALWAYS" maxHeight="Infinity" id="izvjestaji" text="Izvještaji" onAction="#quickAction" styleClass="profile-quick-button" maxWidth="Infinity"><graphic><ImageView fitWidth="25" fitHeight="25" preserveRatio="true"><image><Image url="@images/stat-driving-purple.png"/></image></ImageView></graphic></Button></VBox>
+      <VBox GridPane.columnIndex="1" GridPane.rowIndex="1"><Button VBox.vgrow="ALWAYS" maxHeight="Infinity" id="dokumentacija" text="Dokumentacija" onAction="#quickAction" styleClass="profile-quick-button" maxWidth="Infinity"><graphic><ImageView fitWidth="25" fitHeight="25" preserveRatio="true"><image><Image url="@images/jmbg.png"/></image></ImageView></graphic></Button></VBox>
+      <VBox GridPane.columnIndex="2" GridPane.rowIndex="1"><Button VBox.vgrow="ALWAYS" maxHeight="Infinity" id="settings" text="Postavke" onAction="#quickAction" styleClass="profile-quick-button" maxWidth="Infinity"><graphic><ImageView fitWidth="25" fitHeight="25" preserveRatio="true"><image><Image url="@images/profile-postavke.png"/></image></ImageView></graphic></Button></VBox>
+     </GridPane>
+    </VBox>
+   </HBox>
+
+   </VBox>
+   <VBox fx:id="settingsContent" spacing="14" VBox.vgrow="ALWAYS" minHeight="0" visible="false" managed="false">
+ <HBox styleClass="profile-settings-heading" alignment="CENTER_LEFT" spacing="12">
+  <StackPane styleClass="profile-heading-icon"><ImageView fitWidth="23" fitHeight="23" preserveRatio="true"><image><Image url="@images/profile-postavke.png"/></image></ImageView></StackPane>
+  <VBox spacing="3" HBox.hgrow="ALWAYS"><Label text="Postavke" styleClass="profile-panel-title"/><Label text="Izgled i prikaz profila" styleClass="profile-muted"/></VBox>
+  <Button text="Nazad na profil" onAction="#showBasic" styleClass="profile-outline-button"/>
+ </HBox>
+ <GridPane hgap="12" vgap="12" VBox.vgrow="ALWAYS" minHeight="0">
+  <columnConstraints><ColumnConstraints percentWidth="25" minWidth="0"/><ColumnConstraints percentWidth="25" minWidth="0"/><ColumnConstraints percentWidth="25" minWidth="0"/><ColumnConstraints percentWidth="25" minWidth="0"/></columnConstraints>
+  <rowConstraints><RowConstraints percentHeight="54"/><RowConstraints percentHeight="46"/></rowConstraints>
+  <VBox GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="profile-setting-tile" spacing="8" minHeight="0"><HBox alignment="CENTER_LEFT" spacing="8"><StackPane styleClass="profile-heading-icon"><ImageView fitWidth="23" fitHeight="23" preserveRatio="true"><image><Image url="@images/osoba.png"/></image></ImageView></StackPane><Label text="Profilna slika" styleClass="profile-setting-title"/></HBox>
+ <StackPane VBox.vgrow="ALWAYS"><StackPane styleClass="profile-settings-avatar-circle, profile-settings-avatar-large">
+  <SVGPath content="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10z M3 22v-2c0-4 4-7 9-7s9 3 9 7v2z" styleClass="profile-avatar-symbol"/>
+  <ImageView fx:id="settingsAvatar" fitWidth="110" fitHeight="110" preserveRatio="false" visible="false"><clip><Circle centerX="55" centerY="55" radius="55"/></clip></ImageView>
+ </StackPane></StackPane>
+ <HBox spacing="6"><Button text="Odaberi sliku" onAction="#chooseAvatar" styleClass="profile-outline-button"/><Button text="Zadana" onAction="#resetAvatar" styleClass="profile-outline-button"/></HBox></VBox>
+  <VBox GridPane.columnIndex="1" GridPane.rowIndex="0" styleClass="profile-setting-tile" spacing="8" minHeight="0"><HBox alignment="CENTER_LEFT" spacing="8"><StackPane styleClass="profile-heading-icon"><ImageView fitWidth="23" fitHeight="23" preserveRatio="true"><image><Image url="@images/profile-postavke.png"/></image></ImageView></StackPane><Label text="Pozadinski banner" styleClass="profile-setting-title"/></HBox>
+ <StackPane VBox.vgrow="ALWAYS"><StackPane fx:id="settingsBanner" styleClass="profile-settings-banner" maxHeight="105"/></StackPane>
+ <HBox spacing="6"><Button text="Promijeni banner" onAction="#chooseBanner" styleClass="profile-outline-button"/><Button text="Zadani" onAction="#resetBanner" styleClass="profile-outline-button"/></HBox></VBox>
+  <VBox GridPane.columnIndex="2" GridPane.rowIndex="0" styleClass="profile-setting-tile" spacing="8" minHeight="0"><HBox alignment="CENTER_LEFT" spacing="8"><StackPane styleClass="profile-heading-icon"><ImageView fitWidth="23" fitHeight="23" preserveRatio="true"><image><Image url="@images/profile-postavke.png"/></image></ImageView></StackPane><Label text="Kompaktan prikaz" styleClass="profile-setting-title"/></HBox>
+ <Label text="Smanjite razmake kartica." styleClass="profile-muted" wrapText="true"/>
+ <HBox spacing="7" alignment="CENTER" VBox.vgrow="ALWAYS">
+  <VBox styleClass="profile-mini-preview" spacing="4" HBox.hgrow="ALWAYS" alignment="CENTER"><Region styleClass="profile-mini-line"/><Region styleClass="profile-mini-line"/><Region styleClass="profile-mini-line"/></VBox>
+  <Label text="VS" styleClass="profile-muted"/>
+  <VBox styleClass="profile-mini-preview" spacing="6" HBox.hgrow="ALWAYS" alignment="CENTER"><Region styleClass="profile-mini-block"/><Region styleClass="profile-mini-block"/></VBox>
+ </HBox>
+ <CheckBox fx:id="compactCheck" text="Uključeno" onAction="#applyDisplay" styleClass="profile-option-check"/></VBox>
+  <VBox GridPane.columnIndex="3" GridPane.rowIndex="0" styleClass="profile-setting-tile" spacing="8" minHeight="0"><HBox alignment="CENTER_LEFT" spacing="8"><StackPane styleClass="profile-heading-icon"><ImageView fitWidth="23" fitHeight="23" preserveRatio="true"><image><Image url="@images/jmbg.png"/></image></ImageView></StackPane><Label text="Jezik" styleClass="profile-setting-title"/></HBox>
+ <Label text="Odaberite jezik prikaza profila." styleClass="profile-muted" wrapText="true"/>
+ <VBox spacing="10" VBox.vgrow="ALWAYS" alignment="CENTER_LEFT">
+  <CheckBox fx:id="bosnianCheck" text="Bosanski" onAction="#changeLanguage" styleClass="profile-option-check"/>
+  <CheckBox fx:id="englishCheck" text="Engleski" onAction="#changeLanguage" styleClass="profile-option-check"/>
+ </VBox></VBox>
+  <VBox GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="profile-setting-tile" spacing="8" minHeight="0"><HBox alignment="CENTER_LEFT" spacing="8"><StackPane styleClass="profile-heading-icon"><ImageView fitWidth="23" fitHeight="23" preserveRatio="true"><image><Image url="@images/profile-postavke.png"/></image></ImageView></StackPane><Label text="Tema" styleClass="profile-setting-title"/></HBox>
+ <Label text="Odaberite izgled profila." styleClass="profile-muted" wrapText="true"/>
+ <VBox spacing="10" VBox.vgrow="ALWAYS" alignment="CENTER_LEFT">
+  <CheckBox fx:id="lightCheck" text="Svijetla tema" onAction="#changeTheme" styleClass="profile-option-check"/>
+  <CheckBox fx:id="darkCheck" text="Tamna tema" onAction="#changeTheme" styleClass="profile-option-check"/>
+ </VBox></VBox>
+  <VBox GridPane.columnIndex="1" GridPane.rowIndex="1" styleClass="profile-setting-tile" spacing="8" minHeight="0"><HBox alignment="CENTER_LEFT" spacing="8"><StackPane styleClass="profile-heading-icon"><ImageView fitWidth="23" fitHeight="23" preserveRatio="true"><image><Image url="@images/osoba.png"/></image></ImageView></StackPane><Label text="Lični podaci" styleClass="profile-setting-title"/></HBox>
+ <VBox spacing="5" VBox.vgrow="ALWAYS" alignment="CENTER_LEFT">
+  <Label fx:id="demoDetails" text="Primjer podataka" styleClass="profile-muted"/><Label fx:id="settingsName" styleClass="profile-detail-chip"/>
+  <Label fx:id="settingsEmail" styleClass="profile-detail-chip"/>
+  <Label fx:id="settingsPhone" styleClass="profile-detail-chip"/>
+ </VBox>
+ <Button text="Uredi podatke" onAction="#editBasic" styleClass="profile-accent-button" maxWidth="Infinity"/></VBox>
+  <VBox GridPane.columnIndex="2" GridPane.rowIndex="1" styleClass="profile-setting-tile" spacing="8" minHeight="0"><HBox alignment="CENTER_LEFT" spacing="8"><StackPane styleClass="profile-heading-icon"><ImageView fitWidth="23" fitHeight="23" preserveRatio="true"><image><Image url="@images/jmbg.png"/></image></ImageView></StackPane><Label text="Račun" styleClass="profile-setting-title"/></HBox>
+ <Label text="Opcije računa profila." styleClass="profile-muted" wrapText="true"/>
+ <Region VBox.vgrow="ALWAYS"/>
+ <Button text="Promijeni lozinku" onAction="#showPassword" styleClass="profile-outline-button"/></VBox>
+  <VBox GridPane.columnIndex="3" GridPane.rowIndex="1" styleClass="profile-setting-tile" spacing="8" minHeight="0"><HBox alignment="CENTER_LEFT" spacing="8"><StackPane styleClass="profile-heading-icon"><ImageView fitWidth="23" fitHeight="23" preserveRatio="true"><image><Image url="@images/profile-postavke.png"/></image></ImageView></StackPane><Label text="Zadani izgled" styleClass="profile-setting-title"/></HBox>
+ <Label text="Vratite početne postavke izgleda." styleClass="profile-muted" wrapText="true"/>
+ <Region VBox.vgrow="ALWAYS"/>
+ <Button text="Vrati zadano" onAction="#resetDisplay" styleClass="profile-outline-button"/></VBox>
+ </GridPane>
+   </VBox>
+  </VBox>
+ </VBox>
+</VBox>

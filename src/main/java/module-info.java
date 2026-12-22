@@ -2,6 +2,7 @@ module ba.unze.drivedesk.drivedesk {
     requires javafx.controls;
     requires javafx.fxml;
     requires java.sql;
+    requires java.prefs;
     requires jbcrypt;
     requires mysql.connector.j;
     opens ba.unze.drivedesk.drivedesk to javafx.fxml;

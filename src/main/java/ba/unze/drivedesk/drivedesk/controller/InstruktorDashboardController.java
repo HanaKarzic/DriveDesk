@@ -1,6 +1,7 @@
 
 package ba.unze.drivedesk.drivedesk.controller;
 
+import javafx.geometry.Insets;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -42,8 +43,9 @@ public class InstruktorDashboardController {
     @FXML
     private HBox navDocuments;
 
-    @FXML
-    private HBox navSettings;
+
+    @FXML private HBox navProfile;
+    private ProfileController profileController;
 
 
     // Označavanje trenutno aktivne stranice
@@ -56,7 +58,7 @@ public class InstruktorDashboardController {
         navExams.getStyleClass().remove("active");
         navPayments.getStyleClass().remove("active");
         navDocuments.getStyleClass().remove("active");
-        navSettings.getStyleClass().remove("active");
+        navProfile.getStyleClass().remove("active");
 
         if (!selectedItem.getStyleClass().contains("active")) {
             selectedItem.getStyleClass().add("active");
@@ -67,6 +69,7 @@ public class InstruktorDashboardController {
     @FXML
     private void showHome() {
         setActive(navHome);
+        contentArea.setPadding(Insets.EMPTY);
         contentArea.getChildren().setAll(homeContent);
     }
 
@@ -107,11 +110,10 @@ public class InstruktorDashboardController {
     }
 
     @FXML
-    private void showSettings() {
-        setActive(navSettings);
-        loadPage("postavke.fxml");
+    private void showProfile() {
+        setActive(navProfile);
+        loadPage("/ba/unze/drivedesk/drivedesk/profil-instruktor.fxml");
     }
-
 
     // Učitavanje odabrane stranice
     private void loadPage(String fileName) {
@@ -123,7 +125,21 @@ public class InstruktorDashboardController {
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource(path));
             Parent page = loader.load();
-
+            if (loader.getController() instanceof ProfileController profile) {
+                profile.restoreEditsFrom(profileController);
+                profileController = profile;
+                profile.setNavigation(destination -> {
+                    switch (destination) {
+                        case "kandidati" -> showCandidates();
+                        case "raspored" -> showSchedule();
+                        case "casovi" -> showLessons();
+                        case "ispiti" -> showExams();
+                        case "dokumentacija" -> showDocuments();
+                    }
+                });
+            }
+            contentArea.setPadding((loader.getController() instanceof ProfileController || fileName.endsWith("uplate.fxml"))
+                    ? new Insets(18, 28, 18, 28) : Insets.EMPTY);
             contentArea.getChildren().setAll(page);
 
         } catch (IOException e) {

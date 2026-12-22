@@ -44,8 +44,10 @@ public class DashboardController {
     @FXML private Label emptyReminders;
     @FXML private VBox contentArea;
     @FXML private HBox statistikaNav;
+    @FXML private HBox profilNav;
 
     private List<Node> homeContent;
+    private ProfileController profileController;
 
     @FXML
     private void initialize() {
@@ -98,12 +100,17 @@ public class DashboardController {
             case "statistikaNav" -> "statistika";
             case "dokumentacijaNav" -> "dokumentacija";
             case "korisniciNav" -> "korisnici";
-            case "postavkeNav" -> "postavke";
+            case "profilNav" -> "profil-admin";
             default -> null;
         };
 
         if (pageName == null) return;
         loadPageIntoContentArea(pageName, clickedItem);
+    }
+
+    @FXML
+    private void openProfileFromHeader() {
+        loadPageIntoContentArea("profil-admin", profilNav);
     }
 
     @FXML
@@ -126,7 +133,7 @@ public class DashboardController {
         }
     }
 
-    private static void addHeaderDecoration(StackPane header) {
+    static void addHeaderDecoration(StackPane header) {
         Pane decoration = new Pane();
         decoration.setMouseTransparent(true);
         decoration.setMinSize(0, 0);
@@ -182,7 +189,25 @@ public class DashboardController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(
                     "/ba/unze/drivedesk/drivedesk/" + pageName + ".fxml"));
             Node page = loader.load();
-            if (List.of("kandidati", "instruktori", "casovi", "uplate", "ispiti").contains(pageName)) {
+            if (loader.getController() instanceof ProfileController profile) {
+                    profile.restoreEditsFrom(profileController);
+                    profileController = profile;
+                    profile.setNavigation(destination -> {
+                        String navId = switch (destination) {
+                            case "kandidati" -> "kandidatiNav";
+                            case "instruktori" -> "instruktoriNav";
+                            case "casovi" -> "casoviNav";
+                            case "izvjestaji" -> "izvjestajiNav";
+                            case "dokumentacija" -> "dokumentacijaNav";
+                            default -> null;
+                        };
+                        if (navId != null && page.getScene() != null) {
+                            Node navigation = page.getScene().getRoot().lookup("#" + navId);
+                            if (navigation != null) loadPageIntoContentArea(destination, navigation);
+                        }
+                    });
+            }
+            if (List.of("kandidati", "instruktori", "casovi", "uplate", "ispiti", "korisnici").contains(pageName)) {
                 decoratePageHeader(page);
             }
             if (page instanceof javafx.scene.layout.Region region) {
@@ -192,7 +217,7 @@ public class DashboardController {
             contentArea.setPadding("kandidati".equals(pageName) || "instruktori".equals(pageName)
                     || "casovi".equals(pageName)
                     || "uplate".equals(pageName) || "ispiti".equals(pageName)
-                    || "statistika".equals(pageName)
+                    || "statistika".equals(pageName) || "profil-admin".equals(pageName) || "korisnici".equals(pageName)
                     ? new Insets(18, 28, 18, 28)
                     : DEFAULT_CONTENT_PADDING);
             contentArea.getChildren().setAll(page);
