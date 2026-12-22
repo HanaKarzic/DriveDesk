@@ -212,6 +212,10 @@
     -fx-effect: dropshadow(gaussian, rgba(25, 23, 47, 0.08), 12, 0, 0, 3);
 }
 
+.stat-card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(74, 58, 132, 0.22), 20, 0, 0, 6);
+}
+
 /* Prva boja = gornji dio, druga = bijela kartica */
 
 .stat-purple {

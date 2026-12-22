@@ -1,5 +1,8 @@
 package ba.unze.drivedesk.drivedesk.util;
 
+import ba.unze.drivedesk.drivedesk.model.CandidateDocumentItem;
+import ba.unze.drivedesk.drivedesk.model.CandidateDocumentSummary;
+
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -260,6 +263,210 @@ public final class PdfDocumentGenerator {
      */
     public static byte[] buildMedicalAndFirstAidGuide(LocalDate date) {
         return buildZoobsExtractBiH(date);
+    }
+
+    public static byte[] buildTrainingLogBiHTemplate(LocalDate date) {
+        List<String> lines = new ArrayList<>();
+        lines.add("DRIVEDESK RADNI PREDLOZAK - EVIDENCIJA PRAKTICNE OBUKE");
+        lines.add("Nije sluzbeni obrazac; voditi evidenciju po vazecem programu i pravilima.");
+        lines.add("Osnova: Pravilnik o osposobljavanju, SG BiH 46/12, 12/18 i kasnije izmjene.");
+        lines.add("Kandidat: __________________________  JMBG: __________________________");
+        lines.add("Instruktor: ________________________  Kategorija: ____________________");
+        lines.add("Vozilo/reg. oznaka: __________________  Auto-skola: ___________________");
+        lines.add("Red | Datum | Trajanje | Tema/ishod casa | Km | Potpis kandidata/instr.");
+        lines.add("------------------------------------------------------------------------");
+        for (int lesson = 1; lesson <= 35; lesson++) {
+            lines.add(String.format("%02d   | __.__.____ | ______ | __________________ | ____ | _____________", lesson));
+        }
+        lines.add("------------------------------------------------------------------------");
+        lines.add("B kategorija: 35 nastavnih casova; uz raniju A, A1 ili B1 dozvolu: 25.");
+        lines.add("Za B vozilo s automatskim prijenosom mogu vaziti posebni uslovi (16/21).");
+        lines.add("Ukupno: ______ casova  Zavrseno dana: __.__.____  Potpis/pecat: ________");
+        lines.add("Izvor: SG BiH 35/26, izmjena clana 11. Pravilnika o osposobljavanju.");
+        return createMultiPagePdf("EVIDENCIONI KARTON PRAKTICNE OBUKE - 35 CASOVA BiH",
+                "DriveDesk interni radni predlozak za B kategoriju", date, lines);
+    }
+
+    public static byte[] buildExamApplicationBiHTemplate(LocalDate date) {
+        List<String> lines = List.of(
+                "DRIVEDESK RADNI PREDLOZAK - PRIJAVA ZA ISPIT",
+                "NIJE SLUZBENI OBRAZAC. Za predaju koristiti vazeci obrazac organa.",
+                "Referentna struktura: Pravilnik o ispitima, SG BiH 46/12, Prilog 1.",
+                "",
+                "1. Ime i prezime: ____________________________________________________",
+                "2. Ime jednog roditelja: _____________________________________________",
+                "3. Datum/mjesto rodjenja i JMB: ______________________________________",
+                "4. Drzavljanstvo: ____________________________________________________",
+                "5. Zanimanje: ________________________________________________________",
+                "6. Adresa stanovanja: ________________________________________________",
+                "7. Kategorija/potkategorija: _________________________________________",
+                "8. Auto-skola u kojoj je obavljeno osposobljavanje: ___________________",
+                "9. Broj izlaska na ispit: ____________________________________________",
+                "10. Ranije dozvole (kategorija, datum, broj): _________________________",
+                "11. Mjera zabrane izdavanja/oduzimanja dozvole, ako postoji: _________",
+                "",
+                "Prijava za: [ ] propise  [ ] prvu pomoc  [ ] upravljanje vozilom",
+                "Prilozi prema clanu 5: licna karta, zdravstveno uvjerenje, potvrde o",
+                "osposobljavanju, dokaz o uplati i dokaz za raniju kategoriju, kada je",
+                "primjenjivo. Tacan spisak potvrditi kod nadleznog organa.",
+                "",
+                "Izjava o nepostojanju zabrane upravljanja/polaganja: ________________",
+                "Datum: ____________________  Potpis kandidata: ______________________"
+        );
+        return createMultiPagePdf("PRIJAVA ZA POLAGANJE VOZACKOG ISPITA BiH",
+                "Interni predlozak prema strukturi Priloga 1; nije sluzbeni obrazac", date, lines);
+    }
+
+    public static byte[] buildExamRulesReferenceBiH(LocalDate date) {
+        List<String> lines = List.of(
+                "PREGLED ORGANIZACIJE ISPITA ZA VOZACE - BiH",
+                "DriveDesk informativni pregled; mjerodavan je vazeci sluzbeni tekst.",
+                "Osnova: Pravilnik o nacinu i uslovima organizovanja ispita, SG BiH 46/12.",
+                "",
+                "PRIJAVA I DOKUMENTACIJA",
+                "Prilog 1 Pravilnika sadrzi podatke kandidata, kategoriju, autoskolu,",
+                "ranije dozvole i podatke o prijavljenom dijelu ispita. Nadlezni organ",
+                "provjerava potrebne dokaze i uslove prema kategoriji i vazecim pravilima.",
+                "Ovaj sazetak nije zamjena za aktuelni obrazac niti upute nadleznog organa.",
+                "",
+                "ISPIT IZ PROPISA - A, A1, B I B1",
+                "Pravilnik za navedene kategorije propisuje test od 40 pitanja,",
+                "vrijeme rada 50 minuta i najvise 120 bodova; prag prolaznosti je 108.",
+                "Za druge kategorije i izmjene provjeriti odgovarajuci prilog Pravilnika.",
+                "",
+                "PRVA POMOC",
+                "Ispit provodi ovlasteni organizator prema pravilima i programu prve pomoci.",
+                "Za navedene kategorije test ima 10 pitanja, traje 20 minuta, a za prolaz",
+                "je potrebno najmanje 8 tacnih odgovora. Potvrde i izuzeci zavise od pravila.",
+                "",
+                "PRAKTICNI ISPIT",
+                "Kandidat se ocjenjuje u upravljanju vozilom i radnjama koje propisuje",
+                "program za trazenu kategoriju. Traje najmanje 25 min za A/A1/B/B1,",
+                "odnosno najmanje 35 min za ostale kategorije. Prijavu termina, vozilo,",
+                "ispitne uslove",
+                "i dokumente unaprijed potvrditi kod nadleznog ispitnog organa.",
+                "",
+                "Napomena: broj pitanja, pragovi i postupci mogu zavisiti od kategorije",
+                "i kasnijih izmjena. Prije polaganja provjerite sluzbeno glasilo i organ."
+        );
+        return createMultiPagePdf("PRAVILNIK O ORGANIZACIJI ISPITA BiH",
+                "Informativni pregled propisa, SG BiH 46/12", date, lines);
+    }
+
+    public static byte[] buildZoobsBiHReference(LocalDate date) {
+        List<String> lines = List.of(
+                "ZOOBS BiH - INFORMATIVNI IZVOD ZA KANDIDATE",
+                "DriveDesk sazetak; nije sluzbeni prepis niti zamjena za zakon.",
+                "Izvor: nesluzbeni precisceni tekst Parlamenta BiH, juli 2026, uklj.",
+                "izmjene SG BiH 35/26. Provjeriti kasnije izmjene prije upotrebe.",
+                "",
+                "OSPOSOBLJAVANJE (clan 5)",
+                "Obuka se izvodi tako da kandidati usvoje pravila i etiku u saobracaju,",
+                "ovladaju upravljanjem i steknu vjestine za sigurno ucesce u saobracaju.",
+                "",
+                "POTVRDE I ISPIT (clanovi 178a i 179)",
+                "Autoškole, obrazovne ustanove i Crveni krst izdaju potvrde o uspjesno",
+                "zavrsenoj obuci u okviru svojih nadleznosti. Polaganje organizuju",
+                "nadlezni organi obrazovanja; komisija se sastoji od licenciranih",
+                "ispitivaca. O polozenom vozackom ispitu izdaje se uvjerenje.",
+                "",
+                "DOKAZI I TESTOVI (clanovi 180 i 182)",
+                "Kandidat za vrijeme upravljanja nosi propisane dokaze o zdravstvenoj",
+                "sposobnosti i polozenom ispitu iz propisa. Ispitni testovi se formiraju",
+                "iz jedinstvenog kataloga pitanja, a komisija ocjenjuje osposobljenost",
+                "prema propisanom programu za trazenu kategoriju.",
+                "",
+                "Ovaj pregled obuhvata samo odabrane odredbe. Mjerodavan je puni zakon",
+                "i podzakonski akti objavljeni u sluzbenim glasilima Bosne i Hercegovine."
+        );
+        return createMultiPagePdf("ZOOBS BiH - IZVOD ZA KANDIDATE",
+                "Informativni sazetak odabranih odredbi Zakona", date, lines);
+    }
+
+    public static byte[] buildTrainingAgreementTemplate(LocalDate date) {
+        List<String> lines = List.of(
+                "UGOVOR O OSPOSOBLJAVANJU KANDIDATA - RADNI PREDLOZAK",
+                "Interni predlozak. Prilagoditi propisima i podacima ovlastene auto-skole.",
+                "",
+                "Zakljucen dana __.__.____ u __________________ izmedju:",
+                "Auto-skola: __________________________, ID/JIB: ______________________",
+                "Adresa: ______________________________, zastupnik: _________________",
+                "i kandidata: __________________________, JMBG: ______________________",
+                "Adresa/telefon: ______________________________________________________",
+                "",
+                "Clan 1 - Predmet: osposobljavanje za kategoriju/potkategoriju ________",
+                "u skladu s vazecim programom i propisima Bosne i Hercegovine.",
+                "Clan 2 - Auto-skola organizuje nastavu, evidenciju i osposobljavanje",
+                "putem odgovarajucih ovlastenih predavaca i instruktora.",
+                "Clan 3 - Kandidat daje tacne podatke, prisustvuje nastavi i postupa",
+                "po uputama radi bezbjednosti. Konkretni uslovi obuke se evidentiraju.",
+                "Clan 4 - Cijena, nacin placanja i eventualni dodatni troskovi:",
+                "_______________________________________________________________ KM.",
+                "Clan 5 - Trajanje, raskid, obrada licnih podataka i prigovori uredjuju",
+                "se prema vazecim propisima i pravilima auto-skole.",
+                "Ugovorne strane su procitale i prihvatile uslove.",
+                "Kandidat: ____________________  Auto-skola: ____________________",
+                "Napomena: predlozak nije pravni savjet niti unaprijed ovjeren ugovor."
+        );
+        return createMultiPagePdf("UGOVOR O OSPOSOBLJAVANJU KANDIDATA BiH",
+                "Interni predlozak za pregled i popunjavanje", date, lines);
+    }
+
+    public static byte[] buildTrainingCompletionCertificateTemplate(LocalDate date) {
+        List<String> lines = List.of(
+                "POTVRDA O ZAVRSENOJ OBUCI - RADNI PREDLOZAK",
+                "Nije sluzbena isprava bez ovlastenog izdavaoca, provjere i potpisa.",
+                "",
+                "Auto-skola: _________________________________________________________",
+                "Broj potvrde: _______________________ Datum izdavanja: ______________",
+                "",
+                "Potvrdjuje se da je kandidat/kandidatkinja:",
+                "Ime i prezime: __________________________ JMBG: ____________________",
+                "zavrsio/la osposobljavanje za kategoriju/potkategoriju: ______________",
+                "u oblastima (oznaciti): [ ] propisi [ ] prva pomoc [ ] upravljanje",
+                "Evidencija/period obuke: od __.__.____ do __.__.____",
+                "Broj evidentiranih casova: __________",
+                "",
+                "Ovaj obrazac je samo interni nacrt. Potvrdu izdaje nadlezna auto-skola",
+                "samo nakon provjere stvarno realizovanog programa i evidencije.",
+                "",
+                "Ovlasteno lice: __________________  Potpis: ______________  M.P."
+        );
+        return createMultiPagePdf("POTVRDA O ZAVRSENOJ OBUCI BiH",
+                "Interni predlozak - nije sluzbeno uvjerenje", date, lines);
+    }
+
+    public static byte[] buildCandidateDossierPdf(CandidateDocumentSummary candidate, String phone, LocalDate issueDate) {
+        LocalDate issued = issueDate == null ? LocalDate.now() : issueDate;
+        List<String> lines = new ArrayList<>();
+        lines.add("DRIVEDESK - DOSIJE DOKUMENTACIJE KANDIDATA");
+        lines.add("INTERNI IZVJESTAJ | Datum izdavanja: " + issued.format(DATE_FMT));
+        lines.add("");
+        lines.add("Kandidat: " + candidate.getFullName());
+        lines.add("JMBG: " + (candidate.getJmbg() == null ? "-" : candidate.getJmbg()));
+        lines.add("Telefon: " + (phone == null || phone.isBlank() ? "-" : phone));
+        lines.add("");
+        lines.add("STATUS OBAVEZNIH DOKUMENATA");
+        List<CandidateDocumentItem> items = candidate.getItems() == null ? List.of() : candidate.getItems();
+        for (int index = 0; index < 8; index++) {
+            if (index >= items.size()) {
+                lines.add(String.format("%02d. Obavezni dokument (naziv nije definisan u bazi) | NEDOSTAJE", index + 1));
+                continue;
+            }
+            CandidateDocumentItem item = items.get(index);
+            String status = item.isSubmitted() ? "DOSTAVLJENO" : "NEDOSTAJE";
+            String submissionDate = item.getSubmissionDate() == null ? "" : " - " + item.getSubmissionDate().format(DATE_FMT);
+            lines.add(String.format("%02d. %s | %s%s", index + 1, item.getDocumentName(), status, submissionDate));
+        }
+        lines.add("");
+        lines.add("Napomena instruktora:");
+        lines.addAll(wrapText(candidate.getNote() == null || candidate.getNote().isBlank()
+                ? "Nema napomene." : candidate.getNote(), 78));
+        lines.add("");
+        lines.add("Izvjestaj je generisan iz evidencije DriveDesk-a i nije zamjena za");
+        lines.add("izvorne dokumente, potvrde nadleznih organa ili sluzbeni dosije.");
+        return createMultiPagePdf("DOSJE KANDIDATA - " + candidate.getFullName(),
+                "Pregled statusa obavezne dokumentacije", issued, lines);
     }
 
     public static byte[] buildGenericDocumentPdf(String title, String subtitle, String description, LocalDate date) {

@@ -28,6 +28,9 @@
            maxHeight="Infinity">
 
     <!-- GLAVNI SADRŽAJ MODULA UPLATE -->
+    <ScrollPane fx:id="paymentsPageScroll" fitToWidth="true" fitToHeight="false"
+                hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" styleClass="payments-page-scroll"
+                maxWidth="Infinity" maxHeight="Infinity">
     <VBox fx:id="mainPageContent" styleClass="payments-body" spacing="10" minHeight="0" maxWidth="Infinity" maxHeight="Infinity">
 
         <!-- HERO HEADER BANNER -->
@@ -254,6 +257,7 @@
             </TableView>
         </VBox>
     </VBox>
+    </ScrollPane>
 
     <!-- ANIMIRANI SLIDE-OVER DRAWER / MODAL OVERLAY -->
     <StackPane fx:id="drawerOverlay"

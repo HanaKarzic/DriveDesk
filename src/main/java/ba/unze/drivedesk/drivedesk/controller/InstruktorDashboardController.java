@@ -22,8 +22,10 @@ import ba.unze.drivedesk.drivedesk.service.DocumentService;
 import ba.unze.drivedesk.drivedesk.service.ExamService;
 import ba.unze.drivedesk.drivedesk.service.UserSession;
 import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
@@ -141,6 +143,69 @@ public class InstruktorDashboardController {
             medicalPreviewOverlay.setManaged(false);
         }
         refreshHomeDashboardData();
+        configureDashboardHoverEffects();
+        playDashboardEntrance();
+    }
+
+    private void configureDashboardHoverEffects() {
+        if (homeContent instanceof VBox content && !content.getChildren().isEmpty()
+                && content.getChildren().get(0) instanceof HBox statCards) {
+            for (Node card : statCards.getChildren()) {
+                card.setOnMouseEntered(event -> animateDashboardCard(card, true));
+                card.setOnMouseExited(event -> animateDashboardCard(card, false));
+            }
+        }
+        for (HBox item : List.of(navHome, navCandidates, navSchedule, navLessons, navExams,
+                navPayments, navDocuments, navStatistics, navSettings)) {
+            if (item == null) continue;
+            item.setOnMouseEntered(event -> animateDashboardScale(item, 1.025));
+            item.setOnMouseExited(event -> animateDashboardScale(item, 1.0));
+        }
+    }
+
+    private void playDashboardEntrance() {
+        if (homeContent == null) return;
+        homeContent.setOpacity(0);
+        homeContent.setTranslateY(12);
+        FadeTransition fade = new FadeTransition(Duration.millis(300), homeContent);
+        fade.setFromValue(0); fade.setToValue(1); fade.setInterpolator(Interpolator.EASE_OUT);
+        TranslateTransition rise = new TranslateTransition(Duration.millis(320), homeContent);
+        rise.setFromY(12); rise.setToY(0); rise.setInterpolator(Interpolator.SPLINE(0.16, 1, 0.30, 1));
+        new ParallelTransition(fade, rise).play();
+        if (homeContent instanceof VBox content && !content.getChildren().isEmpty()
+                && content.getChildren().get(0) instanceof HBox statCards) {
+            int index = 0;
+            for (Node card : statCards.getChildren()) {
+                card.setOpacity(0);
+                card.setTranslateY(8);
+                FadeTransition cardFade = new FadeTransition(Duration.millis(240), card);
+                cardFade.setFromValue(0); cardFade.setToValue(1); cardFade.setInterpolator(Interpolator.EASE_OUT);
+                TranslateTransition cardRise = new TranslateTransition(Duration.millis(260), card);
+                cardRise.setFromY(8); cardRise.setToY(0); cardRise.setInterpolator(Interpolator.EASE_OUT);
+                ParallelTransition entry = new ParallelTransition(cardFade, cardRise);
+                entry.setDelay(Duration.millis(80L + index++ * 55L));
+                entry.play();
+            }
+        }
+    }
+
+    private void animateDashboardCard(Node card, boolean hovering) {
+        ScaleTransition scale = new ScaleTransition(Duration.millis(170), card);
+        scale.setToX(hovering ? 1.015 : 1.0);
+        scale.setToY(hovering ? 1.015 : 1.0);
+        scale.setInterpolator(Interpolator.SPLINE(0.16, 1, 0.30, 1));
+        TranslateTransition lift = new TranslateTransition(Duration.millis(170), card);
+        lift.setToY(hovering ? -3 : 0);
+        lift.setInterpolator(Interpolator.SPLINE(0.16, 1, 0.30, 1));
+        new ParallelTransition(scale, lift).play();
+    }
+
+    private void animateDashboardScale(Node node, double scaleValue) {
+        ScaleTransition scale = new ScaleTransition(Duration.millis(130), node);
+        scale.setToX(scaleValue);
+        scale.setToY(scaleValue);
+        scale.setInterpolator(Interpolator.EASE_OUT);
+        scale.play();
     }
 
     private void refreshHomeDashboardData() {
@@ -592,18 +657,11 @@ public class InstruktorDashboardController {
 
     // Označavanje trenutno aktivne stranice
     private void setActive(HBox selectedItem) {
-        navHome.getStyleClass().remove("active");
-        navCandidates.getStyleClass().remove("active");
-        navSchedule.getStyleClass().remove("active");
-        navLessons.getStyleClass().remove("active");
-        navExams.getStyleClass().remove("active");
-        navPayments.getStyleClass().remove("active");
-        navDocuments.getStyleClass().remove("active");
-        navSettings.getStyleClass().remove("active");
-
-        if (!selectedItem.getStyleClass().contains("active")) {
-            selectedItem.getStyleClass().add("active");
+        for (HBox item : List.of(navHome, navCandidates, navSchedule, navLessons,
+                navExams, navPayments, navDocuments, navStatistics, navSettings)) {
+            item.getStyleClass().remove("active");
         }
+        if (selectedItem != null) selectedItem.getStyleClass().add("active");
     }
 
     @FXML
@@ -646,7 +704,7 @@ public class InstruktorDashboardController {
     @FXML
     private void showDocuments() {
         setActive(navDocuments);
-        loadPage("dokumentacija.fxml");
+        loadPage("/ba/unze/drivedesk/drivedesk/dokumentacija.fxml");
     }
 
     @FXML

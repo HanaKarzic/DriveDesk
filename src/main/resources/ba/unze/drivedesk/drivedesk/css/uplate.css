@@ -8,6 +8,13 @@
     -fx-background-color: transparent;
 }
 
+.payments-page-scroll,
+.payments-page-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
 /* =========================================
    HERO HEADER BANNER
    ========================================= */

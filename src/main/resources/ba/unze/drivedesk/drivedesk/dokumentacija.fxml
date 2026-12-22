@@ -13,9 +13,11 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
 <?import javafx.scene.shape.SVGPath?>
 
 <StackPane xmlns="http://javafx.com/javafx/21"
@@ -29,7 +31,15 @@
     <VBox fx:id="pageContent" styleClass="dokumentacija-body" spacing="12" minHeight="0" maxWidth="Infinity" maxHeight="Infinity">
 
         <!-- HERO HEADER BANNER -->
-        <StackPane fx:id="heroBannerCard" styleClass="hero-banner">
+        <StackPane fx:id="heroBannerCard" styleClass="hero-banner"
+                   minHeight="135" prefHeight="135" maxHeight="135" VBox.vgrow="NEVER">
+            <Pane mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity">
+                <children>
+                    <Circle radius="78" layoutX="900" layoutY="18" styleClass="hero-decor-circle"/>
+                    <Circle radius="48" layoutX="1010" layoutY="118" styleClass="hero-decor-circle-soft"/>
+                    <Circle radius="34" layoutX="780" layoutY="125" styleClass="hero-decor-circle"/>
+                </children>
+            </Pane>
             <HBox alignment="CENTER_LEFT" spacing="14" styleClass="hero-banner-content">
                 <StackPane styleClass="hero-icon-emblem">
                     <SVGPath content="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
@@ -54,11 +64,11 @@
                             text="+ Dodaj dokument"
                             styleClass="hero-cta-button"
                             onAction="#openAddDocumentOverlay"/>
-                    <HBox spacing="7">
+                    <HBox spacing="8" alignment="CENTER_RIGHT">
                         <Button fx:id="imapSettingsButton" text="IMAP postavke" styleClass="hero-ghost-btn" onAction="#openImapSettingsOverlay"/>
                         <Button fx:id="checkEmailsButton" text="Provjeri pristigle e-mailove" styleClass="hero-teal-btn" onAction="#handleCheckIncomingEmails"/>
+                        <Button fx:id="exportCsvButton" text="Izvoz u CSV" styleClass="hero-ghost-btn" onAction="#handleExportCsv"/>
                     </HBox>
-                    <Button fx:id="exportCsvButton" text="Izvoz u CSV" styleClass="hero-ghost-btn" onAction="#handleExportCsv"/>
                 </VBox>
             </HBox>
         </StackPane>
@@ -234,6 +244,9 @@
                                promptText="Pretraži po imenu ili JMBG-u..."
                                styleClass="filter-search"
                                maxWidth="Infinity"/>
+                    <ComboBox fx:id="candidateInstructorFilter" promptText="Svi instruktori"
+                              styleClass="filter-combo" maxWidth="Infinity"
+                              visible="false" managed="false"/>
 
                     <HBox spacing="5" styleClass="candidate-filter-pills">
                         <Button fx:id="allDocsFilterButton" text="Svi" onAction="#filterAllCandidateDocs" styleClass="doc-tab-btn, tab-active"/>
@@ -280,6 +293,8 @@
                                 text="Otkaži"
                                 styleClass="clear-button"
                                 onAction="#handleCancelCandidateChecklist"/>
+                        <Button text="Izvoz dosjea" styleClass="action-button"
+                                onAction="#handleExportCandidateDossier"/>
                         <Button fx:id="saveButton"
                                 text="Sačuvaj promjene"
                                 styleClass="action-button, action-primary"

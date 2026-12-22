@@ -1166,30 +1166,52 @@ public class InstructorExamController {
     }
 
     private void configureHoverEffects() {
-        for (Node card : List.of(kpiTotalCard, kpiUpcomingCard, kpiPassedCard, kpiFailedCard, upcomingSpotlightCard)) {
-            if (card != null) {
-                card.setOnMouseEntered(e -> {
-                    TranslateTransition lift = new TranslateTransition(Duration.millis(150), card);
-                    lift.setToY(-3);
-                    ScaleTransition scale = new ScaleTransition(Duration.millis(150), card);
-                    scale.setToX(1.015);
-                    scale.setToY(1.015);
-                    new ParallelTransition(lift, scale).play();
-                });
-                card.setOnMouseExited(e -> {
-                    TranslateTransition lift = new TranslateTransition(Duration.millis(150), card);
-                    lift.setToY(0);
-                    ScaleTransition scale = new ScaleTransition(Duration.millis(150), card);
-                    scale.setToX(1.0);
-                    scale.setToY(1.0);
-                    new ParallelTransition(lift, scale).play();
-                });
-            }
-        }
+        attachKpiHover(kpiTotalCard, "kpi-card-indigo-hover");
+        attachKpiHover(kpiUpcomingCard, "kpi-card-amber-hover");
+        attachKpiHover(kpiPassedCard, "kpi-card-emerald-hover");
+        attachKpiHover(kpiFailedCard, "kpi-card-rose-hover");
+        attachSpotlightHover(upcomingSpotlightCard);
         if (addExamButton != null) {
             addExamButton.setOnMouseEntered(e -> playScalePulse(addExamButton, 1.03));
             addExamButton.setOnMouseExited(e -> playScalePulse(addExamButton, 1.0));
         }
+    }
+
+    private void attachKpiHover(StackPane card, String hoverClass) {
+        if (card == null) return;
+        card.setOnMouseEntered(event -> animateKpiHover(card, hoverClass, true));
+        card.setOnMouseExited(event -> animateKpiHover(card, hoverClass, false));
+    }
+
+    private void animateKpiHover(StackPane card, String hoverClass, boolean hovered) {
+        if (hovered) {
+            if (!card.getStyleClass().contains(hoverClass)) card.getStyleClass().add(hoverClass);
+        } else {
+            card.getStyleClass().remove(hoverClass);
+        }
+        TranslateTransition lift = new TranslateTransition(Duration.millis(170), card);
+        lift.setToY(hovered ? -4 : 0);
+        lift.setInterpolator(Interpolator.EASE_OUT);
+        ScaleTransition scale = new ScaleTransition(Duration.millis(170), card);
+        scale.setToX(hovered ? 1.018 : 1.0);
+        scale.setToY(hovered ? 1.018 : 1.0);
+        scale.setInterpolator(Interpolator.EASE_OUT);
+        new ParallelTransition(lift, scale).play();
+    }
+
+    private void attachSpotlightHover(Node card) {
+        if (card == null) return;
+        card.setOnMouseEntered(event -> animateSpotlight(card, true));
+        card.setOnMouseExited(event -> animateSpotlight(card, false));
+    }
+
+    private void animateSpotlight(Node card, boolean hovered) {
+        TranslateTransition lift = new TranslateTransition(Duration.millis(150), card);
+        lift.setToY(hovered ? -3 : 0);
+        ScaleTransition scale = new ScaleTransition(Duration.millis(150), card);
+        scale.setToX(hovered ? 1.015 : 1.0);
+        scale.setToY(hovered ? 1.015 : 1.0);
+        new ParallelTransition(lift, scale).play();
     }
 
     private void playEntrance() {

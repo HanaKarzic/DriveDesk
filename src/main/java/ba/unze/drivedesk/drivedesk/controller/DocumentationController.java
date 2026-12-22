@@ -18,6 +18,7 @@ import ba.unze.drivedesk.drivedesk.model.User;
 import ba.unze.drivedesk.drivedesk.service.DocumentService;
 import ba.unze.drivedesk.drivedesk.service.EmailDocumentCollectorService;
 import ba.unze.drivedesk.drivedesk.service.UserSession;
+import ba.unze.drivedesk.drivedesk.util.PdfDocumentGenerator;
 import ba.unze.drivedesk.drivedesk.validation.DocumentValidator;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
@@ -29,6 +30,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -51,11 +53,15 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.BackgroundFill;
+import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import javafx.util.Duration;
@@ -64,10 +70,12 @@ import javafx.util.StringConverter;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import javafx.geometry.Insets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -78,10 +86,21 @@ import java.util.concurrent.TimeUnit;
 
 public class DocumentationController {
 
+    private record InstructorFilterOption(Integer instructorId, String displayName) {
+        @Override
+        public String toString() {
+            return displayName;
+        }
+    }
+
     private static final int PAGE_SIZE = 8;
     private static final Locale BS_LOCALE = Locale.forLanguageTag("bs-BA");
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy.");
     private static final Interpolator SPRING_OUT = Interpolator.SPLINE(0.16, 1.0, 0.30, 1.0);
+    private static final String[] AVATAR_COLOR_CLASSES = {
+            "avatar-color-0", "avatar-color-1", "avatar-color-2",
+            "avatar-color-3", "avatar-color-4", "avatar-color-5"
+    };
 
     private final DocumentService documentService = new DocumentService();
     private final EmailDocumentCollectorService emailCollectorService = new EmailDocumentCollectorService();
@@ -171,6 +190,7 @@ public class DocumentationController {
     @FXML private Label incompleteLabel;
     @FXML private Label missingLabel;
     @FXML private TextField searchField;
+    @FXML private ComboBox<InstructorFilterOption> candidateInstructorFilter;
     @FXML private ComboBox<String> statusFilter;
     @FXML private Button allDocsFilterButton;
     @FXML private Button medicalDocsFilterButton;
@@ -299,6 +319,10 @@ public class DocumentationController {
             docVisibilityFilter.setVisible(isAdmin);
             docVisibilityFilter.setManaged(isAdmin);
         }
+        if (candidateInstructorFilter != null) {
+            candidateInstructorFilter.setVisible(isAdmin);
+            candidateInstructorFilter.setManaged(isAdmin);
+        }
         if (kpiAdminOnlyCard != null) {
             kpiAdminOnlyCard.setVisible(true);
             kpiAdminOnlyCard.setManaged(true);
@@ -307,7 +331,7 @@ public class DocumentationController {
             docVisibilityColumn.setVisible(true);
         }
         if (roleAccessBadge != null) {
-            roleAccessBadge.setText(isAdmin ? "Administrator • Puna prava" : "Instruktor • Puna dokumentacija");
+            roleAccessBadge.setText(isAdmin ? "Administrator • Puna prava" : "Instruktor • Vlastita dokumentacija");
             roleAccessBadge.getStyleClass().removeAll("role-pill-admin", "role-pill-instructor");
             roleAccessBadge.getStyleClass().add(isAdmin ? "role-pill-admin" : "role-pill-instructor");
         }
@@ -506,7 +530,7 @@ public class DocumentationController {
 
                 openBtn.setOnAction(e -> {
                     Document doc = getTableRow() == null ? null : getTableRow().getItem();
-                    if (doc != null) openPreviewOverlay(doc);
+                    if (doc != null) handleOpenDocument(doc);
                 });
                 downloadBtn.setOnAction(e -> {
                     Document doc = getTableRow() == null ? null : getTableRow().getItem();
@@ -545,8 +569,10 @@ public class DocumentationController {
     private boolean canEditDocument(Document doc) {
         if (doc == null || !canManageDocs) return false;
         if (isAdmin) return true;
-        return currentInstructorId != null && doc.getInstructorId() != null
-                && currentInstructorId.equals(doc.getInstructorId());
+        return (doc.getUploadedByUserId() != null && currentUser != null
+                && doc.getUploadedByUserId() == currentUser.getUserId())
+                || (currentInstructorId != null && doc.getInstructorId() != null
+                && currentInstructorId.equals(doc.getInstructorId()));
     }
 
     private void configureFormControls() {
@@ -567,6 +593,24 @@ public class DocumentationController {
     }
 
     private void configureCandidateFilters() {
+        if (candidateInstructorFilter != null) {
+            List<InstructorFilterOption> options = new ArrayList<>();
+            options.add(new InstructorFilterOption(null, "Svi instruktori"));
+            if (isAdmin) {
+                try {
+                    for (Instructor instructor : instructorDAO.findAll()) {
+                        String name = (instructor.getFirstName() + " " + instructor.getLastName()).trim();
+                        options.add(new InstructorFilterOption(instructor.getInstructorId(),
+                                name.isBlank() ? "Instruktor #" + instructor.getInstructorId() : name));
+                    }
+                } catch (DAOException ignored) {
+                    // Admin i dalje može pretraživati kompletan spisak kandidata.
+                }
+            }
+            candidateInstructorFilter.setItems(FXCollections.observableArrayList(options));
+            candidateInstructorFilter.setValue(options.get(0));
+            candidateInstructorFilter.valueProperty().addListener((o, oldValue, newValue) -> renderCandidatesList());
+        }
         if (statusFilter != null) {
             statusFilter.setItems(FXCollections.observableArrayList(
                     "Sva dokumentacija",
@@ -611,6 +655,10 @@ public class DocumentationController {
             for (Node card : kpiCardsRow.getChildren()) {
                 attachCardHover(card);
             }
+        }
+        if (candidateDocsView != null && !candidateDocsView.getChildren().isEmpty()
+                && candidateDocsView.getChildren().get(0) instanceof HBox candidateKpis) {
+            for (Node card : candidateKpis.getChildren()) attachCardHover(card);
         }
     }
 
@@ -689,6 +737,15 @@ public class DocumentationController {
                 documentService.seedSystemDocumentsIfMissing();
             }
             allAccessibleDocs = documentService.findAccessibleDocuments(currentUser);
+            if (!isAdmin) {
+                allAccessibleDocs = allAccessibleDocs.stream()
+                        .filter(doc -> "SEED".equalsIgnoreCase(doc.getSource())
+                                || (doc.getUploadedByUserId() != null
+                                && doc.getUploadedByUserId() == currentUser.getUserId())
+                                || (currentInstructorId != null && doc.getInstructorId() != null
+                                && currentInstructorId.equals(doc.getInstructorId())))
+                        .toList();
+            }
             List<Candidate> loadedCandidates = candidateDAO.findAll();
             if (!isAdmin && currentInstructorId != null) {
                 allCandidates = loadedCandidates.stream()
@@ -813,8 +870,7 @@ public class DocumentationController {
         repositoryView.setManaged(true);
         candidateDocsView.setVisible(false);
         candidateDocsView.setManaged(false);
-        repoTabButton.getStyleClass().add("tab-active");
-        candidatesTabButton.getStyleClass().remove("tab-active");
+        setActiveDocumentationTab(repoTabButton);
     }
 
     @FXML
@@ -829,9 +885,22 @@ public class DocumentationController {
         repositoryView.setManaged(false);
         candidateDocsView.setVisible(true);
         candidateDocsView.setManaged(true);
-        candidatesTabButton.getStyleClass().add("tab-active");
-        repoTabButton.getStyleClass().remove("tab-active");
+        setActiveDocumentationTab(candidatesTabButton);
         animateFadeSlideIn(candidateDocsView, 0);
+        if (!candidateDocsView.getChildren().isEmpty()
+                && candidateDocsView.getChildren().get(0) instanceof HBox candidateKpis) {
+            int index = 0;
+            for (Node card : candidateKpis.getChildren()) {
+                animateFadeSlideIn(card, 55L * index++);
+            }
+        }
+    }
+
+    private void setActiveDocumentationTab(Button activeButton) {
+        for (Button button : List.of(repoTabButton, candidatesTabButton)) {
+            button.getStyleClass().removeAll("tab-active", "active-tab");
+        }
+        if (activeButton != null) activeButton.getStyleClass().add("tab-active");
     }
 
     // ==================== IMAP EMAIL SYNC & SCHEDULER ====================
@@ -1261,9 +1330,19 @@ public class DocumentationController {
     private void handleOpenExternalFromPreview() {
         if (previewingDocument == null) return;
         try {
-            Path tempFile = documentService.prepareTempFileForOpen(currentUser, previewingDocument);
-            HelloApplication.openExternalFile(tempFile);
-        } catch (Exception ignored) {
+            Path localFile = documentService.prepareFileForOpen(currentUser, previewingDocument);
+            HelloApplication.openExternalFile(localFile);
+        } catch (Exception ex) {
+            showAnimatedToast("Otvaranje nije uspjelo", ex.getMessage() == null ? "Dokument se ne može otvoriti." : ex.getMessage(), true);
+        }
+    }
+
+    private void handleOpenDocument(Document doc) {
+        try {
+            Path localFile = documentService.prepareFileForOpen(currentUser, doc);
+            HelloApplication.openExternalFile(localFile);
+        } catch (Exception ex) {
+            showAnimatedToast("Otvaranje nije uspjelo", ex.getMessage() == null ? "Dokument se ne može otvoriti." : ex.getMessage(), true);
         }
     }
 
@@ -1341,6 +1420,11 @@ public class DocumentationController {
         String filter = statusFilter != null ? statusFilter.getValue() : "Sva dokumentacija";
 
         List<CandidateDocumentSummary> filtered = candidateSummaries.stream()
+                .filter(candidate -> {
+                    if (!isAdmin || candidateInstructorFilter == null || candidateInstructorFilter.getValue() == null
+                            || candidateInstructorFilter.getValue().instructorId() == null) return true;
+                    return candidate.getInstructorId() == candidateInstructorFilter.getValue().instructorId();
+                })
                 .filter(c -> query.isEmpty()
                         || c.getFullName().toLowerCase(BS_LOCALE).contains(query)
                         || (c.getJmbg() != null && c.getJmbg().contains(query)))
@@ -1371,6 +1455,7 @@ public class DocumentationController {
 
                 StackPane avatar = new StackPane(new Label(summary.getInitials()));
                 avatar.getStyleClass().add("avatar-circle");
+                applyCandidateAvatarColor(avatar, summary.getCandidateId());
                 avatar.getChildren().get(0).getStyleClass().add("avatar-text");
 
                 Label name = new Label(summary.getFullName());
@@ -1389,6 +1474,11 @@ public class DocumentationController {
                         : (double) summary.getSubmittedCount() / summary.getTotalCount());
                 double progressTarget = summary.getTotalCount() == 0 ? 0
                         : (double) summary.getSubmittedCount() / summary.getTotalCount();
+                progress.getStyleClass().add("candidate-progress");
+                if (summary.isComplete()) progress.getStyleClass().add("candidate-progress-complete");
+                progress.setMinHeight(6);
+                progress.setPrefHeight(6);
+                progress.setMaxHeight(6);
                 progress.setProgress(0);
                 progress.setMaxWidth(Double.MAX_VALUE);
                 item.getChildren().addAll(line, progress);
@@ -1409,6 +1499,9 @@ public class DocumentationController {
     private void selectCandidateSummary(CandidateDocumentSummary summary) {
         selectedCandidateSummary = summary;
         candidateAvatarLabel.setText(summary.getInitials());
+        if (candidateAvatarLabel.getParent() instanceof StackPane avatar) {
+            applyCandidateAvatarColor(avatar, summary.getCandidateId());
+        }
         candidateNameLabel.setText(summary.getFullName());
         candidateInfoLabel.setText("JMBG: " + (summary.getJmbg() != null ? summary.getJmbg() : "—"));
         try {
@@ -1455,12 +1548,16 @@ public class DocumentationController {
                 item.setSubmitted(newVal);
                 item.setSubmissionDate(newVal ? LocalDate.now() : null);
                 badge.setText(newVal ? "Dostavljeno" : "Nedostaje");
-                badge.getStyleClass().removeAll("pill-green", "pill-gray");
-                badge.getStyleClass().add(newVal ? "pill-green" : "pill-gray");
+                animateDocumentBadge(badge, newVal);
                 dateLabel.setText(newVal ? "Predano: " + LocalDate.now().format(DATE_FORMAT) : "Potreban dokument kandidata");
                 int subNow = summary.getSubmittedCount();
                 docCountLabel.setText(subNow + " / " + summary.getTotalCount() + " dokumenata");
-                docProgress.setProgress(summary.getTotalCount() > 0 ? (double) subNow / summary.getTotalCount() : 0.0);
+                double targetProgress = summary.getTotalCount() > 0
+                        ? (double) subNow / summary.getTotalCount() : 0.0;
+                new Timeline(
+                        new KeyFrame(Duration.ZERO, new KeyValue(docProgress.progressProperty(), docProgress.getProgress())),
+                        new KeyFrame(Duration.millis(420), new KeyValue(docProgress.progressProperty(), targetProgress, SPRING_OUT))
+                ).play();
             });
 
             HBox row = new HBox(12, checkBox, meta, spacer, badge);
@@ -1476,6 +1573,34 @@ public class DocumentationController {
         if (cancelButton != null) cancelButton.setDisable(!canManageDocs);
     }
 
+    private void applyCandidateAvatarColor(StackPane avatar, int candidateId) {
+        if (avatar == null) return;
+        avatar.getStyleClass().removeAll(AVATAR_COLOR_CLASSES);
+        avatar.getStyleClass().add(AVATAR_COLOR_CLASSES[Math.floorMod(candidateId, AVATAR_COLOR_CLASSES.length)]);
+    }
+
+    private void animateDocumentBadge(Label badge, boolean submitted) {
+        badge.getStyleClass().removeAll("pill-green", "pill-gray");
+        badge.getStyleClass().add(submitted ? "pill-green" : "pill-gray");
+        Color from = submitted ? Color.web("#F1F5F9") : Color.web("#DCFCE7");
+        Color to = submitted ? Color.web("#DCFCE7") : Color.web("#F1F5F9");
+        Color textFrom = submitted ? Color.web("#475569") : Color.web("#15803D");
+        Color textTo = submitted ? Color.web("#15803D") : Color.web("#475569");
+        SimpleDoubleProperty progress = new SimpleDoubleProperty(0);
+        progress.addListener((obs, oldValue, newValue) -> {
+            double t = newValue.doubleValue();
+            badge.setBackground(new Background(new BackgroundFill(from.interpolate(to, t),
+                    new CornerRadii(999), Insets.EMPTY)));
+            badge.setTextFill(textFrom.interpolate(textTo, t));
+        });
+        ScaleTransition pop = new ScaleTransition(Duration.millis(170), badge);
+        pop.setFromX(0.94); pop.setFromY(0.94); pop.setToX(1.0); pop.setToY(1.0);
+        pop.setInterpolator(SPRING_OUT);
+        Timeline color = new Timeline(new KeyFrame(Duration.ZERO, new KeyValue(progress, 0)),
+                new KeyFrame(Duration.millis(220), new KeyValue(progress, 1, SPRING_OUT)));
+        new ParallelTransition(pop, color).play();
+    }
+
     private void clearSelectedCandidateDetails() {
         selectedCandidateSummary = null;
         candidateAvatarLabel.setText("?");
@@ -1486,6 +1611,37 @@ public class DocumentationController {
         checklistContainer.getChildren().clear();
         noteField.clear();
         noteField.setDisable(true);
+    }
+
+    @FXML
+    private void handleExportCandidateDossier() {
+        if (selectedCandidateSummary == null) {
+            showAnimatedToast("Dosije nije dostupan", "Prvo odaberite kandidata sa liste.", true);
+            return;
+        }
+        try {
+            Candidate candidate = candidateDAO.findById(selectedCandidateSummary.getCandidateId()).orElse(null);
+            String phone = candidate == null ? "" : candidate.getPhone();
+            String safeName = DocumentValidator.sanitizeFileName(
+                    "Dosije_" + selectedCandidateSummary.getFullName().replace(' ', '_') + ".pdf");
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Izvoz dosjea kandidata u PDF");
+            chooser.setInitialFileName(safeName);
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF dokumenti (*.pdf)", "*.pdf"));
+            File selectedFile = chooser.showSaveDialog(getWindow());
+            if (selectedFile == null) return;
+            Path destination = selectedFile.toPath();
+            if (!destination.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".pdf")) {
+                destination = destination.resolveSibling(destination.getFileName() + ".pdf");
+            }
+            byte[] pdf = PdfDocumentGenerator.buildCandidateDossierPdf(
+                    selectedCandidateSummary, phone, LocalDate.now());
+            Files.write(destination, pdf);
+            showAnimatedToast("Dosije izvezen", "PDF je sačuvan: " + destination.getFileName(), false);
+        } catch (Exception ex) {
+            showAnimatedToast("Izvoz dosjea nije uspio",
+                    ex.getMessage() == null ? "Provjerite dozvole za odabranu lokaciju." : ex.getMessage(), true);
+        }
     }
 
     @FXML
