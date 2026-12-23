@@ -11,7 +11,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -216,9 +216,7 @@ public class MySQLLessonDAO implements LessonDAO {
         statement.setInt(1, lesson.getCandidateId());
         statement.setInt(2, lesson.getInstructorId());
         statement.setInt(3, lesson.getCategoryId());
-        statement.setTimestamp(
-                4, Timestamp.valueOf(lesson.getLessonDate())
-        );
+        statement.setObject(4, lesson.getLessonDate());
         statement.setString(5, lesson.getLessonType().name());
         statement.setString(6, lesson.getLessonStatus().name());
     }

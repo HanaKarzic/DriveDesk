@@ -7,7 +7,7 @@ import ba.unze.drivedesk.drivedesk.model.LessonType;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
+
 
 public class LessonMapper {
 
@@ -23,11 +23,9 @@ public class LessonMapper {
         lesson.setInstructorId(resultSet.getInt("instructor_id"));
         lesson.setCategoryId(resultSet.getInt("category_id"));
 
-        Timestamp timestamp = resultSet.getTimestamp("lesson_date");
-
-        if (timestamp != null) {
-            lesson.setLessonDate(timestamp.toLocalDateTime());
-        }
+        lesson.setLessonDate(
+                resultSet.getObject("lesson_date", java.time.LocalDateTime.class)
+        );
 
         lesson.setLessonType(
                 LessonType.valueOf(resultSet.getString("lesson_type"))

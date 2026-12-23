@@ -37,7 +37,21 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import ba.unze.drivedesk.drivedesk.dao.LessonDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLLessonDAO;
+import ba.unze.drivedesk.drivedesk.database.DatabaseConnection;
+import ba.unze.drivedesk.drivedesk.model.Candidate;
+import ba.unze.drivedesk.drivedesk.model.Instructor;
+import ba.unze.drivedesk.drivedesk.model.LessonStatus;
+import ba.unze.drivedesk.drivedesk.model.LessonType;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 public class CasoviController {
     private static final String[] DAY_NAMES = {"Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota", "Nedjelja"};
     private static final String[] MONTH_NAMES = {"januar", "februar", "mart", "april", "maj", "juni",
@@ -67,25 +81,32 @@ public class CasoviController {
     @FXML private Button tabTheory;
     @FXML private Button tabDriving;
     @FXML private Button tabMoto;
-
     private final List<Lesson> lessons = new ArrayList<>();
-    private LocalDate selectedDate = LocalDate.of(2026, 12, 10);
+
+    private final LessonDAO lessonDAO = new MySQLLessonDAO();
+    private final Map<String, Integer> candidateOptionIds = new HashMap<>();
+    private final Map<String, Integer> instructorOptionIds = new HashMap<>();
+    private final Map<Integer, String> candidateNames = new HashMap<>();
+    private final Map<Integer, String> instructorNames = new HashMap<>();
+    private final Map<Integer, String> categoryCodes = new HashMap<>();
+    private final Map<Integer, Integer> candidateInstructorIds = new HashMap<>();
+    private LocalDate selectedDate = LocalDate.now();
     private String selectedType = "Svi časovi";
 
     @FXML
     private void initialize() {
-        lessons.add(new Lesson(LocalDate.of(2026, 12, 10), "09:00", "60", "Lejla Hadžić",
-                "Amila Čehajić", "Vožnja", "B", "VW Golf", "Zakazan"));
-        if (!instructorFilter.getItems().contains("Amila Čehajić")) instructorFilter.getItems().add("Amila Čehajić");
-        if (!instructorFilter.getItems().contains("Adnan Mešić")) instructorFilter.getItems().add("Adnan Mešić");
-        instructorFilter.setValue("Svi instruktori");
-        categoryFilter.setValue("Sve");
-        statusFilter.setValue("Svi statusi");
+        loadLessonsFromDatabase();
+
         for (int index = 0; index < weekDays.getChildren().size(); index++) {
             final int dayIndex = index;
+
             VBox day = (VBox) weekDays.getChildren().get(index);
-            day.setOnMouseClicked(event -> selectDate(selectedDate.with(DayOfWeek.MONDAY).plusDays(dayIndex)));
+
+            day.setOnMouseClicked(event ->
+                    selectDate(selectedDate.with(DayOfWeek.MONDAY).plusDays(dayIndex))
+            );
         }
+
         selectDate(selectedDate);
         setActiveTab(tabAll);
         playEntranceAnimation();
@@ -119,7 +140,167 @@ public class CasoviController {
     @FXML private void selectTheoryLessons() { chooseType("Teorija", tabTheory); }
     @FXML private void selectDrivingLessons() { chooseType("Vožnja", tabDriving); }
     @FXML private void selectMotorLessons() { chooseType("Motoristika", tabMoto); }
+    private void loadLessonsFromDatabase() {
+        try {
+            lessons.clear();
 
+            candidateNames.clear();
+            instructorNames.clear();
+            categoryCodes.clear();
+
+            loadCandidates();
+            loadInstructors();
+            loadCategories();
+
+            List<ba.unze.drivedesk.drivedesk.model.Lesson> databaseLessons =
+                    lessonDAO.findAll();
+
+            for (ba.unze.drivedesk.drivedesk.model.Lesson databaseLesson
+                    : databaseLessons) {
+
+                LocalDateTime dateTime = databaseLesson.getLessonDate();
+
+                String candidateName = candidateNames.getOrDefault(
+                        databaseLesson.getCandidateId(),
+                        "Nepoznat kandidat"
+                );
+
+                String instructorName = instructorNames.getOrDefault(
+                        databaseLesson.getInstructorId(),
+                        "Nepoznat instruktor"
+                );
+
+                String categoryCode = categoryCodes.getOrDefault(
+                        databaseLesson.getCategoryId(),
+                        "—"
+                );
+
+                String type = switch (databaseLesson.getLessonType()) {
+                    case THEORY -> "Teorija";
+                    case PRACTICAL -> "Vožnja";
+                };
+
+                String status = switch (databaseLesson.getLessonStatus()) {
+                    case SCHEDULED -> "Zakazan";
+                    case COMPLETED -> "Održan";
+                    case CANCELLED -> "Otkazan";
+                };
+
+                Lesson lesson = new Lesson(
+                        dateTime.toLocalDate(),
+                        dateTime.toLocalTime().format(TIME_FORMAT),
+                        "—",
+                        candidateName,
+                        instructorName,
+                        type,
+                        categoryCode,
+                        "—",
+                        status
+                );
+                lesson.lessonId = databaseLesson.getLessonId();
+                lesson.candidateId = databaseLesson.getCandidateId();
+                lesson.instructorId = databaseLesson.getInstructorId();
+                lesson.categoryId = databaseLesson.getCategoryId();
+                lessons.add(lesson);
+            }
+
+            populateFilters();
+
+        } catch (Exception e) {
+            showDatabaseError(e);
+        }
+
+    }
+    private void loadCandidates() {
+        candidateOptionIds.clear();
+        candidateInstructorIds.clear();
+        List<Candidate> candidates =
+                new ba.unze.drivedesk.drivedesk.dao.MySQLCandidateDAO().findAll();
+
+        for (Candidate candidate : candidates) {
+            String fullName = candidate.getFirstName() + " " + candidate.getLastName();
+            String option = fullName + " (ID: " + candidate.getCandidateId() + ")";
+            candidateOptionIds.put(option, candidate.getCandidateId());
+            candidateNames.put(candidate.getCandidateId(), fullName);
+            candidateInstructorIds.put(
+                    candidate.getCandidateId(),
+                    candidate.getInstructorId()
+            );
+        }
+    }
+
+    private void loadInstructors() {
+        instructorOptionIds.clear();
+        List<Instructor> instructors =
+                new ba.unze.drivedesk.drivedesk.dao.MySQLInstructorDAO().findAll();
+
+        for (Instructor instructor : instructors) {
+            String fullName = instructor.getFirstName() + " "
+                    + instructor.getLastName();
+            String option = fullName + " (ID: " + instructor.getInstructorId() + ")";
+            instructorOptionIds.put(option, instructor.getInstructorId());
+            instructorNames.put(instructor.getInstructorId(), fullName);
+        }
+    }
+
+    private void loadCategories() {
+
+        String sql = """
+            SELECT category_id, category_code
+            FROM categories
+            ORDER BY category_code
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+                categoryCodes.put(
+                        resultSet.getInt("category_id"),
+                        resultSet.getString("category_code")
+                );
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                    "Greška prilikom učitavanja kategorija.", e
+            );
+        }
+    }
+    private void populateFilters() {
+        instructorFilter.getItems().setAll("Svi instruktori");
+        instructorFilter.getItems().addAll(
+                instructorNames.values().stream()
+                        .distinct()
+                        .sorted()
+                        .toList()
+        );
+
+        categoryFilter.getItems().setAll("Sve");
+        categoryFilter.getItems().addAll(
+                categoryCodes.values().stream()
+                        .distinct()
+                        .sorted()
+                        .toList()
+        );
+
+        instructorFilter.setValue("Svi instruktori");
+        categoryFilter.setValue("Sve");
+        statusFilter.setValue("Svi statusi");
+    }
+
+    private void showDatabaseError(Exception e) {
+        e.printStackTrace();
+
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Greška baze podataka");
+        alert.setHeaderText("Nije moguće učitati časove.");
+        alert.setContentText(
+                "Provjerite konekciju s bazom podataka i pokušajte ponovo."
+        );
+        alert.showAndWait();
+    }
     private void chooseType(String type, Button activeTab) {
         selectedType = type;
         setActiveTab(activeTab);
@@ -216,7 +397,11 @@ public class CasoviController {
             column.setMinWidth(0);
             row.getColumnConstraints().add(column);
         }
-        VBox time = new VBox(2, label(lesson.time, "cell-name"), label(lesson.duration + " min", "cell-muted"));
+        VBox time = new VBox(2, label(lesson.time, "cell-name"));
+
+        if (!lesson.duration.equals("—")) {
+            time.getChildren().add(label(lesson.duration + " min", "cell-muted"));
+        }
         time.setAlignment(Pos.CENTER);
         addCell(row, time, 0, Pos.CENTER);
         addCell(row, label(lesson.candidate, "cell-name"), 1, Pos.CENTER);
@@ -300,20 +485,124 @@ public class CasoviController {
         final Lesson target = creating ? new Lesson() : existing;
         DatePicker date = new DatePicker(creating ? selectedDate : target.date);
         TextField time = new TextField(creating ? "09:00" : target.time);
-        ComboBox<String> candidate = options("Odaberite kandidata", "Lejla Hadžić", "Emir Hadžić", "Ana Marić");
-        ComboBox<String> instructor = options("Odaberite instruktora", "Amila Čehajić", "Adnan Mešić", "Ana Novak");
-        ComboBox<String> type = options("Odaberite tip časa", "Vožnja", "Teorija", "Motoristika");
-        ComboBox<String> category = options("Kategorija", "B", "A", "C", "C1", "D");
-        ComboBox<String> vehicle = options("Odaberite vozilo", "VW Golf", "Škoda Fabia", "Motocikl");
-        ComboBox<String> duration = options("Trajanje", "45", "60", "90");
+        ComboBox<String> candidate = new ComboBox<>();
+        candidate.setPromptText("Odaberite kandidata");
+        candidate.getItems().setAll(candidateOptionIds.keySet());
+
+        ComboBox<String> instructor = new ComboBox<>();
+        instructor.setPromptText("Odaberite instruktora");
+
+        ComboBox<String> type = options(
+                "Odaberite tip časa",
+                "Vožnja",
+                "Teorija"
+        );
+
+        ComboBox<String> category = new ComboBox<>();
+        category.setPromptText("Kategorija");
+
+        ComboBox<String> vehicle = options(
+                "Nije evidentirano",
+                "Nije evidentirano"
+        );
+        ComboBox<String> duration = options(
+                "Nije evidentirano",
+                "Nije evidentirano"
+        );
+
+        vehicle.setValue("Nije evidentirano");
+        duration.setValue("Nije evidentirano");
+        vehicle.setDisable(true);
+        duration.setDisable(true);
+
+        Map<String, Integer> selectedCategoryIds = new HashMap<>();
+
+        candidate.setOnAction(event -> {
+            String selectedCandidate = candidate.getValue();
+
+            instructor.getItems().clear();
+            category.getItems().clear();
+            selectedCategoryIds.clear();
+
+            if (selectedCandidate == null) {
+                return;
+            }
+
+            Integer candidateId = candidateOptionIds.get(selectedCandidate);
+
+            if (candidateId == null) {
+                return;
+            }
+
+            Integer assignedInstructorId =
+                    candidateInstructorIds.get(candidateId);
+
+            if (assignedInstructorId == null) {
+                return;
+            }
+
+            String instructorName = instructorNames.get(assignedInstructorId);
+
+            if (instructorName == null) {
+                return;
+            }
+
+            String instructorOption =
+                    instructorName + " (ID: " + assignedInstructorId + ")";
+
+            instructorOptionIds.put(instructorOption, assignedInstructorId);
+            instructor.getItems().setAll(instructorOption);
+            instructor.setValue(instructorOption);
+
+            Map<String, Integer> categories =
+                    loadCandidateCategories(candidateId);
+
+            selectedCategoryIds.putAll(categories);
+            category.getItems().setAll(categories.keySet());
+
+            if (!categories.isEmpty()) {
+                category.setValue(categories.keySet().iterator().next());
+            }
+        });
         if (creating) {
-            candidate.setValue("Lejla Hadžić"); instructor.setValue("Amila Čehajić");
-            type.setValue("Vožnja"); category.setValue("B"); vehicle.setValue("VW Golf"); duration.setValue("60");
+            if (!candidate.getItems().isEmpty()) {
+                candidate.setValue(candidate.getItems().get(0));
+            }if (candidate.getOnAction() != null) {
+                candidate.getOnAction().handle(new javafx.event.ActionEvent());
+            }
+
+            type.setValue("Vožnja");
         } else {
-            candidate.setValue(existing.candidate); instructor.setValue(existing.instructor);
-            type.setValue(existing.type); category.setValue(existing.category); vehicle.setValue(existing.vehicle);
-            duration.setValue(existing.duration);
+            String candidateOption = candidateOptionIds.entrySet().stream()
+                    .filter(entry -> entry.getValue() == existing.candidateId)
+                    .map(Map.Entry::getKey)
+                    .findFirst()
+                    .orElse(null);
+
+            candidate.setValue(candidateOption);
+
+            String instructorOption = instructorOptionIds.entrySet().stream()
+                    .filter(entry -> entry.getValue() == existing.instructorId)
+                    .map(Map.Entry::getKey)
+                    .findFirst()
+                    .orElse(null);
+
+            if (instructorOption != null) {
+                instructor.getItems().setAll(instructorOption);
+                instructor.setValue(instructorOption);
+            }
+
+            Map<String, Integer> categories =
+                    loadCandidateCategories(existing.candidateId);
+
+            selectedCategoryIds.putAll(categories);
+            category.getItems().setAll(categories.keySet());
+
+            category.setValue(categoryCodes.get(existing.categoryId));
+
+            type.setValue(existing.type);
         }
+
         time.setPromptText("npr. 09:30");
         date.setMaxWidth(Double.MAX_VALUE);
         time.getStyleClass().add("form-field");
@@ -339,8 +628,13 @@ public class CasoviController {
                 createLessonSection("Termin i učesnici", "M4 4h16v16H4z M8 2v4m8-4v4M4 9h16", 
                         formGrid(new String[]{"Datum *", "Vrijeme *", "Kandidat *", "Instruktor *"},
                                 new Node[]{date, time, candidate, instructor})),
-                createLessonSection("Detalji časa", "M12 3 2 8l10 5 10-5-10-5zm-7 8v5l7 4 7-4v-5", 
-                        formGrid(new String[]{"Tip časa *", "Kategorija *", "Vozilo *", "Trajanje (minute) *"},
+                createLessonSection("Detalji časa", "M12 3 2 8l10 5 10-5-10-5zm-7 8v5l7 4 7-4v-5",
+                        formGrid(new String[]{
+                                        "Tip časa *",
+                                        "Kategorija *",
+                                        "Vozilo (nije evidentirano)",
+                                        "Trajanje (nije evidentirano)"
+                                },
                                 new Node[]{type, category, vehicle, duration})));
 
         HBox header = new HBox(11);
@@ -381,20 +675,103 @@ public class CasoviController {
         save.setVisible(!readOnly);
         save.setManaged(!readOnly);
         save.setOnAction(event -> {
-            if (date.getValue() == null || candidate.getValue() == null || instructor.getValue() == null
-                    || type.getValue() == null || category.getValue() == null || vehicle.getValue() == null
-                    || duration.getValue() == null || !isValidTime(time.getText())) {
+
+            String selectedCandidate = candidate.getValue();
+            String selectedInstructor = instructor.getValue();
+            String selectedLessonType = type.getValue();
+            String selectedCategory = category.getValue();
+
+            if (date.getValue() == null
+                    || selectedCandidate == null
+                    || selectedInstructor == null
+                    || selectedLessonType == null
+                    || selectedCategory == null
+                    || !isValidTime(time.getText())) {
+
                 showValidationMessage();
                 return;
             }
-            if (creating) lessons.add(target);
-            target.date = date.getValue(); target.time = time.getText().trim();
-            target.duration = duration.getValue(); target.candidate = candidate.getValue();
-            target.instructor = instructor.getValue(); target.type = type.getValue();
-            target.category = category.getValue(); target.vehicle = vehicle.getValue();
-            if (target.status == null || target.status.isBlank()) target.status = "Zakazan";
-            closeLessonDialog();
-            selectDate(target.date);
+
+            Integer candidateId = candidateOptionIds.get(selectedCandidate);
+            Integer instructorId = instructorOptionIds.get(selectedInstructor);
+            Integer categoryId = selectedCategoryIds.get(selectedCategory);
+
+            if (candidateId == null || instructorId == null || categoryId == null) {
+                showValidationMessage();
+                return;
+            }
+
+            Integer assignedInstructorId = candidateInstructorIds.get(candidateId);
+
+            if (assignedInstructorId == null
+                    || !assignedInstructorId.equals(instructorId)) {
+
+                showValidationMessage();
+                return;
+            }
+
+            try {
+                LocalTime selectedTime =
+                        LocalTime.parse(time.getText().trim(), TIME_FORMAT);
+
+                LocalDateTime lessonDateTime =
+                        LocalDateTime.of(date.getValue(), selectedTime);
+
+                LessonStatus lessonStatus =
+                        toLessonStatus(target.status == null
+                                ? "Zakazan"
+                                : target.status);
+
+                ba.unze.drivedesk.drivedesk.model.Lesson databaseLesson =
+                        new ba.unze.drivedesk.drivedesk.model.Lesson(
+                                target.lessonId,
+                                candidateId,
+                                instructorId,
+                                categoryId,
+                                lessonDateTime,
+                                toLessonType(selectedLessonType),
+                                lessonStatus
+                        );
+
+                if (creating) {
+                    lessonDAO.insert(databaseLesson);
+                } else {
+                    boolean updated = lessonDAO.update(databaseLesson);
+
+                    if (!updated) {
+                        showOperationError(
+                                "Čas nije moguće urediti.",
+                                null
+                        );
+                        return;
+                    }
+                }
+
+                target.date = date.getValue();
+                target.time = selectedTime.format(TIME_FORMAT);
+                target.candidate = candidateNames.get(candidateId);
+                target.instructor = instructorNames.get(instructorId);
+                target.type = selectedLessonType;
+                target.category = selectedCategory;
+                target.vehicle = "—";
+                target.duration = "—";
+                target.status = switch (lessonStatus) {
+                    case SCHEDULED -> "Zakazan";
+                    case COMPLETED -> "Održan";
+                    case CANCELLED -> "Otkazan";
+                };
+
+                closeLessonDialog();
+
+                loadLessonsFromDatabase();
+                selectDate(target.date);
+
+            } catch (Exception e) {
+                showOperationError(
+                        "Došlo je do greške prilikom spremanja časa.",
+                        e
+                );
+            }
         });
         footer.getChildren().addAll(cancel, save);
 
@@ -436,8 +813,26 @@ public class CasoviController {
         confirmation.getDialogPane().setContent(content);
         confirmation.getDialogPane().setMinWidth(390);
         confirmation.showAndWait().filter(delete::equals).ifPresent(result -> {
-            lessons.remove(lesson);
-            renderLessons();
+            try {
+                boolean deleted = lessonDAO.deleteById(lesson.lessonId);
+
+                if (!deleted) {
+                    showOperationError(
+                            "Čas nije pronađen ili nije obrisan.",
+                            null
+                    );
+                    return;
+                }
+
+                loadLessonsFromDatabase();
+                selectDate(selectedDate);
+
+            } catch (Exception e) {
+                showOperationError(
+                        "Došlo je do greške prilikom brisanja časa.",
+                        e
+                );
+            }
         });
     }
 
@@ -517,6 +912,61 @@ public class CasoviController {
         alert.showAndWait();
     }
 
+    private Map<String, Integer> loadCandidateCategories(int candidateId) {
+        Map<String, Integer> result = new java.util.LinkedHashMap<>();
+
+        String sql = """
+        SELECT c.category_id, c.category_code
+        FROM candidate_categories cc
+        JOIN categories c ON c.category_id = cc.category_id
+        WHERE cc.candidate_id = ?
+        ORDER BY c.category_code
+        """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, candidateId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    result.put(
+                            rs.getString("category_code"),
+                            rs.getInt("category_id")
+                    );
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                    "Greška prilikom učitavanja kategorija kandidata.", e
+            );
+        }
+
+        return result;
+    }
+
+    private LessonType toLessonType(String type) {
+        return switch (type) {
+            case "Teorija" -> LessonType.THEORY;
+            case "Vožnja" -> LessonType.PRACTICAL;
+            default -> throw new IllegalArgumentException(
+                    "Nepoznat tip časa: " + type
+            );
+        };
+    }
+
+    private LessonStatus toLessonStatus(String status) {
+        return switch (status) {
+            case "Zakazan" -> LessonStatus.SCHEDULED;
+            case "Održan" -> LessonStatus.COMPLETED;
+            case "Otkazan" -> LessonStatus.CANCELLED;
+            default -> throw new IllegalArgumentException(
+                    "Nepoznat status časa: " + status
+            );
+        };
+    }
+
     private static final class Lesson {
         private LocalDate date;
         private String time;
@@ -527,7 +977,10 @@ public class CasoviController {
         private String category;
         private String vehicle;
         private String status = "Zakazan";
-
+        private int lessonId;
+        private int candidateId;
+        private int instructorId;
+        private int categoryId;
         private Lesson(LocalDate date, String time, String duration, String candidate, String instructor,
                        String type, String category, String vehicle, String status) {
             this.date = date;
@@ -542,5 +995,22 @@ public class CasoviController {
         }
 
         private Lesson() { }
+    }
+
+    private void showOperationError(String message, Exception e) {
+        if (e != null) {
+            e.printStackTrace();
+        }
+
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Greška");
+        alert.setHeaderText(message);
+        alert.setContentText(
+                e == null
+                        ? "Operacija nije izvršena. Pokušajte ponovo."
+                        : "Provjerite unesene podatke i konekciju s bazom podataka."
+        );
+        alert.setGraphic(null);
+        alert.showAndWait();
     }
 }
