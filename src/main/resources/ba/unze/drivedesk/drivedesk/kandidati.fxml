@@ -63,14 +63,28 @@
             <VBox styleClass="filter-card" spacing="9" prefWidth="255" minWidth="250" maxWidth="255" maxHeight="Infinity">
                 <HBox spacing="8" alignment="CENTER_LEFT"><SVGPath styleClass="filter-heading-icon" content="M2 2 H14 L9.5 8 V13 L6.5 11.5 V8 Z"/><Label text="Filteri" styleClass="filter-heading"/></HBox>
                 <VBox spacing="5"><Label text="Pretraži kandidate" styleClass="filter-label"/><TextField fx:id="searchField" promptText="Ime ili JMBG..." styleClass="filter-input"/></VBox>
-                <VBox spacing="5"><Label text="Kategorija" styleClass="filter-label"/><ComboBox fx:id="categoryFilter" promptText="Sve" value="Sve" styleClass="filter-combo" maxWidth="Infinity"><items><FXCollections fx:factory="observableArrayList"><String fx:value="Sve"/><String fx:value="A"/><String fx:value="B"/><String fx:value="C"/><String fx:value="C1"/><String fx:value="D"/></FXCollections></items></ComboBox></VBox>
+                <VBox spacing="5"><Label text="Kategorija" styleClass="filter-label"/><ComboBox fx:id="categoryFilter" promptText="Sve" value="Sve" styleClass="filter-combo" maxWidth="Infinity"><items><FXCollections fx:factory="observableArrayList"><String fx:value="Sve"/>
+                    <String fx:value="A"/>
+                    <String fx:value="B"/>
+                    <String fx:value="C"/>
+                    <String fx:value="D"/></FXCollections></items></ComboBox></VBox>
                 <VBox spacing="5"><Label text="Status" styleClass="filter-label"/><ComboBox fx:id="statusFilter" promptText="Svi statusi" value="Svi statusi" styleClass="filter-combo" maxWidth="Infinity"><items><FXCollections fx:factory="observableArrayList"><String fx:value="Svi statusi"/><String fx:value="Aktivan"/><String fx:value="U toku"/><String fx:value="Arhiviran"/></FXCollections></items></ComboBox></VBox>
                 <VBox fx:id="instructorFilterBox" spacing="5"><Label text="Instruktor" styleClass="filter-label"/><ComboBox fx:id="instructorFilter" promptText="Svi instruktori" styleClass="filter-combo" maxWidth="Infinity"><items><FXCollections fx:factory="observableArrayList"><String fx:value="Svi instruktori"/></FXCollections></items></ComboBox></VBox>
                 <VBox spacing="5"><Label text="Dokumentacija" styleClass="filter-label"/><ComboBox fx:id="documentsFilter" promptText="Sve" value="Sve" styleClass="filter-combo" maxWidth="Infinity"><items><FXCollections fx:factory="observableArrayList"><String fx:value="Sve"/><String fx:value="Kompletna"/><String fx:value="Nedostaje"/></FXCollections></items></ComboBox></VBox>
                 <VBox spacing="5"><Label text="Datum upisa" styleClass="filter-label"/><DatePicker fx:id="enrollmentDateFilter" promptText="Odaberi datum" styleClass="filter-date" maxWidth="Infinity"/></VBox>
                 <Region VBox.vgrow="ALWAYS"/>
-                <Button fx:id="applyFiltersButton" text="↻  Primijeni filtere" styleClass="apply-filters-button" maxWidth="Infinity"/>
-                <Button fx:id="clearFiltersButton" text="⟳  Poništi filtere" styleClass="clear-filters-button" maxWidth="Infinity"/>
+
+                <Button fx:id="applyFiltersButton"
+                        text="↻  Primijeni filtere"
+                        styleClass="apply-filters-button"
+                        maxWidth="Infinity"
+                        onAction="#applyFilters"/>
+
+                <Button fx:id="clearFiltersButton"
+                        text="⟳  Poništi filtere"
+                        styleClass="clear-filters-button"
+                        maxWidth="Infinity"
+                        onAction="#clearFilters"/>
             </VBox>
 
             <VBox styleClass="table-card" HBox.hgrow="ALWAYS" minWidth="0" minHeight="0" spacing="0">

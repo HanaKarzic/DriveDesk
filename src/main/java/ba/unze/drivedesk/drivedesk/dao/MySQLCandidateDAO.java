@@ -4,7 +4,7 @@ package ba.unze.drivedesk.drivedesk.dao;
 import ba.unze.drivedesk.drivedesk.database.DatabaseConnection;
 import ba.unze.drivedesk.drivedesk.model.Candidate;
 import ba.unze.drivedesk.drivedesk.model.TrainingStatus;
-
+import ba.unze.drivedesk.drivedesk.model.CandidateCategoryInfo;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
@@ -53,7 +53,53 @@ public class MySQLCandidateDAO implements CandidateDAO {
             FROM candidates
             ORDER BY last_name, first_name
             """;
+    private static final String SELECT_ALL_CANDIDATE_CATEGORIES_SQL = """
+        SELECT
+            cc.candidate_id,
+            cc.category_id,
+            c.category_code,
+            cc.enrollment_date,
+            cc.status
+        FROM candidate_categories cc
+        JOIN categories c
+            ON cc.category_id = c.category_id
+        ORDER BY cc.candidate_id, c.category_code
+        """;
+    @Override
+    public List<CandidateCategoryInfo> findAllCandidateCategories() {
 
+        List<CandidateCategoryInfo> categoryInfoList = new ArrayList<>();
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     SELECT_ALL_CANDIDATE_CATEGORIES_SQL);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+
+                Date enrollmentDate = resultSet.getDate("enrollment_date");
+
+                CandidateCategoryInfo categoryInfo = new CandidateCategoryInfo(
+                        resultSet.getInt("candidate_id"),
+                        resultSet.getInt("category_id"),
+                        resultSet.getString("category_code"),
+                        enrollmentDate != null ? enrollmentDate.toLocalDate() : null,
+                        TrainingStatus.valueOf(resultSet.getString("status"))
+                );
+
+                categoryInfoList.add(categoryInfo);
+            }
+
+            return categoryInfoList;
+
+        } catch (SQLException e) {
+
+            throw new DAOException(
+                    "Greška prilikom učitavanja kategorija kandidata.",
+                    e
+            );
+        }
+    }
     private static final String UPDATE_SQL = """
             UPDATE candidates
             SET instructor_id = ?,

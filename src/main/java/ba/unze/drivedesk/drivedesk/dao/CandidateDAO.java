@@ -2,6 +2,7 @@
 package ba.unze.drivedesk.drivedesk.dao;
 
 import ba.unze.drivedesk.drivedesk.model.Candidate;
+import ba.unze.drivedesk.drivedesk.model.CandidateCategoryInfo;
 import ba.unze.drivedesk.drivedesk.model.TrainingStatus;
 
 import java.time.LocalDate;
@@ -17,6 +18,7 @@ public interface CandidateDAO {
     Optional<Candidate> findByJmbg(String jmbg);
 
     List<Candidate> findAll();
+    List<CandidateCategoryInfo> findAllCandidateCategories();
 
     default List<Candidate> findByInstructorId(int instructorId) {
         return findAll().stream()
@@ -26,7 +28,6 @@ public interface CandidateDAO {
 
     default void saveCandidateCategory(int candidateId, int categoryId, LocalDate enrollmentDate, TrainingStatus status) {
     }
-
     boolean update(Candidate candidate);
 
     boolean deleteById(int candidateId);

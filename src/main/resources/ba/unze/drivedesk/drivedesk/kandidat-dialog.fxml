@@ -71,6 +71,6 @@
 
     <HBox styleClass="drawer-footer" alignment="CENTER_RIGHT" spacing="9">
         <Button fx:id="dialogCancelButton" text="Odustani" onAction="#closeDialog" styleClass="secondary-button"/>
-        <Button fx:id="dialogSaveButton" text="＋  Sačuvaj kandidata" styleClass="primary-button"/>
+        <Button fx:id="dialogSaveButton" text="＋  Sačuvaj kandidata" onAction="#saveCandidate" styleClass="primary-button"/>
     </HBox>
 </VBox>
