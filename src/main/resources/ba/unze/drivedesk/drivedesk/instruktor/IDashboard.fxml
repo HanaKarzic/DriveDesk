@@ -35,8 +35,6 @@
         <VBox prefWidth="210"
               styleClass="sidebar"
               spacing="8">
-
-            <!-- LOGO -->
             <VBox alignment="CENTER"
                   prefHeight="125"
                   styleClass="logo-container">
@@ -171,7 +169,6 @@
                     <Label text="Statistika" styleClass="nav-label"/>
                 </HBox>
 
-                <!-- POSTAVKE -->
                 <HBox fx:id="navSettings"
                       alignment="CENTER_LEFT"
                       styleClass="nav-item"
@@ -184,18 +181,30 @@
                     </ImageView>
 
                     <Label text="Postavke" styleClass="nav-label"/>
-                <HBox fx:id="navProfile" alignment="CENTER_LEFT" styleClass="nav-item" onMouseClicked="#showProfile">
-                    <StackPane minWidth="20" prefWidth="20" maxWidth="20" minHeight="20" prefHeight="20" maxHeight="20">
-                        <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
-                            <image><Image url="@../images/person.png"/></image>
-                            <effect><ColorAdjust brightness="1.0"/></effect>
-                        </ImageView>
-                    </StackPane>
-                    <Label text="Profil" styleClass="nav-label"/>
+
                 </HBox>
 
-</VBox>
+                <HBox fx:id="navProfile"
+                      alignment="CENTER_LEFT"
+                      styleClass="nav-item"
+                      onMouseClicked="#showProfile">
 
+                    <StackPane minWidth="20" prefWidth="20" maxWidth="20"
+                               minHeight="20" prefHeight="20" maxHeight="20">
+                        <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                            <image>
+                                <Image url="@../images/person.png"/>
+                            </image>
+                            <effect>
+                                <ColorAdjust brightness="1.0"/>
+                            </effect>
+                        </ImageView>
+                    </StackPane>
+
+                    <Label text="Profil" styleClass="nav-label"/>
+
+                </HBox>
+            </VBox>
             <!-- PROSTOR I ODJAVA -->
             <VBox VBox.vgrow="ALWAYS"/>
 
@@ -214,6 +223,7 @@
             </HBox>
 
         </VBox>
+
     </left>
 
     <!-- DESNI DIO -->
@@ -280,8 +290,7 @@
                       alignment="CENTER_LEFT"
                       spacing="10">
 
-                    <Circle radius="16">
-                        <fill>
+                    <Circle fx:id="instructorProfileAvatar" radius="16">                        <fill>
                             <ImagePattern>
                                 <image>
                                     <Image url="@images/avatar.png"/>

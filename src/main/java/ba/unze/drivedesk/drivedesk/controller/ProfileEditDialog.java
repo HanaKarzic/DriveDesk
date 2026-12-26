@@ -1,5 +1,6 @@
 package ba.unze.drivedesk.drivedesk.controller;
-
+import javafx.scene.control.Alert;
+import java.util.function.Function;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -29,7 +30,12 @@ final class ProfileEditDialog {
 
     private ProfileEditDialog() {}
 
-    static void show(Window owner, Details details, boolean english, Consumer<Details> onSave) {
+    static void show(
+            Window owner,
+            Details details,
+            boolean english,
+            Function<Details, Boolean> onSave
+    ) {
         Function<String, String> tr = text -> ProfileLanguage.text(text, english);
         Stage stage = new Stage(StageStyle.TRANSPARENT);
         stage.initOwner(owner);
@@ -70,11 +76,35 @@ final class ProfileEditDialog {
         Button cancel = button(tr.apply("Odustani"), "secondary-button");
         cancel.setOnAction(event -> stage.close());
         Button save = button(tr.apply("Sačuvaj promjene"), "primary-button");
+
         save.setOnAction(event -> {
-            onSave.accept(new Details(first.getText().trim(), last.getText().trim(),
-                    email.getText().trim(), phone.getText().trim()));
-            stage.close();
+
+            Details updatedDetails = new Details(
+                    getSafeText(first),
+                    getSafeText(last),
+                    getSafeText(email),
+                    getSafeText(phone)
+            );
+
+            String validationError = validateDetails(updatedDetails);
+
+            if (validationError != null) {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle(tr.apply("Neispravni podaci"));
+                alert.setHeaderText(null);
+                alert.setContentText(validationError);
+                alert.initOwner(stage);
+                alert.showAndWait();
+                return;
+            }
+
+            Boolean saved = onSave.apply(updatedDetails);
+
+            if (Boolean.TRUE.equals(saved)) {
+                stage.close();
+            }
         });
+
         HBox footer = new HBox(9, cancel, save);
         footer.setAlignment(Pos.CENTER_RIGHT);
         footer.getStyleClass().add("drawer-footer");
@@ -129,13 +159,60 @@ final class ProfileEditDialog {
     }
 
     private static TextField field(String value, String prompt) {
-        TextField field = new TextField(value);
+        TextField field = new TextField(
+                value == null ? "" : value
+        );
+
         field.setPromptText(prompt);
         field.getStyleClass().add("form-field");
+
         return field;
     }
-
+    private static String getSafeText(TextField field) {
+        String value = field.getText();
+        return value == null ? "" : value.trim();
+    }
     private static VBox labeled(String title, TextField field) {
         return new VBox(4, styledLabel(title, "field-label"), field);
     }
+
+
+    private static String validateDetails(Details details) {
+
+        if (details.firstName() == null
+                || details.firstName().isBlank()) {
+            return "Ime je obavezno.";
+        }
+
+        if (details.lastName() == null
+                || details.lastName().isBlank()) {
+            return "Prezime je obavezno.";
+        }
+
+        if (details.firstName().length() > 50
+                || details.lastName().length() > 50) {
+            return "Ime i prezime mogu imati najviše 50 znakova.";
+        }
+
+        if (details.email() != null && !details.email().isBlank()) {
+            String emailPattern =
+                    "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
+
+            if (!details.email().matches(emailPattern)
+                    || details.email().length() > 100) {
+                return "Unesite ispravnu e-mail adresu.";
+            }
+        }
+
+        if (details.phone() != null && !details.phone().isBlank()) {
+            String phonePattern = "^[+0-9()\\-\\s]{6,30}$";
+
+            if (!details.phone().matches(phonePattern)) {
+                return "Unesite ispravan broj telefona.";
+            }
+        }
+
+        return null;
+    }
+
 }

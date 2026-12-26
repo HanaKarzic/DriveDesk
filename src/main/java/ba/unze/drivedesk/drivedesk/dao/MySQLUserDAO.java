@@ -408,4 +408,37 @@ public class MySQLUserDAO implements UserDAO {
             throw new IllegalArgumentException("Nepoznata korisnička uloga.");
         }
     }
+    @Override
+    public void updatePasswordHash(int userId, String passwordHash) {
+
+        if (userId <= 0) {
+            throw new IllegalArgumentException("Neispravan ID korisnika.");
+        }
+
+        if (passwordHash == null || passwordHash.isBlank()) {
+            throw new IllegalArgumentException("Hash lozinke je obavezan.");
+        }
+
+        String sql = """
+            UPDATE users
+            SET password_hash = ?
+            WHERE user_id = ?
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, passwordHash);
+            statement.setInt(2, userId);
+
+            if (statement.executeUpdate() == 0) {
+                throw new DAOException("Korisnik nije pronađen.");
+            }
+
+        } catch (SQLException e) {
+            throw new DAOException(
+                    "Greška prilikom promjene lozinke: " + e.getMessage(), e
+            );
+        }
+    }
 }

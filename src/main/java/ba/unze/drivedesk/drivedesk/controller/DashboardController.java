@@ -1,5 +1,8 @@
 package ba.unze.drivedesk.drivedesk.controller;
 
+import ba.unze.drivedesk.drivedesk.model.User;
+import ba.unze.drivedesk.drivedesk.model.UserProfile;
+import ba.unze.drivedesk.drivedesk.service.UserProfileService;
 import javafx.animation.ScaleTransition;
 import javafx.animation.Animation;
 import javafx.animation.Interpolator;
@@ -45,7 +48,11 @@ public class DashboardController {
     @FXML private VBox contentArea;
     @FXML private HBox statistikaNav;
     @FXML private HBox profilNav;
+    @FXML private Label headerWelcomeLabel;
+    @FXML private Label headerProfileName;
+    @FXML private Label headerProfileRole;
 
+    private final UserProfileService userProfileService = new UserProfileService();
     private List<Node> homeContent;
     private ProfileController profileController;
 
@@ -53,8 +60,52 @@ public class DashboardController {
     private void initialize() {
         homeContent = new ArrayList<>(contentArea.getChildren());
         configureDashboardStatHover();
+        loadLoggedInUserInfo();
     }
+    private void loadLoggedInUserInfo() {
+        User currentUser = UserSession.getCurrentUser();
 
+        if (currentUser == null) {
+            return;
+        }
+
+        String username = currentUser.getUsername();
+
+        String fullName = username;
+
+        try {
+            UserProfile profile = userProfileService.getCurrentUserProfile();
+
+            if (profile != null
+                    && profile.getFullName() != null
+                    && !profile.getFullName().isBlank()) {
+
+                fullName = profile.getFullName().trim();
+            }
+
+        } catch (RuntimeException exception) {
+            exception.printStackTrace();
+        }
+
+        String role = currentUser.getRoleName();
+
+        String roleLabel;
+
+        if (role == null || role.isBlank()) {
+            roleLabel = "Korisnik";
+        } else if (role.equalsIgnoreCase("ADMIN")) {
+            roleLabel = "Administrator";
+        } else if (role.equalsIgnoreCase("EMPLOYEE")
+                || role.equalsIgnoreCase("INSTRUCTOR")) {
+            roleLabel = "Instruktor";
+        } else {
+            roleLabel = role;
+        }
+
+        headerWelcomeLabel.setText("Dobrodošli, " + fullName);
+        headerProfileName.setText(fullName);
+        headerProfileRole.setText(roleLabel);
+    }
     private void configureDashboardStatHover() {
         if (dashboardStatsRow == null) return;
         for (Node card : dashboardStatsRow.getChildren()) {
@@ -188,6 +239,11 @@ public class DashboardController {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(
                     "/ba/unze/drivedesk/drivedesk/" + pageName + ".fxml"));
+
+            if ("postavke".equals(pageName)) {
+                loader.setController(new SettingsController());
+            }
+
             Node page = loader.load();
             if (loader.getController() instanceof ProfileController profile) {
                     profile.restoreEditsFrom(profileController);

@@ -152,7 +152,10 @@
             <HBox styleClass="header" alignment="CENTER_LEFT" spacing="16">
 
                 <VBox spacing="4">
-                    <Label text="Dobrodošli, Administrator" styleClass="header-title"/>
+                    <Label fx:id="headerWelcomeLabel"
+                           text="Dobrodošli"
+                           styleClass="header-title"/>
+
                     <Label fx:id="dateLabel"
                            text="Pregled rada autoškole za danas • 9. decembra 2026."
                            styleClass="header-subtitle"/>
@@ -195,8 +198,13 @@
                     </Circle>
 
                     <VBox spacing="1">
-                        <Label text="Marko Horvat" styleClass="profile-name"/>
-                        <Label text="Voditelj autoškole" styleClass="profile-role"/>
+                        <Label fx:id="headerProfileName"
+                               text="Korisnik"
+                               styleClass="profile-name"/>
+
+                        <Label fx:id="headerProfileRole"
+                               text="Uloga"
+                               styleClass="profile-role"/>
                     </VBox>
 
 

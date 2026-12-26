@@ -1,3 +1,4 @@
+
 package ba.unze.drivedesk.drivedesk.service;
 
 import ba.unze.drivedesk.drivedesk.dao.UserDAO;
@@ -7,6 +8,7 @@ import ba.unze.drivedesk.drivedesk.security.PasswordHasher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,32 +23,71 @@ class AuthenticationServiceTest {
     @BeforeEach
     void setUp() {
 
-        userDAO = username -> {
-            if ("test.user".equals(username)) {
-                return Optional.of(
-                        new User(
-                                1,
-                                "test.user",
-                                PasswordHasher.hashPassword(password),
-                                "EMPLOYEE",
-                                true
-                        )
-                );
+        userDAO = new UserDAO() {
+
+            @Override
+            public Optional<User> findByUsername(String username) {
+
+                if ("test.user".equals(username)) {
+                    return Optional.of(
+                            new User(
+                                    1,
+                                    "test.user",
+                                    PasswordHasher.hashPassword(password),
+                                    "EMPLOYEE",
+                                    true
+                            )
+                    );
+                }
+
+                if ("inactive.user".equals(username)) {
+                    return Optional.of(
+                            new User(
+                                    2,
+                                    "inactive.user",
+                                    PasswordHasher.hashPassword(password),
+                                    "EMPLOYEE",
+                                    false
+                            )
+                    );
+                }
+
+                return Optional.empty();
             }
 
-            if ("inactive.user".equals(username)) {
-                return Optional.of(
-                        new User(
-                                2,
-                                "inactive.user",
-                                PasswordHasher.hashPassword(password),
-                                "EMPLOYEE",
-                                false
-                        )
-                );
+            @Override
+            public List<User> findAll() {
+                return List.of();
             }
 
-            return Optional.empty();
+            @Override
+            public List<User> findFiltered(
+                    String searchText,
+                    String roleName,
+                    Boolean active
+            ) {
+                return List.of();
+            }
+
+            @Override
+            public void insert(User user) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public void update(User user) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public void updatePasswordHash(int userId, String passwordHash) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public void deleteById(int userId) {
+                throw new UnsupportedOperationException();
+            }
         };
 
         authenticationService = new AuthenticationService(userDAO);

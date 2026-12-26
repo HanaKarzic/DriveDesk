@@ -1,5 +1,6 @@
 package ba.unze.drivedesk.drivedesk.controller;
-
+import ba.unze.drivedesk.drivedesk.model.UserProfile;
+import ba.unze.drivedesk.drivedesk.service.UserProfileService;
 import ba.unze.drivedesk.drivedesk.model.User;
 import ba.unze.drivedesk.drivedesk.service.UserSession;
 import javafx.fxml.FXML;
@@ -71,6 +72,7 @@ public class ProfileController {
     private Preferences preferences;
     private File selectedImageFile;
     private boolean useEnglish;
+    private final UserProfileService userProfileService = new UserProfileService();
 
     public void setNavigation(Consumer<String> navigation) {
         this.navigation = navigation;
@@ -120,13 +122,9 @@ public class ProfileController {
         settingsAvatar.viewportProperty().bind(avatarImage.viewportProperty());
         settingsAvatar.visibleProperty().bind(avatarImage.visibleProperty());
         settingsBanner.styleProperty().bind(heroBanner.styleProperty());
-        settingsName.textProperty().bind(Bindings.when(summaryName.textProperty().isEqualTo("—"))
-                .then("Marko Horvat").otherwise(summaryName.textProperty()));
-        settingsEmail.textProperty().bind(Bindings.when(summaryEmail.textProperty().isEqualTo("—"))
-                .then("marko.horvat@example.com").otherwise(summaryEmail.textProperty()));
-        settingsPhone.textProperty().bind(Bindings.when(summaryPhone.textProperty().isEqualTo("—"))
-                .then("+387 61 123 456").otherwise(summaryPhone.textProperty()));
-        demoDetails.visibleProperty().bind(Bindings.or(summaryName.textProperty().isEqualTo("—"),
+        settingsName.textProperty().bind(summaryName.textProperty());
+        settingsEmail.textProperty().bind(summaryEmail.textProperty());
+        settingsPhone.textProperty().bind(summaryPhone.textProperty());demoDetails.visibleProperty().bind(Bindings.or(summaryName.textProperty().isEqualTo("—"),
                 Bindings.or(summaryEmail.textProperty().isEqualTo("—"), summaryPhone.textProperty().isEqualTo("—"))));
         demoDetails.managedProperty().bind(demoDetails.visibleProperty());
         User user = UserSession.getCurrentUser();
@@ -164,7 +162,12 @@ public class ProfileController {
             summaryRole.setText(label);
             heroSubtitle.setText(label);
         }
-        applyProfileDemo();
+        statCandidates.setText("24");
+        statToday.setText("6");
+        statCompleted.setText("18");
+        statPayments.setText("12");
+
+        loadCurrentUserProfile();
         configureLanguage();
     }
 
@@ -273,12 +276,37 @@ public class ProfileController {
         else navigation.accept(destination);
     }
 
-    @FXML private void editBasic() {
-        ProfileEditDialog.show(heroBanner.getScene().getWindow(), details, english(), updated -> {
-            details = updated;
-            edited = true;
-            updateDetails();
-        });
+    @FXML
+    private void editBasic() {
+        ProfileEditDialog.show(
+                heroBanner.getScene().getWindow(),
+                details,
+                english(),
+                updated -> {
+                    try {
+                        userProfileService.updateCurrentUserProfile(
+                                updated.firstName(),
+                                updated.lastName(),
+                                updated.email(),
+                                updated.phone()
+                        );
+
+                        details = updated;
+                        edited = true;
+                        updateDetails();
+
+                        return true;
+
+                    } catch (RuntimeException exception) {
+                        showProfileError(
+                                "Izmjene profila nisu sačuvane.",
+                                exception
+                        );
+
+                        return false;
+                    }
+                }
+        );
     }
 
     @FXML public void showSettings() {
@@ -325,8 +353,12 @@ public class ProfileController {
     }
 
     private void applyBanner(File file) {
-        heroBanner.setStyle("-fx-background-image: url(\"" + file.toURI().toASCIIString()
-                + "\"); -fx-background-size: cover;");
+        if (file == null) return;
+
+        heroBanner.setStyle(
+                "-fx-background-image: url('" + file.toURI().toASCIIString() + "');"
+                        + "-fx-background-size: cover;"
+        );
     }
 
     private Image chooseImage(String title) {
@@ -400,7 +432,60 @@ public class ProfileController {
         resetBanner();
         applyDisplay();
     }
+    private void loadCurrentUserProfile() {
+        User user = UserSession.getCurrentUser();
 
+        if (user == null) return;
+
+        try {
+            UserProfile profile = userProfileService.getCurrentUserProfile();
+
+            details = new ProfileEditDialog.Details(
+                    profile.getFirstName(),
+                    profile.getLastName(),
+                    profile.getEmail(),
+                    profile.getPhone()
+            );
+
+            summaryUsername.setText(display(user.getUsername()));
+
+            updateDetails();
+
+
+
+            String fullName = profile.getFullName();
+
+            if (fullName == null || fullName.isBlank()) {
+                heroName.setText(display(user.getUsername()));
+            }
+
+        }  catch (RuntimeException exception) {
+        exception.printStackTrace();
+
+        showProfileError(
+                "Podaci profila nisu učitani.",
+                exception
+        );
+    }
+    }
+
+    private void showProfileError(String message, Exception exception) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Greška");
+        alert.setHeaderText(message);
+        alert.setContentText(
+                exception.getMessage() == null
+                        ? "Došlo je do neočekivane greške."
+                        : exception.getMessage()
+        );
+
+        if (heroBanner.getScene() != null
+                && heroBanner.getScene().getWindow() != null) {
+            alert.initOwner(heroBanner.getScene().getWindow());
+        }
+
+        alert.showAndWait();
+    }
     private static String display(String value) {
         return value == null || value.isBlank() ? "—" : value.trim();
     }

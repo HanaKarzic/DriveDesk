@@ -199,25 +199,21 @@ public class LoginController implements Initializable {
 
             if ("ADMIN".equals(role)) {
 
-                boolean opened = openDashboard(
+                UserSession.setCurrentUser(user);
+
+                openDashboard(
                         "/ba/unze/drivedesk/drivedesk/dashboard.fxml",
                         "DriveDesk - Administratorska kontrolna ploča"
                 );
 
-                if (opened) {
-                    UserSession.setCurrentUser(user);
-                }
-
             } else if ("EMPLOYEE".equals(role)) {
 
-                boolean opened = openDashboard(
+                UserSession.setCurrentUser(user);
+
+                openDashboard(
                         "/ba/unze/drivedesk/drivedesk/instruktor/IDashboard.fxml",
                         "DriveDesk - Instruktorska kontrolna ploča"
                 );
-
-                if (opened) {
-                    UserSession.setCurrentUser(user);
-                }
 
             } else {
 

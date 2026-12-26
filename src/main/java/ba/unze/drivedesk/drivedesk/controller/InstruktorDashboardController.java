@@ -66,7 +66,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-
+import javafx.scene.control.Alert;
+import javafx.scene.paint.ImagePattern;
+import javafx.scene.shape.Circle;
+import java.util.prefs.Preferences;
+import ba.unze.drivedesk.drivedesk.controller.SettingsController;
 public class InstruktorDashboardController {
 
     private static final Locale BS_LOCALE = Locale.forLanguageTag("bs-BA");
@@ -78,7 +82,7 @@ public class InstruktorDashboardController {
     private final LessonDAO lessonDAO = new MySQLLessonDAO();
     private final ExamService examService = new ExamService();
     private final DocumentService documentService = new DocumentService();
-
+    @FXML private Circle instructorProfileAvatar;
     private Map<Integer, Document> medicalDocsByCandidate = Map.of();
     private Map<Integer, Boolean> medicalChecklistByCandidate = Map.of();
     private Document activeMedicalDocument;
@@ -143,6 +147,7 @@ public class InstruktorDashboardController {
             medicalPreviewOverlay.setVisible(false);
             medicalPreviewOverlay.setManaged(false);
         }
+        loadInstructorProfileAvatar();
         refreshHomeDashboardData();
         configureDashboardHoverEffects();
         playDashboardEntrance();
@@ -679,6 +684,216 @@ public class InstruktorDashboardController {
 
         if (selectedItem != null) {
             selectedItem.getStyleClass().add("active");
+        }
+    }
+
+    // =========================
+    // NAVIGACIJA INSTRUKTORSKOG DASHBOARDA
+    // =========================
+
+    @FXML
+    private void showHome() {
+        if (contentArea == null || homeContent == null) {
+            return;
+        }
+
+        contentArea.getChildren().setAll(homeContent);
+        setActive(navHome);
+        refreshHomeDashboardData();
+    }
+
+    @FXML
+    private void showCandidates() {
+        setActive(navCandidates);
+        loadInstructorPage(
+                "/ba/unze/drivedesk/drivedesk/instruktor/pages/moji-kandidati.fxml"
+        );
+    }
+
+    @FXML
+    private void showSchedule() {
+        setActive(navSchedule);
+        loadInstructorPage(
+                "/ba/unze/drivedesk/drivedesk/instruktor/pages/raspored-casova.fxml"
+        );
+    }
+
+    @FXML
+    private void showLessons() {
+        setActive(navLessons);
+        loadInstructorPage(
+                "/ba/unze/drivedesk/drivedesk/instruktor/pages/evidencija-casova.fxml"
+        );
+    }
+
+    @FXML
+    private void showExams() {
+        setActive(navExams);
+        loadInstructorPage(
+                "/ba/unze/drivedesk/drivedesk/instruktor/pages/ispiti.fxml"
+        );
+    }
+
+    @FXML
+    private void showDocuments() {
+        setActive(navDocuments);
+        loadInstructorPage(
+                "/ba/unze/drivedesk/drivedesk/instruktor/pages/dokumentacija.fxml"
+        );
+    }
+
+    @FXML
+    private void showSettings() {
+        setActive(navSettings);
+        loadInstructorPage(
+                "/ba/unze/drivedesk/drivedesk/instruktor/pages/postavke.fxml"
+        );
+    }
+
+    @FXML
+    private void showProfile() {
+        setActive(navProfile);
+        loadInstructorPage(
+                "/ba/unze/drivedesk/drivedesk/profil-instruktor.fxml"
+        );
+    }
+
+    @FXML
+    private void showPayments() {
+        setActive(navPayments);
+        loadInstructorPage("/ba/unze/drivedesk/drivedesk/uplate.fxml");
+    }
+
+    @FXML
+    private void showStatistics() {
+        setActive(navStatistics);
+        loadInstructorPage("/ba/unze/drivedesk/drivedesk/statistika.fxml");
+    }
+
+    /**
+     * Učitava stranicu u centralni dio instruktorskog dashboarda.
+     */
+    private void loadInstructorPage(String resourcePath) {
+        if (contentArea == null) {
+            return;
+        }
+
+        try {
+            var resource = getClass().getResource(resourcePath);
+
+            if (resource == null) {
+                throw new IOException(
+                        "FXML datoteka nije pronađena: " + resourcePath
+                );
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
+
+            if (resourcePath.endsWith("/postavke.fxml")) {
+                loader.setController(new SettingsController());
+            }
+
+            Parent page = loader.load();
+
+            contentArea.getChildren().setAll(page);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Greška pri otvaranju stranice");
+            alert.setHeaderText("Stranica se ne može učitati");
+            alert.setContentText(
+                    "Došlo je do greške pri učitavanju stranice.\n"
+                            + resourcePath + "\n\n"
+                            + e.getMessage()
+            );
+            alert.showAndWait();
+        }
+    }
+
+    /**
+     * Privremeno sprečava povezivanje stranica koje još nisu
+     * provjerene za instruktorski prikaz podataka.
+     */
+    private void showNotYetConnectedPage(String pageName, String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(pageName);
+        alert.setHeaderText(pageName);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    @FXML
+    private void handleLogout() {
+        try {
+            var resource = getClass().getResource(
+                    "/ba/unze/drivedesk/drivedesk/login.fxml"
+            );
+
+            if (resource == null) {
+                throw new IOException("Login FXML datoteka nije pronađena.");
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
+            Parent loginRoot = loader.load();
+
+            Stage stage = (Stage) contentArea.getScene().getWindow();
+
+            UserSession.clear();
+
+            stage.setScene(new Scene(loginRoot));
+            stage.setTitle("DriveDesk - Prijava");
+            stage.centerOnScreen();
+            stage.show();
+
+        } catch (IOException | NullPointerException e) {
+            e.printStackTrace();
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Greška pri odjavi");
+            alert.setHeaderText("Odjava nije uspjela");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
+    }
+    private void loadInstructorProfileAvatar() {
+        User currentUser = UserSession.getCurrentUser();
+
+        if (currentUser == null || instructorProfileAvatar == null) {
+            return;
+        }
+
+        try {
+            Preferences preferences = Preferences.userRoot()
+                    .node("DriveDesk/profileAppearance/" + currentUser.getUserId());
+
+            String avatarPath = preferences.get("avatar", null);
+
+            if (avatarPath == null || avatarPath.isBlank()) {
+                return;
+            }
+
+            File avatarFile = new File(avatarPath);
+
+            if (!avatarFile.exists() || !avatarFile.isFile()) {
+                return;
+            }
+
+            Image avatarImage = new Image(
+                    avatarFile.toURI().toString(),
+                    64,
+                    64,
+                    true,
+                    true
+            );
+
+            if (!avatarImage.isError()) {
+                instructorProfileAvatar.setFill(new ImagePattern(avatarImage));
+            }
+
+        } catch (Exception e) {
+            System.err.println("Greška pri učitavanju profilne slike: " + e.getMessage());
         }
     }
     }
