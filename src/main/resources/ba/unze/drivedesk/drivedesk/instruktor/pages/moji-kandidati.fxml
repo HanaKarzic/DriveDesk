@@ -8,128 +8,131 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
 
-<VBox xmlns="http://javafx.com/javafx"
+<StackPane fx:id="pageRoot" xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
-      styleClass="main-content"
+      fx:controller="ba.unze.drivedesk.drivedesk.controller.InstructorCandidatesViewController"
+      styleClass="candidate-page"
       stylesheets="@../css/moji-kandidati.css">
 
-    <VBox styleClass="kandidati-body" spacing="12"
-          VBox.vgrow="ALWAYS" minHeight="0">
+    <VBox fx:id="pageContent" styleClass="candidate-content" spacing="16"
+          maxWidth="Infinity" maxHeight="Infinity" minHeight="0">
 
-        <!-- NASLOV I GLAVNA AKCIJA -->
-        <HBox alignment="CENTER_LEFT" spacing="10">
+      <VBox styleClass="kandidati-body" spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
 
-            <Label text="Moji kandidati" styleClass="page-heading"/>
-            <Label text="(0 ukupno)" styleClass="count-badge"/>
-
+        <StackPane fx:id="candidateHero" styleClass="candidate-hero">
+          <HBox alignment="CENTER_LEFT" spacing="12" styleClass="hero-content">
+            <StackPane styleClass="hero-icon-badge"><SVGPath content="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m12 10v-2a4 4 0 0 0-3-3.9M16 3a4 4 0 0 1 0 8" styleClass="hero-icon-svg"/></StackPane>
+            <VBox spacing="3"><Label text="Moji kandidati" styleClass="page-heading"/><Label text="Pregled kandidata i statusa obuke" styleClass="page-subtitle"/></VBox>
             <Region HBox.hgrow="ALWAYS"/>
+            <Button text="＋  Dodaj kandidata" onAction="#openCandidateDialog" styleClass="toolbar-button, hero-main-button"/>
+          </HBox>
+        </StackPane>
 
-            <Button text="＋ Dodaj kandidata"
-                    styleClass="action-button, action-primary"/>
-
+        <!-- Sažeci bez brojeva statistike -->
+        <HBox styleClass="statistics-row" spacing="14">
+            <StackPane fx:id="candidatesKpiCard" styleClass="kpi-card, kpi-card-indigo" HBox.hgrow="ALWAYS" maxWidth="Infinity" minWidth="0">
+                <Pane mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity"><Circle radius="48" layoutX="210" layoutY="12" styleClass="kpi-decor-circle"/><Circle radius="28" layoutX="178" layoutY="86" styleClass="kpi-decor-circle-soft"/></Pane>
+                <VBox styleClass="kpi-card-inner" spacing="5"><HBox alignment="CENTER_LEFT" spacing="8"><Label text="KANDIDATI" styleClass="kpi-label"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="kpi-icon-circle, kpi-well-indigo"><ImageView fitWidth="19" fitHeight="19" preserveRatio="true"><image><Image url="@../../images/stat-candidates-purple.png"/></image></ImageView></StackPane></HBox><Label text="Kandidati koje pratite" styleClass="kpi-description" wrapText="true"/></VBox>
+            </StackPane>
+            <StackPane fx:id="drivingKpiCard" styleClass="kpi-card, kpi-card-emerald" HBox.hgrow="ALWAYS" maxWidth="Infinity" minWidth="0">
+                <Pane mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity"><Circle radius="48" layoutX="210" layoutY="12" styleClass="kpi-decor-circle"/><Circle radius="28" layoutX="178" layoutY="86" styleClass="kpi-decor-circle-soft"/></Pane>
+                <VBox styleClass="kpi-card-inner" spacing="5"><HBox alignment="CENTER_LEFT" spacing="8"><Label text="VOŽNJA" styleClass="kpi-label"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="kpi-icon-circle, kpi-well-emerald"><ImageView fitWidth="19" fitHeight="19" preserveRatio="true"><image><Image url="@../../images/stat-driving-purple.png"/></image></ImageView></StackPane></HBox><Label text="Praktična obuka" styleClass="kpi-description" wrapText="true"/></VBox>
+            </StackPane>
+            <StackPane fx:id="theoryKpiCard" styleClass="kpi-card, kpi-card-amber" HBox.hgrow="ALWAYS" maxWidth="Infinity" minWidth="0">
+                <Pane mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity"><Circle radius="48" layoutX="210" layoutY="12" styleClass="kpi-decor-circle"/><Circle radius="28" layoutX="178" layoutY="86" styleClass="kpi-decor-circle-soft"/></Pane>
+                <VBox styleClass="kpi-card-inner" spacing="5"><HBox alignment="CENTER_LEFT" spacing="8"><Label text="TEORIJA" styleClass="kpi-label"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="kpi-icon-circle, kpi-well-amber"><ImageView fitWidth="19" fitHeight="19" preserveRatio="true"><image><Image url="@../../images/stat-theory-orange.png"/></image></ImageView></StackPane></HBox><Label text="Teorijska obuka" styleClass="kpi-description" wrapText="true"/></VBox>
+            </StackPane>
+            <StackPane fx:id="examsKpiCard" styleClass="kpi-card, kpi-card-rose" HBox.hgrow="ALWAYS" maxWidth="Infinity" minWidth="0">
+                <Pane mouseTransparent="true" maxWidth="Infinity" maxHeight="Infinity"><Circle radius="48" layoutX="210" layoutY="12" styleClass="kpi-decor-circle"/><Circle radius="28" layoutX="178" layoutY="86" styleClass="kpi-decor-circle-soft"/></Pane>
+                <VBox styleClass="kpi-card-inner" spacing="5"><HBox alignment="CENTER_LEFT" spacing="8"><Label text="ISPITI" styleClass="kpi-label"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="kpi-icon-circle, kpi-well-rose"><ImageView fitWidth="19" fitHeight="19" preserveRatio="true"><image><Image url="@../../images/stat-passed-purple.png"/></image></ImageView></StackPane></HBox><Label text="Praćenje rezultata" styleClass="kpi-description" wrapText="true"/></VBox>
+            </StackPane>
         </HBox>
 
         <!-- PRETRAGA I FILTERI -->
-        <HBox styleClass="filter-card"
-              spacing="12"
-              alignment="BOTTOM_LEFT">
+        <VBox styleClass="filter-card" maxWidth="Infinity" spacing="8">
+          <HBox alignment="CENTER_LEFT" spacing="7">
+            <SVGPath content="M2 2 H14 L9.5 8 V13 L6.5 11.5 V8 Z" styleClass="filter-heading-icon"/>
+            <Label text="Filteri" styleClass="filter-heading"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="Pretražite i suzite listu kandidata" styleClass="filter-helper"/>
+          </HBox>
+          <HBox spacing="12" alignment="BOTTOM_LEFT">
 
-            <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <VBox spacing="4" HBox.hgrow="ALWAYS" maxWidth="Infinity" minWidth="200">
                 <Label text="Pretraga" styleClass="filter-label"/>
-                <TextField promptText="Pretraži kandidata..."
-                           styleClass="filter-search"/>
+                <TextField fx:id="candidateSearchField" promptText="Ime i prezime ili JMBG..."
+                           styleClass="filter-search"
+                           maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
             </VBox>
 
-            <VBox spacing="4" prefWidth="110">
-                <Label text="Kategorija" styleClass="filter-label"/>
-                <ComboBox promptText="Sve"
-                          styleClass="filter-combo"
-                          maxWidth="Infinity">
-                    <items>
-                        <FXCollections fx:factory="observableArrayList">
-                            <String fx:value="Sve"/>
-                            <String fx:value="A"/>
-                            <String fx:value="B"/>
-                            <String fx:value="C"/>
-                            <String fx:value="C1"/>
-                            <String fx:value="D"/>
-                        </FXCollections>
-                    </items>
-                </ComboBox>
-            </VBox>
-
-            <VBox spacing="4" prefWidth="155">
+            <VBox spacing="4" prefWidth="170" minWidth="155">
                 <Label text="Status obuke" styleClass="filter-label"/>
-                <ComboBox promptText="Svi statusi"
+                <ComboBox fx:id="archiveStatusFilter" promptText="Svi statusi" value="Svi statusi"
                           styleClass="filter-combo"
                           maxWidth="Infinity">
                     <items>
                         <FXCollections fx:factory="observableArrayList">
                             <String fx:value="Svi statusi"/>
-                            <String fx:value="Teorijska obuka"/>
-                            <String fx:value="Aktivan - Vožnja"/>
-                            <String fx:value="Spreman za ispit"/>
-                            <String fx:value="Položio"/>
+                            <String fx:value="Završio obuku"/>
+                            <String fx:value="Odustao"/>
                         </FXCollections>
                     </items>
                 </ComboBox>
             </VBox>
 
-            <VBox spacing="4" prefWidth="145">
+            <VBox spacing="4" prefWidth="160" minWidth="145">
                 <Label text="Datum upisa" styleClass="filter-label"/>
-                <DatePicker promptText="Odaberi datum"
+                <DatePicker fx:id="enrollmentDateFilter" promptText="Odaberi datum"
                             styleClass="filter-date"
                             maxWidth="Infinity"/>
             </VBox>
 
+            <VBox spacing="4" prefWidth="160" minWidth="145">
+                <Label text="Sortiranje" styleClass="filter-label"/>
+                <ComboBox fx:id="sortFilter" value="Najnoviji prvo" styleClass="filter-combo" maxWidth="Infinity">
+                    <items><FXCollections fx:factory="observableArrayList"><String fx:value="Najnoviji prvo"/><String fx:value="Najstariji prvo"/><String fx:value="Ime A–Ž"/><String fx:value="Ime Ž–A"/></FXCollections></items>
+                </ComboBox>
+            </VBox>
+
             <Button text="Primijeni"
+                    minWidth="78"
+                    onAction="#applyArchiveFilters"
                     styleClass="action-button"/>
 
             <Button text="Očisti"
+                    minWidth="64"
+                    onAction="#clearArchiveFilters"
                     styleClass="clear-button"/>
 
-        </HBox>
-
-        <!-- STATISTIKA -->
-        <HBox spacing="12">
-
-            <VBox styleClass="summary-card"
-                  HBox.hgrow="ALWAYS" maxWidth="Infinity">
-                <Label text="Ukupno kandidata" styleClass="summary-title"/>
-                <Label text="0" styleClass="summary-value"/>
-            </VBox>
-
-            <VBox styleClass="summary-card"
-                  HBox.hgrow="ALWAYS" maxWidth="Infinity">
-                <Label text="Aktivni u vožnji" styleClass="summary-title"/>
-                <Label text="0" styleClass="summary-value"/>
-            </VBox>
-
-            <VBox styleClass="summary-card"
-                  HBox.hgrow="ALWAYS" maxWidth="Infinity">
-                <Label text="Teorijska obuka" styleClass="summary-title"/>
-                <Label text="0" styleClass="summary-value"/>
-            </VBox>
-
-            <VBox styleClass="summary-card"
-                  HBox.hgrow="ALWAYS" maxWidth="Infinity">
-                <Label text="Položili ispit" styleClass="summary-title"/>
-                <Label text="0" styleClass="summary-value"/>
-            </VBox>
-
-        </HBox>
+          </HBox>
+        </VBox>
 
         <!-- TABELA -->
-        <VBox styleClass="table-card"
+            <VBox styleClass="table-card"
               VBox.vgrow="ALWAYS"
               minHeight="0">
+
+            <HBox styleClass="table-title-row" alignment="CENTER_LEFT" spacing="9">
+              <StackPane styleClass="table-icon-badge"><SVGPath content="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm12 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" styleClass="table-icon-svg"/></StackPane>
+              <VBox spacing="2"><Label fx:id="tableTitleLabel" text="Lista kandidata" styleClass="table-title"/><Label fx:id="tableSubtitleLabel" text="Pregled dodijeljenih kandidata i statusa obuke" styleClass="table-subtitle"/></VBox>
+              <Region HBox.hgrow="ALWAYS"/>
+              <Label fx:id="tableMetaLabel" text="0 kandidata" styleClass="table-meta"/>
+              <Button fx:id="archiveToggleButton" text="Arhiva" onAction="#toggleArchiveView" styleClass="archive-toggle-button"/>
+            </HBox>
 
             <GridPane styleClass="table-header" hgap="10">
 
@@ -154,19 +157,19 @@
 
             </GridPane>
 
-            <VBox styleClass="table-body"
-                  VBox.vgrow="ALWAYS"
-                  alignment="CENTER">
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" styleClass="candidate-list-scroll" VBox.vgrow="ALWAYS" minHeight="0">
+              <VBox fx:id="tableBody" styleClass="table-body" minHeight="0">
 
-                <VBox alignment="CENTER" spacing="6"
-                      VBox.vgrow="ALWAYS">
-                    <Label text="Nema još kandidata"
-                           styleClass="table-empty-title"/>
-                    <Label text="Kandidati će biti prikazani nakon povezivanja baze podataka."
-                           styleClass="table-empty-description"/>
+                <VBox fx:id="emptyState" alignment="CENTER" spacing="8" VBox.vgrow="ALWAYS" styleClass="candidate-empty-state">
+                    <ImageView fitWidth="300" fitHeight="225" preserveRatio="true" opacity="0.72" styleClass="empty-illustration">
+                      <image><Image url="@../../images/tabela.png"/></image>
+                    </ImageView>
+                    <Label fx:id="emptyTitleLabel" text="Još nema kandidata" styleClass="empty-title"/>
+                    <Label fx:id="emptyDescriptionLabel" text="Kandidati koje pratite pojavit će se ovdje." styleClass="empty-description" wrapText="true"/>
                 </VBox>
 
-            </VBox>
+              </VBox>
+            </ScrollPane>
 
             <!-- PAGINACIJA -->
             <HBox styleClass="table-footer"
@@ -211,6 +214,15 @@
 
         </VBox>
 
+      </VBox>
     </VBox>
 
-</VBox>
+    <StackPane fx:id="candidateOverlay" styleClass="candidate-overlay" visible="false" managed="false" maxWidth="Infinity" maxHeight="Infinity">
+      <Region styleClass="candidate-backdrop" onMouseClicked="#closeCandidateDialog" maxWidth="Infinity" maxHeight="Infinity"/>
+      <HBox alignment="CENTER_RIGHT" pickOnBounds="false" maxHeight="Infinity" style="-fx-padding: 18;">
+        <VBox fx:id="candidateDrawer" styleClass="candidate-drawer" maxHeight="Infinity">
+          <fx:include fx:id="candidateDialog" source="../kandidat-dialog-instructor.fxml"/>
+        </VBox>
+      </HBox>
+    </StackPane>
+</StackPane>

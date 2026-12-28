@@ -7,7 +7,7 @@
 
 .kandidati-body {
     -fx-background-color: #F5F6FA;
-    -fx-padding: 8 12 8 12;
+    -fx-padding: 0;
 }
 
 /* NASLOV */
@@ -237,4 +237,42 @@
 .per-page-combo {
     -fx-min-height: 32;
     -fx-pref-height: 32;
+}
+
+/* Ova stranica koristi široki red filtera; adminova lijeva kolona
+   postavlja filter-card na fiksnih 230 px pa se ovdje poništava taj limit. */
+.candidate-page .kandidati-body .filter-card {
+    -fx-min-width: 0;
+    -fx-pref-width: 9999px;
+    -fx-max-width: 9999px;
+    -fx-min-height: 0;
+    -fx-padding: 11px 13px 13px 13px;
+    -fx-spacing: 9px;
+}
+
+.candidate-page .kandidati-body .filter-card > VBox:first-child {
+    -fx-min-width: 180px;
+    -fx-pref-width: 9999px;
+    -fx-max-width: 9999px;
+}
+
+/* Kartice imaju isti bijeli izgled i tanku obojenu gornju ivicu kao
+   adminove kartice, ali bez brojčanih statistika. */
+.candidate-page .statistics-row .kpi-card {
+    -fx-min-height: 106px;
+    -fx-pref-height: 106px;
+    -fx-max-height: 106px;
+}
+
+.candidate-page .filter-helper {
+    -fx-text-fill: #747891;
+    -fx-font-size: 10px;
+}
+
+.candidate-page .filter-card {
+    -fx-background-radius: 12px;
+}
+
+.candidate-page .candidate-empty-state {
+    -fx-translate-y: 22px;
 }
