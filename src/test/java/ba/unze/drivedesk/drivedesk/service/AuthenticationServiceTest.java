@@ -17,12 +17,12 @@ class AuthenticationServiceTest {
 
     private UserDAO userDAO;
     private AuthenticationService authenticationService;
-
+    private boolean testUserActive;
     private final String password = "DriveDeskTest123!";
 
     @BeforeEach
     void setUp() {
-
+        testUserActive = true;
         userDAO = new UserDAO() {
 
             @Override
@@ -35,7 +35,7 @@ class AuthenticationServiceTest {
                                     "test.user",
                                     PasswordHasher.hashPassword(password),
                                     "EMPLOYEE",
-                                    true
+                                    testUserActive
                             )
                     );
                 }
@@ -161,6 +161,33 @@ class AuthenticationServiceTest {
 
         assertTrue(
                 authenticationService.authenticate("test.user", null).isEmpty()
+        );
+    }
+    @Test
+    void shouldRejectDeactivatedAndAllowReactivatedUser() {
+
+        testUserActive = true;
+
+        assertTrue(
+                authenticationService
+                        .authenticate("test.user", password)
+                        .isPresent()
+        );
+
+        testUserActive = false;
+
+        assertTrue(
+                authenticationService
+                        .authenticate("test.user", password)
+                        .isEmpty()
+        );
+
+        testUserActive = true;
+
+        assertTrue(
+                authenticationService
+                        .authenticate("test.user", password)
+                        .isPresent()
         );
     }
 }
