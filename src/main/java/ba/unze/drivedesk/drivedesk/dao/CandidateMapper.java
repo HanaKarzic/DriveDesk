@@ -11,7 +11,7 @@ import java.sql.Timestamp;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-
+import ba.unze.drivedesk.drivedesk.model.TrainingPhaseStatus;
 public final class CandidateMapper {
 
     private CandidateMapper() {
@@ -81,7 +81,31 @@ public final class CandidateMapper {
                 : createdAt.toLocalDateTime();
 
         candidate.setCreatedAt(localDateTime);
+        candidate.setArchived(
+                resultSet.getBoolean("is_archived")
+        );
 
+        candidate.setContractNumber(
+                resultSet.getString("contract_number")
+        );
+
+        String theoryStatus =
+                resultSet.getString("theory_status");
+
+        candidate.setTheoryStatus(
+                theoryStatus == null
+                        ? null
+                        : TrainingPhaseStatus.valueOf(theoryStatus)
+        );
+
+        String drivingStatus =
+                resultSet.getString("driving_status");
+
+        candidate.setDrivingStatus(
+                drivingStatus == null
+                        ? null
+                        : TrainingPhaseStatus.valueOf(drivingStatus)
+        );
         return candidate;
     }
 }

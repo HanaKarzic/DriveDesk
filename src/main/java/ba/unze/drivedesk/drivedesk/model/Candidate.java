@@ -25,7 +25,13 @@ public class Candidate {
     private BigDecimal totalPrice;
 
     private LocalDateTime createdAt;
+    private boolean archived;
 
+    private String contractNumber;
+
+    private TrainingPhaseStatus theoryStatus;
+
+    private TrainingPhaseStatus drivingStatus;
     public Candidate() {
     }
 
@@ -145,5 +151,36 @@ public class Candidate {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+    public boolean isArchived() {
+        return archived;
+    }
+
+    public void setArchived(boolean archived) {
+        this.archived = archived;
+    }
+
+    public String getContractNumber() {
+        return contractNumber;
+    }
+
+    public void setContractNumber(String contractNumber) {
+        this.contractNumber = contractNumber;
+    }
+
+    public TrainingPhaseStatus getTheoryStatus() {
+        return theoryStatus;
+    }
+
+    public void setTheoryStatus(TrainingPhaseStatus theoryStatus) {
+        this.theoryStatus = theoryStatus;
+    }
+
+    public TrainingPhaseStatus getDrivingStatus() {
+        return drivingStatus;
+    }
+
+    public void setDrivingStatus(TrainingPhaseStatus drivingStatus) {
+        this.drivingStatus = drivingStatus;
     }
 }

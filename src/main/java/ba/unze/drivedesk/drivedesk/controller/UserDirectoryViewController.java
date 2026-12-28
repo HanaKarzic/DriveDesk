@@ -4,7 +4,7 @@ import ba.unze.drivedesk.drivedesk.dao.MySQLUserDAO;
 import ba.unze.drivedesk.drivedesk.dao.UserDAO;
 import ba.unze.drivedesk.drivedesk.model.User;
 import ba.unze.drivedesk.drivedesk.security.PasswordHasher;
-
+import ba.unze.drivedesk.drivedesk.service.UserSession;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
@@ -371,7 +371,83 @@ public class UserDirectoryViewController {
             }
         });
     }
+    private boolean confirmAccountStatusChange(
+            User existingUser,
+            boolean newStatus
+    ) {
 
+        User currentUser = UserSession.getCurrentUser();
+
+        if (currentUser == null
+                || !"ADMIN".equalsIgnoreCase(
+                currentUser.getRoleName()
+        )) {
+
+            showWarning(
+                    "Nemate dozvolu za promjenu statusa računa."
+            );
+
+            return false;
+        }
+
+        if (!newStatus
+                && currentUser.getUserId()
+                == existingUser.getUserId()) {
+
+            showWarning(
+                    "Ne možete deaktivirati vlastiti korisnički račun."
+            );
+
+            return false;
+        }
+
+        Alert confirmation =
+                new Alert(Alert.AlertType.CONFIRMATION);
+
+        confirmation.setTitle("Promjena statusa računa");
+
+        confirmation.setHeaderText(
+                newStatus
+                        ? "Aktiviranje korisničkog računa"
+                        : "Deaktiviranje korisničkog računa"
+        );
+
+        String message;
+
+        if (newStatus) {
+
+            message = "Želite li aktivirati račun \""
+                    + existingUser.getUsername()
+                    + "\"?\n\n"
+                    + "Korisniku će ponovo biti omogućena prijava.";
+
+        } else {
+
+            message = "Želite li deaktivirati račun \""
+                    + existingUser.getUsername()
+                    + "\"?\n\n"
+                    + "Korisniku će biti onemogućena prijava, "
+                    + "ali će njegovi podaci ostati sačuvani.";
+
+            if ("EMPLOYEE".equalsIgnoreCase(
+                    existingUser.getRoleName())) {
+
+                message += "\n\nDodijeljeni kandidati, časovi "
+                        + "i prethodna evidencija ostaju sačuvani.";
+            }
+        }
+
+        confirmation.setContentText(message);
+
+        if (searchField.getScene() != null) {
+            confirmation.initOwner(
+                    searchField.getScene().getWindow()
+            );
+        }
+
+        return confirmation.showAndWait()
+                .orElse(ButtonType.CANCEL) == ButtonType.OK;
+    }
     private Optional<User> showUserDialog(User existingUser) {
 
         boolean newUser = existingUser == null;
@@ -547,15 +623,20 @@ public class UserDirectoryViewController {
 
         saveButton.addEventFilter(ActionEvent.ACTION, event -> {
 
+            // Postojeća validacija korisničkog imena
             if (usernameField.getText().isBlank()) {
+
                 showWarning("Korisničko ime je obavezno.");
                 event.consume();
+
                 return;
             }
 
             if (newUser && passwordField.getText().isBlank()) {
+
                 showWarning("Lozinka je obavezna.");
                 event.consume();
+
                 return;
             }
 
@@ -564,8 +645,32 @@ public class UserDirectoryViewController {
                 if (firstNameField.getText().isBlank()
                         || lastNameField.getText().isBlank()) {
 
-                    showWarning("Ime i prezime instruktora su obavezni.");
+                    showWarning(
+                            "Ime i prezime instruktora su obavezni."
+                    );
+
                     event.consume();
+
+                    return;
+                }
+            }
+
+            if (!newUser
+                    && activeCheck.isSelected()
+                    != existingUser.isActive()) {
+
+                boolean newStatus = activeCheck.isSelected();
+
+                boolean confirmed = confirmAccountStatusChange(
+                        existingUser,
+                        newStatus
+                );
+
+                if (!confirmed) {
+
+                    event.consume();
+
+                    return;
                 }
             }
         });

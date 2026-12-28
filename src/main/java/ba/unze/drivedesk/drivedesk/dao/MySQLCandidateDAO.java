@@ -21,20 +21,23 @@ import java.util.Optional;
 public class MySQLCandidateDAO implements CandidateDAO {
 
     private static final String INSERT_SQL = """
-            INSERT INTO candidates (
-                instructor_id,
-                first_name,
-                last_name,
-                jmbg,
-                date_of_birth,
-                address,
-                phone,
-                email,
-                training_status,
-                total_price
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """;
+        INSERT INTO candidates (
+            instructor_id,
+            first_name,
+            last_name,
+            jmbg,
+            date_of_birth,
+            address,
+            phone,
+            email,
+            training_status,
+            total_price,
+            contract_number,
+            theory_status,
+            driving_status
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """;
 
     private static final String SELECT_BY_ID_SQL = """
             SELECT *
@@ -101,19 +104,22 @@ public class MySQLCandidateDAO implements CandidateDAO {
         }
     }
     private static final String UPDATE_SQL = """
-            UPDATE candidates
-            SET instructor_id = ?,
-                first_name = ?,
-                last_name = ?,
-                jmbg = ?,
-                date_of_birth = ?,
-                address = ?,
-                phone = ?,
-                email = ?,
-                training_status = ?,
-                total_price = ?
-            WHERE candidate_id = ?
-            """;
+        UPDATE candidates
+        SET instructor_id = ?,
+            first_name = ?,
+            last_name = ?,
+            jmbg = ?,
+            date_of_birth = ?,
+            address = ?,
+            phone = ?,
+            email = ?,
+            training_status = ?,
+            total_price = ?,
+            contract_number = ?,
+            theory_status = ?,
+            driving_status = ?
+        WHERE candidate_id = ?
+        """;
 
     private static final String SELECT_BY_INSTRUCTOR_SQL = """
             SELECT *
@@ -343,7 +349,7 @@ public class MySQLCandidateDAO implements CandidateDAO {
             setCandidateParameters(statement, candidate);
 
             statement.setInt(
-                    11,
+                    14,
                     candidate.getCandidateId()
             );
 
@@ -472,6 +478,24 @@ public class MySQLCandidateDAO implements CandidateDAO {
                 10,
                 totalPrice
         );
+        statement.setString(
+                11,
+                candidate.getContractNumber()
+        );
+
+        statement.setString(
+                12,
+                candidate.getTheoryStatus() == null
+                        ? null
+                        : candidate.getTheoryStatus().name()
+        );
+
+        statement.setString(
+                13,
+                candidate.getDrivingStatus() == null
+                        ? null
+                        : candidate.getDrivingStatus().name()
+        );
     }
 
 
@@ -511,6 +535,246 @@ public class MySQLCandidateDAO implements CandidateDAO {
             throw new IllegalArgumentException(
                     "JMBG kandidata je obavezan."
             );
+        }
+    }
+    @Override
+    public boolean setArchived(
+            int candidateId,
+            boolean archived
+    ) {
+
+        if (candidateId <= 0) {
+            throw new IllegalArgumentException(
+                    "ID kandidata nije ispravan."
+            );
+        }
+
+        String sql = """
+            UPDATE candidates
+            SET is_archived = ?
+            WHERE candidate_id = ?
+              AND (
+                  ? = FALSE
+                  OR training_status IN ('COMPLETED', 'DROPPED')
+              )
+            """;
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setBoolean(1, archived);
+            statement.setInt(2, candidateId);
+            statement.setBoolean(3, archived);
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+
+            throw new DAOException(
+                    "Greška prilikom promjene arhiviranosti kandidata.",
+                    e
+            );
+        }
+    }
+    @Override
+    public int saveWithCategory(
+            Candidate candidate,
+            Integer originalCategoryId,
+            int categoryId,
+            LocalDate enrollmentDate,
+            TrainingStatus categoryStatus
+    ) {
+
+        validateCandidate(candidate);
+
+        if (categoryId <= 0
+                || enrollmentDate == null
+                || categoryStatus == null) {
+
+            throw new IllegalArgumentException(
+                    "Podaci o kategoriji nisu potpuni."
+            );
+        }
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection()) {
+
+            connection.setAutoCommit(false);
+
+            try {
+
+                int candidateId = candidate.getCandidateId();
+
+                if (candidateId <= 0) {
+
+                    try (PreparedStatement statement =
+                                 connection.prepareStatement(
+                                         INSERT_SQL,
+                                         Statement.RETURN_GENERATED_KEYS
+                                 )) {
+
+                        setCandidateParameters(statement, candidate);
+
+                        statement.executeUpdate();
+
+                        try (ResultSet keys =
+                                     statement.getGeneratedKeys()) {
+
+                            if (!keys.next()) {
+                                throw new DAOException(
+                                        "ID kandidata nije vraćen."
+                                );
+                            }
+
+                            candidateId = keys.getInt(1);
+                        }
+                    }
+
+                } else {
+
+                    // Provjera da kandidat postoji i nije arhiviran.
+                    String checkSql = """
+                        SELECT is_archived
+                        FROM candidates
+                        WHERE candidate_id = ?
+                        FOR UPDATE
+                        """;
+
+                    try (PreparedStatement statement =
+                                 connection.prepareStatement(checkSql)) {
+
+                        statement.setInt(1, candidateId);
+
+                        try (ResultSet rs = statement.executeQuery()) {
+
+                            if (!rs.next() || rs.getBoolean("is_archived")) {
+
+                                throw new DAOException(
+                                        "Kandidat ne postoji "
+                                                + "ili je arhiviran."
+                                );
+                            }
+                        }
+                    }
+
+                    try (PreparedStatement statement =
+                                 connection.prepareStatement(UPDATE_SQL)) {
+
+                        setCandidateParameters(statement, candidate);
+
+                        statement.setInt(14, candidateId);
+
+                        statement.executeUpdate();
+                    }
+                }
+
+                saveCategoryInTransaction(
+                        connection,
+                        candidateId,
+                        originalCategoryId,
+                        categoryId,
+                        enrollmentDate,
+                        categoryStatus
+                );
+
+                connection.commit();
+
+                candidate.setCandidateId(candidateId);
+
+                return candidateId;
+
+            } catch (SQLException | RuntimeException e) {
+
+                connection.rollback();
+
+                throw e;
+            }
+
+        } catch (SQLException e) {
+
+            throw new DAOException(
+                    "Greška prilikom čuvanja kandidata i kategorije.",
+                    e
+            );
+        }
+    }
+    private void saveCategoryInTransaction(
+            Connection connection,
+            int candidateId,
+            Integer originalCategoryId,
+            int categoryId,
+            LocalDate enrollmentDate,
+            TrainingStatus status
+    ) throws SQLException {
+
+        if (originalCategoryId == null
+                || originalCategoryId == categoryId) {
+
+            String sql = originalCategoryId == null
+                    ? """
+                  INSERT INTO candidate_categories
+                      (candidate_id, category_id, enrollment_date, status)
+                  VALUES (?, ?, ?, ?)
+                  """
+                    : UPSERT_CANDIDATE_CATEGORY_SQL;
+
+            try (PreparedStatement statement =
+                         connection.prepareStatement(sql)) {
+
+                statement.setInt(1, candidateId);
+                statement.setInt(2, categoryId);
+                statement.setDate(3, Date.valueOf(enrollmentDate));
+                statement.setString(4, status.name());
+
+                statement.executeUpdate();
+            }
+
+            return;
+        }
+
+
+        String sql = """
+            UPDATE candidate_categories cc
+            SET category_id = ?,
+                enrollment_date = ?,
+                status = ?
+            WHERE cc.candidate_id = ?
+              AND cc.category_id = ?
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM lessons l
+                  WHERE l.candidate_id = cc.candidate_id
+                    AND l.category_id = cc.category_id
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM exams e
+                  WHERE e.candidate_id = cc.candidate_id
+                    AND e.category_id = cc.category_id
+              )
+            """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setInt(1, categoryId);
+            statement.setDate(2, Date.valueOf(enrollmentDate));
+            statement.setString(3, status.name());
+            statement.setInt(4, candidateId);
+            statement.setInt(5, originalCategoryId);
+
+            if (statement.executeUpdate() == 0) {
+
+                throw new DAOException(
+                        "Nije moguće promijeniti postojeću kategoriju "
+                                + "jer postoje povezani časovi, ispiti "
+                                + "ili upis više ne postoji. "
+                                + "Možete dodati novu kategoriju."
+                );
+            }
         }
     }
 }
