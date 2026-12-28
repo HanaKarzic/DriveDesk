@@ -17,7 +17,7 @@ import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static org.junit.jupiter.api.Assertions.*;
-
+import ba.unze.drivedesk.drivedesk.model.TrainingPhaseStatus;
 class CandidateDAOTest {
 
     private final CandidateDAO candidateDAO =
@@ -70,7 +70,15 @@ class CandidateDAOTest {
         candidate.setEmail("test@example.com");
         candidate.setTrainingStatus(TrainingStatus.ACTIVE);
         candidate.setTotalPrice(new BigDecimal("1200.00"));
+        candidate.setContractNumber("TEST-" + testJmbg);
 
+        candidate.setTheoryStatus(
+                TrainingPhaseStatus.NOT_STARTED
+        );
+
+        candidate.setDrivingStatus(
+                TrainingPhaseStatus.NOT_STARTED
+        );
         int candidateId = 0;
 
         try {
@@ -118,7 +126,103 @@ class CandidateDAOTest {
             );
 
             System.out.println("Kandidat uspješno izmijenjen.");
+// DD 40 - test izmjene dodatnih podataka
 
+            candidate.setContractNumber("EDIT-" + testJmbg);
+
+            candidate.setTheoryStatus(
+                    TrainingPhaseStatus.COMPLETED
+            );
+
+            candidate.setDrivingStatus(
+                    TrainingPhaseStatus.IN_PROGRESS
+            );
+
+            assertTrue(candidateDAO.update(candidate));
+
+            Candidate modifiedCandidate =
+                    candidateDAO.findById(candidateId)
+                            .orElseThrow();
+
+            assertEquals(
+                    "EDIT-" + testJmbg,
+                    modifiedCandidate.getContractNumber()
+            );
+
+            assertEquals(
+                    TrainingPhaseStatus.COMPLETED,
+                    modifiedCandidate.getTheoryStatus()
+            );
+
+            assertEquals(
+                    TrainingPhaseStatus.IN_PROGRESS,
+                    modifiedCandidate.getDrivingStatus()
+            );
+
+
+// Aktivnog kandidata nije dozvoljeno arhivirati.
+
+            assertFalse(
+                    candidateDAO.setArchived(candidateId, true)
+            );
+
+            assertFalse(
+                    candidateDAO.findById(candidateId)
+                            .orElseThrow()
+                            .isArchived()
+            );
+
+
+// Kandidat završava proces obuke.
+
+            candidate.setTrainingStatus(
+                    TrainingStatus.COMPLETED
+            );
+
+            assertTrue(candidateDAO.update(candidate));
+
+
+// Test arhiviranja.
+
+            assertTrue(
+                    candidateDAO.setArchived(candidateId, true)
+            );
+
+            Candidate archivedCandidate =
+                    candidateDAO.findById(candidateId)
+                            .orElseThrow();
+
+            assertTrue(
+                    archivedCandidate.isArchived()
+            );
+
+            assertEquals(
+                    TrainingStatus.COMPLETED,
+                    archivedCandidate.getTrainingStatus()
+            );
+
+            assertEquals(
+                    candidate.getJmbg(),
+                    archivedCandidate.getJmbg()
+            );
+
+
+// Test vraćanja iz arhive.
+
+            assertTrue(
+                    candidateDAO.setArchived(candidateId, false)
+            );
+
+            Candidate restoredCandidate =
+                    candidateDAO.findById(candidateId)
+                            .orElseThrow();
+
+            assertFalse(restoredCandidate.isArchived());
+
+            assertEquals(
+                    TrainingStatus.COMPLETED,
+                    restoredCandidate.getTrainingStatus()
+            );
 
             // DELETE
             boolean deleted =

@@ -16,7 +16,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
+import ba.unze.drivedesk.drivedesk.model.CandidateCategoryInfo;
+import ba.unze.drivedesk.drivedesk.model.CandidateDocumentSummary;
+import ba.unze.drivedesk.drivedesk.model.TrainingPhaseStatus;
+import ba.unze.drivedesk.drivedesk.dao.DocumentDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLDocumentDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLExamDAO;
 
+import javafx.scene.layout.VBox;
 public class CandidateDialogController {
 
     private Runnable onClose;
@@ -30,7 +37,25 @@ public class CandidateDialogController {
 
     private Candidate editingCandidate;
     private boolean editMode;
+    private final DocumentDAO documentDAO =
+            new MySQLDocumentDAO();
 
+    private final MySQLExamDAO categoryLookupDAO =
+            new MySQLExamDAO();
+
+    private final Map<String, CandidateCategoryInfo> existingCategories =
+            new HashMap<>();
+
+    private static final String NEW_ENROLLMENT = "Novi upis";
+
+    @FXML
+    private VBox existingCategoryBox;
+
+    @FXML
+    private ComboBox<String> existingCategoryComboBox;
+
+    @FXML
+    private ComboBox<String> categoryStatusComboBox;
     @FXML private Label dialogTitleLabel;
     @FXML private TextField firstNameField;
     @FXML private TextField lastNameField;
@@ -53,8 +78,36 @@ public class CandidateDialogController {
 
     @FXML
     public void initialize() {
-        loadInstructors();
+
+        loadInstructors(null);
         loadCategories();
+
+        categoryStatusComboBox.getItems().setAll(
+                "Aktivan",
+                "Završen",
+                "Odustao"
+        );
+
+        theoryStatusComboBox.getItems().setAll(
+                "Nije evidentirano",
+                "Nije počela",
+                "U toku",
+                "Završena"
+        );
+
+        drivingStatusComboBox.getItems().setAll(
+                "Nije evidentirano",
+                "Nije počela",
+                "U toku",
+                "Završena"
+        );
+
+        documentsStatusComboBox.setDisable(true);
+
+        existingCategoryComboBox.valueProperty().addListener(
+                (observable, oldValue, newValue) ->
+                        populateSelectedCategory(newValue)
+        );
     }
 
     public void setOnClose(Runnable onClose) {
@@ -65,70 +118,128 @@ public class CandidateDialogController {
         this.onSave = onSave;
     }
 
-    private void loadInstructors() {
+    private void loadInstructors(Integer currentInstructorId) {
+
         instructorComboBox.getItems().clear();
         instructorIds.clear();
 
         for (Instructor instructor : instructorDAO.findAll()) {
-            if (!instructor.isActive()) {
+
+            boolean currentInstructor =
+                    currentInstructorId != null
+                            && instructor.getInstructorId()
+                            == currentInstructorId;
+
+            if (!instructor.isActive() && !currentInstructor) {
                 continue;
             }
 
-            String displayName = instructor.getFirstName() + " " + instructor.getLastName();
+            String displayName =
+                    instructor.getFirstName()
+                            + " "
+                            + instructor.getLastName()
+                            + " (#"
+                            + instructor.getInstructorId()
+                            + ")";
+
+            if (!instructor.isActive()) {
+                displayName += " - deaktiviran";
+            }
 
             instructorComboBox.getItems().add(displayName);
-            instructorIds.put(displayName, instructor.getInstructorId());
+
+            instructorIds.put(
+                    displayName,
+                    instructor.getInstructorId()
+            );
         }
     }
 
     private void loadCategories() {
-        categoryComboBox.getItems().setAll("A", "B", "C", "D");
 
+        categoryComboBox.getItems().clear();
         categoryIds.clear();
-        categoryIds.put("A", 1);
-        categoryIds.put("B", 2);
-        categoryIds.put("C", 3);
-        categoryIds.put("D", 4);
+
+        for (var category : categoryLookupDAO.findAllCategories()) {
+
+            categoryComboBox.getItems().add(
+                    category.categoryCode()
+            );
+
+            categoryIds.put(
+                    category.categoryCode(),
+                    category.categoryId()
+            );
+        }
     }
 
     public void prepareNewCandidate() {
+
         editMode = false;
         editingCandidate = null;
 
+        loadInstructors(null);
+        loadCategories();
+
+        existingCategories.clear();
+
+        existingCategoryBox.setVisible(false);
+        existingCategoryBox.setManaged(false);
+
+        existingCategoryComboBox.getItems().clear();
+
+        clearFields();
         setReadOnly(false);
 
         dialogTitleLabel.setText("Novi kandidat");
+
         dialogSaveButton.setVisible(true);
         dialogSaveButton.setManaged(true);
         dialogSaveButton.setText("＋ Sačuvaj kandidata");
 
-        clearFields();
+        dialogCancelButton.setText("Odustani");
 
         trainingStatusComboBox.setValue("Aktivan");
+        categoryStatusComboBox.setValue("Aktivan");
+
         theoryStatusComboBox.setValue("Nije počela");
         drivingStatusComboBox.setValue("Nije počela");
-        documentsStatusComboBox.setValue("Nedostaju dokumenti");
+
+        documentsStatusComboBox.setValue(
+                "Nedostaju dokumenti"
+        );
+
         enrollmentDatePicker.setValue(LocalDate.now());
     }
 
     public void prepareEditCandidate(Candidate candidate) {
-        if (candidate == null) {
+
+        if (candidate == null || candidate.isArchived()) {
             return;
         }
 
         editMode = true;
         editingCandidate = candidate;
 
+        loadInstructors(candidate.getInstructorId());
+        loadCategories();
+
         setReadOnly(false);
         populateCandidate(candidate);
 
+        loadExistingCategories(candidate, true);
+
         dialogTitleLabel.setText("Uredi kandidata");
+
         dialogSaveButton.setVisible(true);
         dialogSaveButton.setManaged(true);
         dialogSaveButton.setText("Sačuvaj promjene");
+
+        dialogCancelButton.setText("Odustani");
     }
 
     public void prepareDetailsCandidate(Candidate candidate) {
+
         if (candidate == null) {
             return;
         }
@@ -136,12 +247,20 @@ public class CandidateDialogController {
         editMode = false;
         editingCandidate = candidate;
 
+        loadInstructors(candidate.getInstructorId());
+        loadCategories();
+
         populateCandidate(candidate);
+
+        loadExistingCategories(candidate, false);
+
         setReadOnly(true);
 
         dialogTitleLabel.setText("Detalji kandidata");
+
         dialogSaveButton.setVisible(false);
         dialogSaveButton.setManaged(false);
+
         dialogCancelButton.setText("Zatvori");
     }
 
@@ -171,61 +290,187 @@ public class CandidateDialogController {
                         .findFirst()
                         .orElse(null)
         );
+        contractNumberField.setText(
+                candidate.getContractNumber()
+        );
+
+        theoryStatusComboBox.setValue(
+                TrainingPhaseStatus.display(
+                        candidate.getTheoryStatus()
+                )
+        );
+
+        drivingStatusComboBox.setValue(
+                TrainingPhaseStatus.display(
+                        candidate.getDrivingStatus()
+                )
+        );
+
+        boolean documentsComplete =
+                documentDAO.findCandidateDocumentSummaries(null)
+                        .stream()
+                        .filter(summary ->
+                                summary.getCandidateId()
+                                        == candidate.getCandidateId())
+                        .findFirst()
+                        .map(CandidateDocumentSummary::isComplete)
+                        .orElse(false);
+
+        documentsStatusComboBox.setValue(
+                documentsComplete
+                        ? "Kompletna"
+                        : "Nedostaju dokumenti"
+        );
     }
 
     @FXML
     private void saveCandidate(ActionEvent event) {
+
         try {
+
             if (!validateFields()) {
                 return;
             }
 
-            Integer instructorId = instructorIds.get(instructorComboBox.getValue());
-            Integer categoryId = categoryIds.get(categoryComboBox.getValue());
+            Integer instructorId =
+                    instructorIds.get(
+                            instructorComboBox.getValue()
+                    );
+
+            Integer categoryId =
+                    categoryIds.get(
+                            categoryComboBox.getValue()
+                    );
 
             if (instructorId == null || categoryId == null) {
-                showError("Odaberite važećeg instruktora i kategoriju.");
+
+                showError(
+                        "Odaberite važećeg instruktora i kategoriju."
+                );
+
                 return;
             }
 
-            Candidate candidate = editMode ? editingCandidate : new Candidate();
+            CandidateCategoryInfo originalCategory = editMode
+                    ? existingCategories.get(
+                    existingCategoryComboBox.getValue()
+            )
+                    : null;
 
-            candidate.setInstructorId(instructorId);
-            candidate.setFirstName(firstNameField.getText().trim());
-            candidate.setLastName(lastNameField.getText().trim());
-            candidate.setJmbg(jmbgField.getText().trim());
-            candidate.setDateOfBirth(birthDatePicker.getValue());
-            candidate.setPhone(emptyToNull(phoneField.getText()));
-            candidate.setEmail(emptyToNull(emailField.getText()));
-            candidate.setAddress(emptyToNull(addressField.getText()));
-            candidate.setTrainingStatus(displayToStatus(trainingStatusComboBox.getValue()));
-            candidate.setTotalPrice(new BigDecimal(priceField.getText().trim()));
+            Integer originalCategoryId =
+                    originalCategory == null
+                            ? null
+                            : originalCategory.categoryId();
 
             if (editMode) {
-                if (!candidateDAO.update(candidate)) {
-                    showError("Kandidat nije pronađen ili nije moguće sačuvati izmjene.");
+
+                CandidateCategoryInfo targetCategory =
+                        existingCategories.get(
+                                categoryComboBox.getValue()
+                        );
+
+                if (targetCategory != null
+                        && !Integer.valueOf(targetCategory.categoryId())
+                        .equals(originalCategoryId)) {
+
+                    showError(
+                            "Kandidat već ima upis za tu kategoriju. "
+                                    + "Odaberite postojeći upis za uređivanje."
+                    );
+
                     return;
                 }
-            } else {
-                int generatedId = candidateDAO.insert(candidate);
-                candidate.setCandidateId(generatedId);
             }
 
-            candidateDAO.saveCandidateCategory(
-                    candidate.getCandidateId(),
+            // Kreiramo novi objekat sa podacima iz forme.
+            Candidate candidate = new Candidate();
+
+            if (editMode) {
+                candidate.setCandidateId(
+                        editingCandidate.getCandidateId()
+                );
+            }
+
+            candidate.setInstructorId(instructorId);
+
+            candidate.setFirstName(
+                    firstNameField.getText().trim()
+            );
+
+            candidate.setLastName(
+                    lastNameField.getText().trim()
+            );
+
+            candidate.setJmbg(
+                    jmbgField.getText().trim()
+            );
+
+            candidate.setContractNumber(
+                    emptyToNull(contractNumberField.getText())
+            );
+
+            candidate.setDateOfBirth(
+                    birthDatePicker.getValue()
+            );
+
+            candidate.setPhone(
+                    emptyToNull(phoneField.getText())
+            );
+
+            candidate.setEmail(
+                    emptyToNull(emailField.getText())
+            );
+
+            candidate.setAddress(
+                    emptyToNull(addressField.getText())
+            );
+
+            candidate.setTrainingStatus(
+                    displayToStatus(
+                            trainingStatusComboBox.getValue()
+                    )
+            );
+
+            candidate.setTheoryStatus(
+                    TrainingPhaseStatus.fromDisplay(
+                            theoryStatusComboBox.getValue()
+                    )
+            );
+
+            candidate.setDrivingStatus(
+                    TrainingPhaseStatus.fromDisplay(
+                            drivingStatusComboBox.getValue()
+                    )
+            );
+
+            candidate.setTotalPrice(
+                    new BigDecimal(priceField.getText().trim())
+            );
+
+            candidateDAO.saveWithCategory(
+                    candidate,
+                    originalCategoryId,
                     categoryId,
                     enrollmentDatePicker.getValue(),
-                    displayToStatus(trainingStatusComboBox.getValue())
+                    displayToStatus(
+                            categoryStatusComboBox.getValue()
+                    )
             );
-            Alert successAlert = new Alert(Alert.AlertType.INFORMATION);
+
+            Alert successAlert =
+                    new Alert(Alert.AlertType.INFORMATION);
+
             successAlert.setTitle("Uspješno");
             successAlert.setHeaderText(null);
+
             successAlert.setContentText(
                     editMode
                             ? "Podaci o kandidatu su uspješno ažurirani."
                             : "Kandidat je uspješno dodan."
             );
+
             successAlert.showAndWait();
+
             if (onSave != null) {
                 onSave.run();
             }
@@ -233,9 +478,15 @@ public class CandidateDialogController {
             closeDialog(event);
 
         } catch (NumberFormatException exception) {
+
             showError("Cijena mora biti ispravan broj.");
+
         } catch (Exception exception) {
-            showError("Greška prilikom čuvanja kandidata: " + exception.getMessage());
+
+            showError(
+                    "Greška prilikom čuvanja kandidata: "
+                            + exception.getMessage()
+            );
         }
     }
 
@@ -273,7 +524,22 @@ public class CandidateDialogController {
             showError("Unesite ispravnu cijenu.");
             return false;
         }
+        if (categoryStatusComboBox.getValue() == null) {
 
+            showError("Odaberite status kategorije.");
+
+            return false;
+        }
+
+        if (contractNumberField.getText() != null
+                && contractNumberField.getText().trim().length() > 50) {
+
+            showError(
+                    "Broj ugovora ne može imati više od 50 znakova."
+            );
+
+            return false;
+        }
         return true;
     }
 
@@ -293,22 +559,30 @@ public class CandidateDialogController {
     }
 
     private void setReadOnly(boolean readOnly) {
+
         firstNameField.setEditable(!readOnly);
         lastNameField.setEditable(!readOnly);
         jmbgField.setEditable(!readOnly);
         contractNumberField.setEditable(!readOnly);
+
         birthDatePicker.setDisable(readOnly);
+
         phoneField.setEditable(!readOnly);
         emailField.setEditable(!readOnly);
         addressField.setEditable(!readOnly);
+
         categoryComboBox.setDisable(readOnly);
         instructorComboBox.setDisable(readOnly);
         enrollmentDatePicker.setDisable(readOnly);
         priceField.setEditable(!readOnly);
+
         theoryStatusComboBox.setDisable(readOnly);
         drivingStatusComboBox.setDisable(readOnly);
-        documentsStatusComboBox.setDisable(readOnly);
         trainingStatusComboBox.setDisable(readOnly);
+        categoryStatusComboBox.setDisable(readOnly);
+
+        // Jedino je dokumentacija uvijek onemogućena.
+        documentsStatusComboBox.setDisable(true);
     }
 
     private TrainingStatus displayToStatus(String value) {
@@ -353,5 +627,93 @@ public class CandidateDialogController {
         if (onClose != null) {
             onClose.run();
         }
+    }
+
+    private void loadExistingCategories(
+            Candidate candidate,
+            boolean allowNewEnrollment
+    ) {
+
+        existingCategories.clear();
+
+        for (CandidateCategoryInfo info
+                : candidateDAO.findAllCandidateCategories()) {
+
+            if (info.candidateId() == candidate.getCandidateId()) {
+
+                existingCategories.put(
+                        info.categoryCode(),
+                        info
+                );
+            }
+        }
+
+        existingCategoryBox.setVisible(true);
+        existingCategoryBox.setManaged(true);
+
+        existingCategoryComboBox.getItems().setAll(
+                existingCategories.keySet()
+                        .stream()
+                        .sorted()
+                        .toList()
+        );
+
+        if (allowNewEnrollment) {
+
+            existingCategoryComboBox
+                    .getItems()
+                    .add(NEW_ENROLLMENT);
+        }
+
+        if (existingCategoryComboBox.getItems().isEmpty()) {
+
+            existingCategoryComboBox.setValue(null);
+
+        } else {
+
+            existingCategoryComboBox
+                    .getSelectionModel()
+                    .selectFirst();
+        }
+
+        populateSelectedCategory(
+                existingCategoryComboBox.getValue()
+        );
+    }
+    private void populateSelectedCategory(String selected) {
+
+        CandidateCategoryInfo info =
+                existingCategories.get(selected);
+
+        if (info == null) {
+
+            categoryComboBox.setValue(null);
+
+            enrollmentDatePicker.setValue(
+                    NEW_ENROLLMENT.equals(selected)
+                            ? LocalDate.now()
+                            : null
+            );
+
+            categoryStatusComboBox.setValue(
+                    NEW_ENROLLMENT.equals(selected)
+                            ? "Aktivan"
+                            : null
+            );
+
+            return;
+        }
+
+        categoryComboBox.setValue(
+                info.categoryCode()
+        );
+
+        enrollmentDatePicker.setValue(
+                info.enrollmentDate()
+        );
+
+        categoryStatusComboBox.setValue(
+                statusToDisplay(info.status())
+        );
     }
 }

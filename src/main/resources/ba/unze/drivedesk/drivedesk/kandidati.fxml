@@ -88,11 +88,47 @@
             </VBox>
 
             <VBox styleClass="table-card" HBox.hgrow="ALWAYS" minWidth="0" minHeight="0" spacing="0">
-                <HBox styleClass="table-title-row" alignment="CENTER_LEFT" spacing="9">
-                    <StackPane styleClass="table-icon-badge"><SVGPath content="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm12 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" styleClass="table-icon-svg"/></StackPane>
-                    <VBox spacing="2"><Label text="Lista kandidata" styleClass="table-title"/><Label text="Evidencija kandidata i statusa obuke" styleClass="table-subtitle"/></VBox>
-                    <Region HBox.hgrow="ALWAYS"/><Label text="Prikaži po stranici:" styleClass="table-meta"/>
-                    <ComboBox fx:id="perPageCombo" styleClass="per-page-combo" value="10" prefWidth="70"><items><FXCollections fx:factory="observableArrayList"><String fx:value="5"/><String fx:value="10"/><String fx:value="25"/></FXCollections></items></ComboBox>
+                <HBox styleClass="table-title-row"
+                      alignment="CENTER_LEFT"
+                      spacing="9">
+
+                    <StackPane styleClass="table-icon-badge">
+                        <SVGPath
+                                content="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm12 10v-2a4 4 0 00-4-3.87M16 3.13a4 4 0 010 7.75"
+                                styleClass="table-icon-svg"/>
+                    </StackPane>
+
+                    <VBox spacing="2">
+
+                        <Label fx:id="candidateTableTitle"
+                               text="Lista kandidata"
+                               styleClass="table-title"/>
+
+                        <Label text="Evidencija kandidata i statusa obuke"
+                               styleClass="table-subtitle"/>
+
+                    </VBox>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <Label text="Prikaži po stranici:"
+                           styleClass="table-meta"/>
+
+                    <ComboBox fx:id="perPageCombo"
+                              styleClass="per-page-combo"
+                              value="10"
+                              prefWidth="70">
+
+                        <items>
+                            <FXCollections fx:factory="observableArrayList">
+                                <String fx:value="5"/>
+                                <String fx:value="10"/>
+                                <String fx:value="25"/>
+                            </FXCollections>
+                        </items>
+
+                    </ComboBox>
+
                 </HBox>
                 <GridPane fx:id="candidateTableHeader" styleClass="table-header" hgap="6">
                     <columnConstraints><ColumnConstraints percentWidth="17"/><ColumnConstraints percentWidth="13"/><ColumnConstraints percentWidth="8"/><ColumnConstraints percentWidth="12"/><ColumnConstraints percentWidth="7"/><ColumnConstraints percentWidth="7"/><ColumnConstraints percentWidth="10"/><ColumnConstraints percentWidth="11"/><ColumnConstraints percentWidth="15"/></columnConstraints>

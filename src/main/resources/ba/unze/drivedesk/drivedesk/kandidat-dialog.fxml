@@ -54,6 +54,18 @@
 
             <VBox styleClass="form-section" spacing="8">
                 <HBox alignment="CENTER_LEFT" spacing="8"><StackPane styleClass="section-icon-badge"><ImageView fitWidth="19" fitHeight="19" preserveRatio="true"><image><Image url="@images/kapa.png"/></image></ImageView></StackPane><Label text="Podaci o obuci" styleClass="section-title"/></HBox>
+                <VBox fx:id="existingCategoryBox"
+                      spacing="4"
+                      visible="false"
+                      managed="false">
+
+                    <Label text="Postojeći upis / Novi upis"
+                           styleClass="field-label"/>
+
+                    <ComboBox fx:id="existingCategoryComboBox"
+                              styleClass="form-combo"
+                              maxWidth="Infinity"/>
+                </VBox>
                 <GridPane hgap="9" vgap="7">
                     <columnConstraints><ColumnConstraints percentWidth="50"/><ColumnConstraints percentWidth="50"/></columnConstraints>
                     <VBox spacing="4" GridPane.rowIndex="0" GridPane.columnIndex="0"><Label text="Kategorija *" styleClass="field-label"/><ComboBox fx:id="categoryComboBox" promptText="Odaberite kategoriju" styleClass="form-combo" maxWidth="Infinity"><items><FXCollections fx:factory="observableArrayList"><String fx:value="A"/><String fx:value="B"/><String fx:value="C"/><String fx:value="C1"/><String fx:value="D"/></FXCollections></items></ComboBox></VBox>
@@ -64,6 +76,18 @@
                     <VBox spacing="4" GridPane.rowIndex="2" GridPane.columnIndex="1"><Label text="Vožnja" styleClass="field-label"/><ComboBox fx:id="drivingStatusComboBox" value="U toku" styleClass="form-combo" maxWidth="Infinity"><items><FXCollections fx:factory="observableArrayList"><String fx:value="Nije počela"/><String fx:value="U toku"/><String fx:value="Završena"/></FXCollections></items></ComboBox></VBox>
                     <VBox spacing="4" GridPane.rowIndex="3" GridPane.columnIndex="0"><Label text="Dokumentacija" styleClass="field-label"/><ComboBox fx:id="documentsStatusComboBox" value="Kompletna" styleClass="form-combo" maxWidth="Infinity"><items><FXCollections fx:factory="observableArrayList"><String fx:value="Kompletna"/><String fx:value="Nedostaju dokumenti"/></FXCollections></items></ComboBox></VBox>
                     <VBox spacing="4" GridPane.rowIndex="3" GridPane.columnIndex="1"><Label text="Status kandidata" styleClass="field-label"/><ComboBox fx:id="trainingStatusComboBox" value="Aktivan" styleClass="form-combo" maxWidth="Infinity"><items><FXCollections fx:factory="observableArrayList"><String fx:value="Aktivan"/><String fx:value="Završen"/><String fx:value="Odustao"/></FXCollections></items></ComboBox></VBox>
+                    <VBox spacing="4"
+                          GridPane.rowIndex="4"
+                          GridPane.columnIndex="0"
+                          GridPane.columnSpan="2">
+
+                        <Label text="Status kategorije"
+                               styleClass="field-label"/>
+
+                        <ComboBox fx:id="categoryStatusComboBox"
+                                  styleClass="form-combo"
+                                  maxWidth="Infinity"/>
+                    </VBox>
                 </GridPane>
             </VBox>
         </VBox>

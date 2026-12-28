@@ -37,6 +37,8 @@ import ba.unze.drivedesk.drivedesk.model.TrainingStatus;
 
 import java.util.Locale;
 import java.util.stream.Collectors;
+import ba.unze.drivedesk.drivedesk.model.TrainingPhaseStatus;
+
 public class CandidatePageController {
     private final CandidateDAO candidateDAO = new MySQLCandidateDAO();
     private final InstructorDAO instructorDAO = new MySQLInstructorDAO();
@@ -55,7 +57,7 @@ public class CandidatePageController {
     @FXML private ComboBox<String> instructorFilter;
     @FXML private ComboBox<String> documentsFilter;
     @FXML private DatePicker enrollmentDateFilter;
-
+    @FXML private Label candidateTableTitle;
     @FXML private Button applyFiltersButton;
     @FXML private Button clearFiltersButton;
     @FXML private VBox pageContent;
@@ -85,7 +87,16 @@ public class CandidatePageController {
         }
 
         categoryFilter.setValue("Sve");
+        statusFilter.getItems().setAll(
+                "Svi statusi",
+                "Aktivan",
+                "U toku",
+                "Završen",
+                "Odustao",
+                "Arhiviran"
+        );
         statusFilter.setValue("Svi statusi");
+
         documentsFilter.setValue("Sve");
 
         loadInstructorFilter();
@@ -318,9 +329,7 @@ public class CandidatePageController {
                     fullName
             );
 
-            if (instructor.isActive()) {
-                instructorFilter.getItems().add(fullName);
-            }
+            instructorFilter.getItems().add(fullName);
         }
 
         instructorFilter.setValue("Svi instruktori");
@@ -376,7 +385,6 @@ public class CandidatePageController {
 
         List<Candidate> filtered = allCandidates.stream()
 
-                // Pretraga po imenu, prezimenu i JMBG-u
                 .filter(candidate -> {
                     String fullName = (
                             candidate.getFirstName() + " " + candidate.getLastName()
@@ -397,18 +405,38 @@ public class CandidatePageController {
                 })
 
                 .filter(candidate -> {
+
+                    // Poseban prikaz arhiviranih kandidata.
+                    if ("Arhiviran".equals(selectedStatus)) {
+
+                        return candidate.isArchived();
+                    }
+
+                    // Arhivirani kandidati ne pripadaju redovnoj listi.
+                    if (candidate.isArchived()) {
+
+                        return false;
+                    }
+
                     if (selectedStatus == null
-                            || selectedStatus.equals("Svi statusi")) {
+                            || "Svi statusi".equals(selectedStatus)) {
+
                         return true;
                     }
 
                     return switch (selectedStatus) {
-                        case "Aktivan", "U toku" ->
-                                candidate.getTrainingStatus() == TrainingStatus.ACTIVE;
 
-                        case "Arhiviran" ->
-                                candidate.getTrainingStatus() == TrainingStatus.COMPLETED
-                                        || candidate.getTrainingStatus() == TrainingStatus.DROPPED;
+                        case "Aktivan", "U toku" ->
+                                candidate.getTrainingStatus()
+                                        == TrainingStatus.ACTIVE;
+
+                        case "Završen" ->
+                                candidate.getTrainingStatus()
+                                        == TrainingStatus.COMPLETED;
+
+                        case "Odustao" ->
+                                candidate.getTrainingStatus()
+                                        == TrainingStatus.DROPPED;
 
                         default -> true;
                     };
@@ -465,7 +493,11 @@ public class CandidatePageController {
                     };
                 })
                 .collect(Collectors.toList());
-
+        candidateTableTitle.setText(
+                "Arhiviran".equals(selectedStatus)
+                        ? "Arhivirani kandidati"
+                        : "Lista kandidata"
+        );
         displayCandidates(filtered);
     }
     private void displayCandidates(List<Candidate> candidates) {
@@ -483,28 +515,46 @@ public class CandidatePageController {
             }
         }
 
-        totalLabel.setText(String.valueOf(allCandidates.size()));
+        totalLabel.setText(
+                String.valueOf(allCandidates.size())
+        );
 
-        long active = allCandidates.stream()
+        long activeDriving = allCandidates.stream()
+                .filter(c -> !c.isArchived())
                 .filter(c -> c.getTrainingStatus() == TrainingStatus.ACTIVE)
+                .filter(c -> c.getDrivingStatus()
+                        == TrainingPhaseStatus.IN_PROGRESS)
+                .count();
+
+        long activeTheory = allCandidates.stream()
+                .filter(c -> !c.isArchived())
+                .filter(c -> c.getTrainingStatus() == TrainingStatus.ACTIVE)
+                .filter(c -> c.getTheoryStatus()
+                        == TrainingPhaseStatus.IN_PROGRESS)
                 .count();
 
         long completed = allCandidates.stream()
-                .filter(c -> c.getTrainingStatus() == TrainingStatus.COMPLETED)
+                .filter(c -> c.getTrainingStatus()
+                        == TrainingStatus.COMPLETED)
                 .count();
 
         long archived = allCandidates.stream()
-                .filter(c -> c.getTrainingStatus() == TrainingStatus.DROPPED)
+                .filter(Candidate::isArchived)
                 .count();
 
-        drivingLabel.setText(String.valueOf(active));
-        theoryLabel.setText(String.valueOf(completed));
+        drivingLabel.setText(String.valueOf(activeDriving));
+        theoryLabel.setText(String.valueOf(activeTheory));
         passedLabel.setText(String.valueOf(completed));
         archivedLabel.setText(String.valueOf(archived));
 
+        long groupTotal =
+                "Arhiviran".equals(statusFilter.getValue())
+                        ? archived
+                        : allCandidates.size() - archived;
+
         pageInfoLabel.setText(
                 "Prikazano " + candidates.size()
-                        + " od " + allCandidates.size() + " kandidata"
+                        + " od " + groupTotal + " kandidata"
         );
     }
     private GridPane createCandidateRow(Candidate candidate) {
@@ -527,8 +577,15 @@ public class CandidatePageController {
         );
         name.getStyleClass().add("candidate-primary-name");
 
-        Label jmbg = new Label(candidate.getJmbg());
-        jmbg.getStyleClass().add("candidate-secondary-name");
+        String contractNumber =
+                candidate.getContractNumber();
+
+        Label jmbg = new Label(
+                candidate.getJmbg()
+                        + (contractNumber == null || contractNumber.isBlank()
+                        ? ""
+                        : "\n" + contractNumber)
+        );        jmbg.getStyleClass().add("candidate-secondary-name");
 
         String categoryCodes = candidateCategoriesByCandidate
                 .getOrDefault(candidate.getCandidateId(), List.of())
@@ -549,9 +606,34 @@ public class CandidatePageController {
 
         Label instructor = new Label(instructorName);
 
-        Label theory = new Label("—");
-        Label driving = new Label("—");
-        Label documents = new Label("—");
+        Label theory = new Label(
+                candidate.getTheoryStatus() == null
+                        ? "—"
+                        : TrainingPhaseStatus.display(
+                        candidate.getTheoryStatus()
+                )
+        );
+
+        Label driving = new Label(
+                candidate.getDrivingStatus() == null
+                        ? "—"
+                        : TrainingPhaseStatus.display(
+                        candidate.getDrivingStatus()
+                )
+        );
+
+        CandidateDocumentSummary summary =
+                candidateDocumentsByCandidate.get(
+                        candidate.getCandidateId()
+                );
+
+        Label documents = new Label(
+                summary == null
+                        ? "—"
+                        : summary.isComplete()
+                        ? "Kompletna"
+                        : "Nedostaje"
+        );
 
         Label status = new Label(
                 switch (candidate.getTrainingStatus()) {
@@ -561,17 +643,39 @@ public class CandidatePageController {
                 }
         );
         status.getStyleClass().add("status-badge");
-
+        if (candidate.isArchived()) {
+            status.setText("Arhiviran");
+        }
         Button detailsButton = new Button("Detalji");
+
         Button editButton = new Button("Uredi");
-        Button deleteButton = new Button("Obriši");
 
-        detailsButton.setOnAction(e -> openCandidateDetails(candidate));
-        editButton.setOnAction(e -> openCandidateEdit(candidate));
-        deleteButton.setOnAction(e -> deleteCandidate(candidate));
+        Button archiveButton = new Button(
+                candidate.isArchived()
+                        ? "Vrati"
+                        : "Arhiviraj"
+        );
 
-        HBox actions = new HBox(5, detailsButton, editButton, deleteButton);
+        detailsButton.setOnAction(
+                e -> openCandidateDetails(candidate)
+        );
 
+        editButton.setOnAction(
+                e -> openCandidateEdit(candidate)
+        );
+
+        editButton.setDisable(candidate.isArchived());
+
+        archiveButton.setOnAction(
+                e -> toggleCandidateArchive(candidate)
+        );
+
+        HBox actions = new HBox(
+                5,
+                detailsButton,
+                editButton,
+                archiveButton
+        );
         row.add(name, 0, 0);
         row.add(jmbg, 1, 0);
         row.add(category, 2, 0);
@@ -585,53 +689,151 @@ public class CandidatePageController {
         return row;
     }
     private void openCandidateDetails(Candidate candidate) {
-        openCandidateDialog();
-        candidateDialogController.prepareDetailsCandidate(candidate);
-    }
 
+        if (candidateDialogController == null) {
+            return;
+        }
+
+        try {
+
+            candidateDialogController
+                    .prepareDetailsCandidate(candidate);
+
+            showCandidateDialog();
+
+        } catch (Exception exception) {
+
+            showCandidateError(
+                    "Greška prilikom učitavanja detalja kandidata.",
+                    exception
+            );
+        }
+    }
     private void openCandidateEdit(Candidate candidate) {
-        openCandidateDialog();
-        candidateDialogController.prepareEditCandidate(candidate);
-    }
 
-    private void deleteCandidate(Candidate candidate) {
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmation.setTitle("Brisanje kandidata");
-        confirmation.setHeaderText("Da li ste sigurni?");
-        confirmation.setContentText(
-                "Kandidat " + candidate.getFirstName() + " "
-                        + candidate.getLastName()
-                        + " bit će obrisan."
+        if (candidateDialogController == null
+                || candidate.isArchived()) {
+
+            return;
+        }
+
+        try {
+
+            candidateDialogController
+                    .prepareEditCandidate(candidate);
+
+            showCandidateDialog();
+
+        } catch (Exception exception) {
+
+            showCandidateError(
+                    "Greška prilikom učitavanja kandidata.",
+                    exception
+            );
+        }
+    }
+    private void toggleCandidateArchive(Candidate candidate) {
+
+        boolean newArchivedStatus =
+                !candidate.isArchived();
+
+        if (newArchivedStatus
+                && candidate.getTrainingStatus()
+                == TrainingStatus.ACTIVE) {
+
+            Alert warning =
+                    new Alert(Alert.AlertType.WARNING);
+
+            warning.setTitle("Arhiviranje kandidata");
+
+            warning.setHeaderText(
+                    "Kandidat je još uvijek aktivan."
+            );
+
+            warning.setContentText(
+                    "Prije arhiviranja promijenite status obuke "
+                            + "u Završen ili Odustao."
+            );
+
+            warning.showAndWait();
+
+            return;
+        }
+
+        Alert confirmation =
+                new Alert(Alert.AlertType.CONFIRMATION);
+
+        confirmation.setTitle(
+                newArchivedStatus
+                        ? "Arhiviranje kandidata"
+                        : "Vraćanje kandidata iz arhive"
         );
 
-        confirmation.showAndWait().ifPresent(response -> {
-            if (response == javafx.scene.control.ButtonType.OK) {
-                try {
-                    if (candidateDAO.deleteById(candidate.getCandidateId())) {
-                        loadCandidates();
+        confirmation.setHeaderText("Da li ste sigurni?");
 
-                        Alert successAlert = new Alert(Alert.AlertType.INFORMATION);
-                        successAlert.setTitle("Uspješno");
-                        successAlert.setHeaderText(null);
-                        successAlert.setContentText(
-                                "Kandidat je uspješno obrisan."
-                        );
-                        successAlert.showAndWait();
+        String fullName =
+                candidate.getFirstName()
+                        + " "
+                        + candidate.getLastName();
 
-                    } else {
-                        showCandidateError(
-                                "Kandidat nije obrisan.",
-                                null
-                        );
-                    }
-                } catch (Exception exception) {
-                    showCandidateError(
-                            "Greška prilikom brisanja kandidata.",
-                            exception
-                    );
-                }
+        confirmation.setContentText(
+                newArchivedStatus
+                        ? "Želite li arhivirati kandidata "
+                        + fullName
+                        + "?\n\nSvi prethodni podaci "
+                        + "i evidencije ostaju sačuvani."
+                        : "Želite li vratiti kandidata "
+                        + fullName
+                        + " iz arhive?"
+        );
+
+        if (confirmation.showAndWait()
+                .orElse(ButtonType.CANCEL)
+                != ButtonType.OK) {
+
+            return;
+        }
+
+        try {
+
+            boolean updated = candidateDAO.setArchived(
+                    candidate.getCandidateId(),
+                    newArchivedStatus
+            );
+
+            if (!updated) {
+
+                showCandidateError(
+                        "Status kandidata nije moguće promijeniti.",
+                        null
+                );
+
+                return;
             }
-        });
+
+            loadCandidates();
+
+            Alert success =
+                    new Alert(Alert.AlertType.INFORMATION);
+
+            success.setTitle("Uspješno");
+            success.setHeaderText(null);
+
+            success.setContentText(
+                    newArchivedStatus
+                            ? "Kandidat je uspješno arhiviran."
+                            : "Kandidat je uspješno vraćen iz arhive."
+            );
+
+            success.showAndWait();
+
+        } catch (Exception exception) {
+
+            showCandidateError(
+                    "Greška prilikom promjene arhiviranosti.",
+                    exception
+            );
+        }
     }
 
     private void showCandidateError(String message, Exception exception) {

@@ -31,4 +31,13 @@ public interface CandidateDAO {
     boolean update(Candidate candidate);
 
     boolean deleteById(int candidateId);
+    boolean setArchived(int candidateId, boolean archived);
+
+    int saveWithCategory(
+            Candidate candidate,
+            Integer originalCategoryId,
+            int categoryId,
+            LocalDate enrollmentDate,
+            TrainingStatus categoryStatus
+    );
 }
