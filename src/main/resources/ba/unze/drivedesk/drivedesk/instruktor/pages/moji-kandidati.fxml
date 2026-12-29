@@ -38,7 +38,9 @@
             <StackPane styleClass="hero-icon-badge"><SVGPath content="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8m12 10v-2a4 4 0 0 0-3-3.9M16 3a4 4 0 0 1 0 8" styleClass="hero-icon-svg"/></StackPane>
             <VBox spacing="3"><Label text="Moji kandidati" styleClass="page-heading"/><Label text="Pregled kandidata i statusa obuke" styleClass="page-subtitle"/></VBox>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button text="＋  Dodaj kandidata" onAction="#openCandidateDialog" styleClass="toolbar-button, hero-main-button"/>
+              <Button text="Osvježi"
+                      onAction="#loadCandidates"
+                      styleClass="toolbar-button, hero-main-button"/>
           </HBox>
         </StackPane>
 
@@ -63,64 +65,111 @@
         </HBox>
 
         <!-- PRETRAGA I FILTERI -->
-        <VBox styleClass="filter-card" maxWidth="Infinity" spacing="8">
-          <HBox alignment="CENTER_LEFT" spacing="7">
-            <SVGPath content="M2 2 H14 L9.5 8 V13 L6.5 11.5 V8 Z" styleClass="filter-heading-icon"/>
-            <Label text="Filteri" styleClass="filter-heading"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label text="Pretražite i suzite listu kandidata" styleClass="filter-helper"/>
-          </HBox>
-          <HBox spacing="12" alignment="BOTTOM_LEFT">
+          <!-- PRETRAGA I FILTERI -->
+          <VBox styleClass="filter-card"
+                maxWidth="Infinity"
+                spacing="8">
 
-            <VBox spacing="4" HBox.hgrow="ALWAYS" maxWidth="Infinity" minWidth="200">
-                <Label text="Pretraga" styleClass="filter-label"/>
-                <TextField fx:id="candidateSearchField" promptText="Ime i prezime ili JMBG..."
-                           styleClass="filter-search"
-                           maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-            </VBox>
+              <HBox alignment="CENTER_LEFT" spacing="7">
 
-            <VBox spacing="4" prefWidth="170" minWidth="155">
-                <Label text="Status obuke" styleClass="filter-label"/>
-                <ComboBox fx:id="archiveStatusFilter" promptText="Svi statusi" value="Svi statusi"
-                          styleClass="filter-combo"
-                          maxWidth="Infinity">
-                    <items>
-                        <FXCollections fx:factory="observableArrayList">
-                            <String fx:value="Svi statusi"/>
-                            <String fx:value="Završio obuku"/>
-                            <String fx:value="Odustao"/>
-                        </FXCollections>
-                    </items>
-                </ComboBox>
-            </VBox>
+                  <SVGPath content="M2 2 H14 L9.5 8 V13 L6.5 11.5 V8 Z"
+                           styleClass="filter-heading-icon"/>
 
-            <VBox spacing="4" prefWidth="160" minWidth="145">
-                <Label text="Datum upisa" styleClass="filter-label"/>
-                <DatePicker fx:id="enrollmentDateFilter" promptText="Odaberi datum"
-                            styleClass="filter-date"
-                            maxWidth="Infinity"/>
-            </VBox>
+                  <Label text="Filteri"
+                         styleClass="filter-heading"/>
 
-            <VBox spacing="4" prefWidth="160" minWidth="145">
-                <Label text="Sortiranje" styleClass="filter-label"/>
-                <ComboBox fx:id="sortFilter" value="Najnoviji prvo" styleClass="filter-combo" maxWidth="Infinity">
-                    <items><FXCollections fx:factory="observableArrayList"><String fx:value="Najnoviji prvo"/><String fx:value="Najstariji prvo"/><String fx:value="Ime A–Ž"/><String fx:value="Ime Ž–A"/></FXCollections></items>
-                </ComboBox>
-            </VBox>
+                  <Region HBox.hgrow="ALWAYS"/>
 
-            <Button text="Primijeni"
-                    minWidth="78"
-                    onAction="#applyArchiveFilters"
-                    styleClass="action-button"/>
+                  <Label text="Pretražite i suzite listu kandidata"
+                         styleClass="filter-helper"/>
+              </HBox>
 
-            <Button text="Očisti"
-                    minWidth="64"
-                    onAction="#clearArchiveFilters"
-                    styleClass="clear-button"/>
+              <HBox spacing="12" alignment="BOTTOM_LEFT">
 
-          </HBox>
-        </VBox>
+                  <VBox spacing="4"
+                        HBox.hgrow="ALWAYS"
+                        maxWidth="Infinity"
+                        minWidth="160">
 
+                      <Label text="Pretraga"
+                             styleClass="filter-label"/>
+
+                      <TextField fx:id="candidateSearchField"
+                                 promptText="Ime i prezime ili JMBG..."
+                                 styleClass="filter-search"
+                                 maxWidth="Infinity"/>
+                  </VBox>
+
+                  <VBox spacing="4" prefWidth="100">
+
+                      <Label text="Kategorija"
+                             styleClass="filter-label"/>
+
+                      <ComboBox fx:id="categoryFilter"
+                                styleClass="filter-combo"
+                                maxWidth="Infinity"/>
+                  </VBox>
+
+                  <VBox spacing="4" prefWidth="170">
+
+                      <Label text="Status obuke"
+                             styleClass="filter-label"/>
+
+                      <ComboBox fx:id="archiveStatusFilter"
+                                styleClass="filter-combo"
+                                maxWidth="Infinity"/>
+                  </VBox>
+
+                  <VBox spacing="4" prefWidth="160">
+
+                      <Label text="Datum upisa"
+                             styleClass="filter-label"/>
+
+                      <DatePicker fx:id="enrollmentDateFilter"
+                                  promptText="Odaberi datum"
+                                  styleClass="filter-date"
+                                  maxWidth="Infinity"/>
+                  </VBox>
+              </HBox>
+
+              <HBox spacing="12" alignment="BOTTOM_LEFT">
+
+                  <VBox spacing="4" prefWidth="160">
+
+                      <Label text="Sortiranje"
+                             styleClass="filter-label"/>
+
+                      <ComboBox fx:id="sortFilter"
+                                value="Najnoviji prvo"
+                                styleClass="filter-combo"
+                                maxWidth="Infinity">
+
+                          <items>
+                              <FXCollections fx:factory="observableArrayList">
+                                  <String fx:value="Najnoviji prvo"/>
+                                  <String fx:value="Najstariji prvo"/>
+                                  <String fx:value="Ime A–Ž"/>
+                                  <String fx:value="Ime Ž–A"/>
+                              </FXCollections>
+                          </items>
+
+                      </ComboBox>
+                  </VBox>
+
+                  <Region HBox.hgrow="ALWAYS"/>
+
+                  <Button text="Primijeni"
+                          minWidth="78"
+                          onAction="#applyArchiveFilters"
+                          styleClass="action-button"/>
+
+                  <Button text="Očisti"
+                          minWidth="64"
+                          onAction="#clearArchiveFilters"
+                          styleClass="clear-button"/>
+
+              </HBox>
+          </VBox>
         <!-- TABELA -->
             <VBox styleClass="table-card"
               VBox.vgrow="ALWAYS"
@@ -172,45 +221,61 @@
             </ScrollPane>
 
             <!-- PAGINACIJA -->
-            <HBox styleClass="table-footer"
-                  alignment="CENTER_LEFT">
+                <!-- PAGINACIJA -->
+                <HBox styleClass="table-footer"
+                      alignment="CENTER_LEFT">
 
-                <Label text="Prikazano 0 od 0 kandidata"
-                       styleClass="footer-text"/>
-
-                <Region HBox.hgrow="ALWAYS"/>
-
-                <HBox alignment="CENTER" spacing="6">
-                    <Button text="‹ Prethodna"
-                            styleClass="page-nav"
-                            disable="true"/>
-                    <Button text="1"
-                            styleClass="page-number, page-active"/>
-                    <Button text="Sljedeća ›"
-                            styleClass="page-nav"
-                            disable="true"/>
-                </HBox>
-
-                <Region HBox.hgrow="ALWAYS"/>
-
-                <HBox alignment="CENTER_RIGHT" spacing="8">
-                    <Label text="Prikaži po stranici:"
+                    <Label fx:id="footerLabel"
+                           text="Prikazano 0 od 0 kandidata"
                            styleClass="footer-text"/>
-                    <ComboBox value="10"
-                              styleClass="filter-combo, per-page-combo"
-                              prefWidth="72">
-                        <items>
-                            <FXCollections fx:factory="observableArrayList">
-                                <String fx:value="5"/>
-                                <String fx:value="10"/>
-                                <String fx:value="25"/>
-                                <String fx:value="50"/>
-                            </FXCollections>
-                        </items>
-                    </ComboBox>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <HBox alignment="CENTER" spacing="6">
+
+                        <Button fx:id="previousPageButton"
+                                text="‹ Prethodna"
+                                onAction="#previousPage"
+                                styleClass="page-nav"
+                                disable="true"/>
+
+                        <Button fx:id="pageNumberButton"
+                                text="1"
+                                styleClass="page-number, page-active"/>
+
+                        <Button fx:id="nextPageButton"
+                                text="Sljedeća ›"
+                                onAction="#nextPage"
+                                styleClass="page-nav"
+                                disable="true"/>
+
+                    </HBox>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <HBox alignment="CENTER_RIGHT" spacing="8">
+
+                        <Label text="Prikaži po stranici:"
+                               styleClass="footer-text"/>
+
+                        <ComboBox fx:id="pageSizeCombo"
+                                  value="10"
+                                  styleClass="filter-combo, per-page-combo"
+                                  prefWidth="72">
+
+                            <items>
+                                <FXCollections fx:factory="observableArrayList">
+                                    <String fx:value="5"/>
+                                    <String fx:value="10"/>
+                                    <String fx:value="25"/>
+                                    <String fx:value="50"/>
+                                </FXCollections>
+                            </items>
+
+                        </ComboBox>
+                    </HBox>
                 </HBox>
 
-            </HBox>
 
         </VBox>
 

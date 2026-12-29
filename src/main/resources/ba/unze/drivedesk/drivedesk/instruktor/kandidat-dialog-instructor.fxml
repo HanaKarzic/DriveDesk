@@ -24,7 +24,7 @@
       styleClass="candidate-drawer-content" spacing="0">
     <HBox styleClass="drawer-header" alignment="CENTER_LEFT" spacing="11">
         <StackPane styleClass="drawer-header-icon"><SVGPath content="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm12 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" styleClass="drawer-header-svg"/></StackPane>
-        <VBox spacing="3" HBox.hgrow="ALWAYS"><Label fx:id="dialogTitleLabel" text="Novi kandidat" styleClass="drawer-title"/><Label text="Unesite osnovne podatke i detalje obuke" styleClass="drawer-subtitle"/></VBox>
+        <VBox spacing="3" HBox.hgrow="ALWAYS"><Label fx:id="dialogTitleLabel" text="Novi kandidat" styleClass="drawer-title"/><Label fx:id="dialogSubtitleLabel" text="Unesite osnovne podatke i detalje obuke" styleClass="drawer-subtitle"/></VBox>
         <Button text="×" onAction="#closeDialog" styleClass="drawer-close-button"/>
     </HBox>
 
