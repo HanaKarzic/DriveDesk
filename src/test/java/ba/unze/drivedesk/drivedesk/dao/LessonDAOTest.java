@@ -72,6 +72,10 @@ class LessonDAOTest {
                 LessonStatus.SCHEDULED
         );
 
+        lesson.setDurationMinutes(60);
+        lesson.setVehicle("Test vozilo");
+        lesson.setNotes("DD44 test");
+
         int lessonId = 0;
 
         try {
@@ -83,6 +87,9 @@ class LessonDAOTest {
             Optional<Lesson> found = lessonDAO.findById(lessonId);
 
             assertTrue(found.isPresent());
+            assertEquals(Integer.valueOf(60), found.get().getDurationMinutes());
+            assertEquals("Test vozilo", found.get().getVehicle());
+            assertEquals("DD44 test", found.get().getNotes());
             assertEquals(
                     LessonType.PRACTICAL,
                     found.get().getLessonType()
@@ -99,13 +106,21 @@ class LessonDAOTest {
                             .stream()
                             .anyMatch(l -> l.getLessonId() == insertedLessonId)
             );
-            lesson.setLessonStatus(LessonStatus.COMPLETED);
+            assertTrue(lessonDAO.findByInstructorId(lesson.getInstructorId()).stream()
+                    .allMatch(l -> l.getInstructorId() == lesson.getInstructorId()));
 
-            assertTrue(lessonDAO.update(lesson));
+            // Simulacija postojeceg admin editora koji ne salje dodatne detalje.
+            Lesson updatedCore = new Lesson(
+                    lessonId, lesson.getCandidateId(), lesson.getInstructorId(), lesson.getCategoryId(),
+                    lesson.getLessonDate(), lesson.getLessonType(), LessonStatus.COMPLETED);
+            assertTrue(lessonDAO.update(updatedCore));
 
             Optional<Lesson> updated = lessonDAO.findById(lessonId);
 
             assertTrue(updated.isPresent());
+            assertEquals(Integer.valueOf(60), updated.get().getDurationMinutes());
+            assertEquals("Test vozilo", updated.get().getVehicle());
+            assertEquals("DD44 test", updated.get().getNotes());
             assertEquals(
                     LessonStatus.COMPLETED,
                     updated.get().getLessonStatus()
