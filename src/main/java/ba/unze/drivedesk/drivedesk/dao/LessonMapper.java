@@ -35,6 +35,10 @@ public class LessonMapper {
                 LessonStatus.valueOf(resultSet.getString("lesson_status"))
         );
 
+        lesson.setDurationMinutes(resultSet.getObject("duration_minutes", Integer.class));
+        lesson.setVehicle(resultSet.getString("vehicle"));
+        lesson.setNotes(resultSet.getString("notes"));
+
         return lesson;
     }
 }

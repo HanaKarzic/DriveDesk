@@ -21,7 +21,8 @@ public class MySQLLessonDAO implements LessonDAO {
     private static final String INSERT =
             "INSERT INTO lessons " +
                     "(candidate_id, instructor_id, category_id, lesson_date, " +
-                    "lesson_type, lesson_status) VALUES (?, ?, ?, ?, ?, ?)";
+                    "lesson_type, lesson_status, duration_minutes, vehicle, notes) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     private static final String SELECT_BY_ID =
             "SELECT * FROM lessons WHERE lesson_id = ?";
@@ -37,6 +38,8 @@ public class MySQLLessonDAO implements LessonDAO {
     private static final String SELECT_ALL =
             "SELECT * FROM lessons ORDER BY lesson_date";
 
+    // Postojeci administratorski obrazac ne salje dodatne detalje.
+    // Njegova izmjena termina zato ne smije ponistiti trajanje/vozilo/napomenu.
     private static final String UPDATE =
             "UPDATE lessons SET candidate_id = ?, instructor_id = ?, " +
                     "category_id = ?, lesson_date = ?, lesson_type = ?, " +
@@ -55,6 +58,9 @@ public class MySQLLessonDAO implements LessonDAO {
                      INSERT, Statement.RETURN_GENERATED_KEYS)) {
 
             setLessonParameters(statement, lesson);
+            statement.setObject(7, lesson.getDurationMinutes(), java.sql.Types.INTEGER);
+            statement.setString(8, lesson.getVehicle());
+            statement.setString(9, lesson.getNotes());
 
             int affectedRows = statement.executeUpdate();
 
@@ -241,6 +247,18 @@ public class MySQLLessonDAO implements LessonDAO {
 
         if (lesson.getLessonType() == null) {
             throw new IllegalArgumentException("Tip časa je obavezan.");
+        }
+
+        if (lesson.getDurationMinutes() != null && lesson.getDurationMinutes() <= 0) {
+            throw new IllegalArgumentException("Trajanje časa mora biti pozitivno.");
+        }
+
+        if (lesson.getVehicle() != null && lesson.getVehicle().length() > 100) {
+            throw new IllegalArgumentException("Vozilo može imati najviše 100 znakova.");
+        }
+
+        if (lesson.getNotes() != null && lesson.getNotes().length() > 255) {
+            throw new IllegalArgumentException("Napomena može imati najviše 255 znakova.");
         }
 
         if (lesson.getLessonStatus() == null) {

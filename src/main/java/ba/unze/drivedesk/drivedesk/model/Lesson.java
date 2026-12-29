@@ -12,6 +12,9 @@ public class Lesson {
     private LocalDateTime lessonDate;
     private LessonType lessonType;
     private LessonStatus lessonStatus;
+    private Integer durationMinutes;
+    private String vehicle;
+    private String notes;
 
     public Lesson() {
     }
@@ -82,5 +85,29 @@ public class Lesson {
 
     public void setLessonStatus(LessonStatus lessonStatus) {
         this.lessonStatus = lessonStatus;
+    }
+
+    public Integer getDurationMinutes() {
+        return durationMinutes;
+    }
+
+    public void setDurationMinutes(Integer durationMinutes) {
+        this.durationMinutes = durationMinutes;
+    }
+
+    public String getVehicle() {
+        return vehicle;
+    }
+
+    public void setVehicle(String vehicle) {
+        this.vehicle = vehicle;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
     }
 }
