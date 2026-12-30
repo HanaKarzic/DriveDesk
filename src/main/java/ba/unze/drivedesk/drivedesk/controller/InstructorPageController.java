@@ -148,6 +148,12 @@ public class InstructorPageController {
             );
         }
     }
+    // Koristi postojecu pretragu; nema novog ekrana ni dupliciranja filtera.
+    void showDashboardInstructor(String name) {
+        searchField.setText(name);
+        applyFilters();
+    }
+
     private void applyFilters() {
 
         try {

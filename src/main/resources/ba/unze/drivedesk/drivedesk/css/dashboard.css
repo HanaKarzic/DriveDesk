@@ -562,3 +562,22 @@
 .profile-box { -fx-padding: 0 14px; -fx-cursor: hand; }
 .profile-box:hover { -fx-background-color: #F5F3FF; -fx-border-color: #C4B5FD; }
 
+
+/* DD37: samo novi redovi postojece dashboard tabele. */
+.dashboard-schedule-scroll,
+.dashboard-schedule-scroll > .viewport {
+    -fx-background-color: white;
+    -fx-background: white;
+    -fx-padding: 0;
+}
+.dashboard-schedule-row {
+    -fx-padding: 7 5;
+    -fx-border-color: transparent transparent #EEF0F4 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-min-height: 30;
+}
+.dashboard-schedule-row .label { -fx-font-size: 10px; -fx-text-fill: #343447; }
+.dashboard-schedule-row .dashboard-schedule-booked { -fx-text-fill: #3157A0; -fx-font-weight: bold; }
+.dashboard-schedule-row .dashboard-schedule-done { -fx-text-fill: #15803D; -fx-font-weight: bold; }
+.dashboard-schedule-row .dashboard-schedule-cancelled { -fx-text-fill: #B91C1C; -fx-font-weight: bold; }
+.dashboard-schedule-date { -fx-font-size: 11px; }

@@ -1,9 +1,13 @@
 package ba.unze.drivedesk.drivedesk.controller;
 
 import ba.unze.drivedesk.drivedesk.model.User;
+import ba.unze.drivedesk.drivedesk.model.Lesson;
+import ba.unze.drivedesk.drivedesk.model.LessonStatus;
+import ba.unze.drivedesk.drivedesk.service.AdminDashboardService;
 import ba.unze.drivedesk.drivedesk.model.UserProfile;
 import ba.unze.drivedesk.drivedesk.service.UserProfileService;
 import javafx.animation.ScaleTransition;
+import javafx.animation.PauseTransition;
 import javafx.animation.Animation;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
@@ -15,12 +19,25 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
+import javafx.util.StringConverter;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
+import javafx.geometry.Side;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
@@ -30,6 +47,14 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.prefs.Preferences;
 import java.util.ArrayList;
 import java.util.List;
 import ba.unze.drivedesk.drivedesk.service.UserSession;
@@ -51,6 +76,23 @@ public class DashboardController {
     @FXML private Label headerWelcomeLabel;
     @FXML private Label headerProfileName;
     @FXML private Label headerProfileRole;
+    @FXML private Label dateLabel;
+    @FXML private TextField headerSearchField;
+    @FXML private ImageView headerProfileAvatar;
+    @FXML private DatePicker scheduleDatePicker;
+    @FXML private Label scheduleTitle, scheduleCountLabel, scheduleInfoLabel;
+    @FXML private Label scheduleEmptyTitle, scheduleEmptyDescription;
+    @FXML private Label todayLessonsValue, todayLessonsNote;
+    @FXML private VBox scheduleRows, scheduleEmptyState;
+    @FXML private ScrollPane scheduleScroll;
+    @FXML private HBox kandidatiNav, instruktoriNav, casoviNav;
+
+    private final AdminDashboardService adminDashboardService = new AdminDashboardService();
+    private final Timeline headerDateTimer = new Timeline(new KeyFrame(Duration.minutes(1),
+            event -> updateHeaderDate()));
+    private final PauseTransition searchDelay = new PauseTransition(Duration.millis(400));
+    private final ContextMenu searchMenu = new ContextMenu();
+    private LocalDate headerDay;
 
     private final UserProfileService userProfileService = new UserProfileService();
     private List<Node> homeContent;
@@ -61,7 +103,274 @@ public class DashboardController {
         homeContent = new ArrayList<>(contentArea.getChildren());
         configureDashboardStatHover();
         loadLoggedInUserInfo();
+        initializeHomeDashboard();
     }
+
+    private static final DateTimeFormatter HEADER_DATE =
+            DateTimeFormatter.ofPattern("d. MMMM yyyy.", Locale.forLanguageTag("bs-BA"));
+    private static final DateTimeFormatter TABLE_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy.");
+    private static final DateTimeFormatter TABLE_TIME = DateTimeFormatter.ofPattern("HH:mm");
+
+    private void initializeHomeDashboard() {
+        updateHeaderDate();
+        headerDateTimer.setCycleCount(Animation.INDEFINITE);
+        dateLabel.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) {
+                headerDateTimer.stop();
+                searchDelay.stop();
+                searchMenu.hide();
+            } else {
+                updateHeaderDate();
+                headerDateTimer.play();
+            }
+        });
+        if (dateLabel.getScene() != null) headerDateTimer.play();
+
+        scheduleDatePicker.setConverter(new StringConverter<LocalDate>() {
+            @Override public String toString(LocalDate date) {
+                return date == null ? "" : date.format(TABLE_DATE);
+            }
+            @Override public LocalDate fromString(String text) {
+                return text == null || text.isBlank() ? null : LocalDate.parse(text, TABLE_DATE);
+            }
+        });
+        scheduleDatePicker.setValue(LocalDate.now());
+        scheduleDatePicker.valueProperty().addListener((obs, oldDate, newDate) -> {
+            if (newDate != null && isHomeVisible()) refreshSchedule();
+        });
+
+        searchDelay.setOnFinished(event -> {
+            if (headerSearchField.isFocused()) searchDashboard();
+        });
+        searchMenu.setAutoHide(true);
+        searchMenu.setHideOnEscape(true);
+        headerSearchField.setTooltip(new Tooltip("Ime, JMBG, instruktor, datum ili vrijeme termina. Pritisnite Enter."));
+        headerSearchField.textProperty().addListener((obs, oldText, newText) -> {
+            searchDelay.stop();
+            searchMenu.hide();
+            if (newText != null && newText.trim().length() >= 2) searchDelay.playFromStart();
+        });
+
+        loadHeaderAvatar();
+        refreshSchedule();
+    }
+
+    private void updateHeaderDate() {
+        LocalDate today = LocalDate.now();
+        LocalDate previous = headerDay;
+        headerDay = today;
+        dateLabel.setText("Pregled rada autoškole za danas • " + today.format(HEADER_DATE));
+        // Ako aplikacija ostane otvorena preko ponoci, danasnji prikaz prati novi dan.
+        if (previous != null && !previous.equals(today)) {
+            if (previous.equals(scheduleDatePicker.getValue())) {
+                scheduleDatePicker.setValue(today);
+            } else if (isHomeVisible()) {
+                refreshSchedule();
+            }
+        }
+    }
+
+    private boolean isHomeVisible() {
+        return contentArea.getChildren().contains(dashboardStatsRow);
+    }
+
+    private void refreshSchedule() {
+        LocalDate date = scheduleDatePicker.getValue();
+        if (date == null) return;
+        scheduleTitle.setText(date.equals(LocalDate.now())
+                ? "Današnji časovi vožnje" : "Časovi vožnje");
+
+        scheduleRows.getChildren().clear();
+        try {
+            var overview = adminDashboardService.loadDay(date);
+            var rows = overview.drivingLessons();
+            long scheduled = rows.stream()
+                    .filter(row -> row.lesson().getLessonStatus() == LessonStatus.SCHEDULED)
+                    .count();
+            scheduleCountLabel.setText(rows.size() + " termina");
+            // I kada postoje odrzani/otkazani zapisi informisemo da nema zakazanih.
+            scheduleInfoLabel.setText("Nema zakazanih časova za odabrani datum.");
+            setVisible(scheduleInfoLabel, !rows.isEmpty() && scheduled == 0);
+
+            todayLessonsValue.setText(Long.toString(overview.scheduledToday() + overview.completedToday()));
+            todayLessonsNote.setText(overview.scheduledToday() + " zakazano • "
+                    + overview.completedToday() + " održano");
+
+            if (rows.isEmpty()) {
+                showScheduleEmpty("Nema zakazanih časova",
+                        "Za " + date.format(TABLE_DATE) + " nema časova vožnje.");
+            } else {
+                for (var row : rows) scheduleRows.getChildren().add(createScheduleRow(row));
+                setVisible(scheduleEmptyState, false);
+                setVisible(scheduleScroll, true);
+                scheduleScroll.setVvalue(0);
+            }
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            scheduleCountLabel.setText("—");
+            todayLessonsValue.setText("—");
+            todayLessonsNote.setText("Podaci nisu dostupni");
+            setVisible(scheduleInfoLabel, false);
+            showScheduleEmpty("Učitavanje časova nije uspjelo", "Provjerite vezu s bazom podataka.");
+        }
+    }
+
+    private void showScheduleEmpty(String title, String description) {
+        scheduleEmptyTitle.setText(title);
+        scheduleEmptyDescription.setText(description);
+        setVisible(scheduleScroll, false);
+        setVisible(scheduleEmptyState, true);
+    }
+
+    private GridPane createScheduleRow(AdminDashboardService.LessonRow entry) {
+        Lesson lesson = entry.lesson();
+        GridPane row = new GridPane();
+        row.getStyleClass().add("dashboard-schedule-row");
+        row.setHgap(10);
+        row.setAlignment(Pos.CENTER_LEFT);
+        double[] widths = {16, 22, 22, 18, 12, 10};
+        for (double width : widths) {
+            ColumnConstraints column = new ColumnConstraints();
+            column.setPercentWidth(width);
+            column.setMinWidth(0);
+            row.getColumnConstraints().add(column);
+        }
+
+        addScheduleCell(row, lesson.getLessonDate().format(TABLE_TIME), 0);
+        addScheduleCell(row, entry.candidateName(), 1);
+        addScheduleCell(row, entry.instructorName(), 2);
+        addScheduleCell(row, lesson.getVehicle() == null || lesson.getVehicle().isBlank()
+                ? "—" : lesson.getVehicle(), 3);
+        addScheduleCell(row, entry.categoryCode(), 4);
+        Label status = addScheduleCell(row, AdminDashboardService.statusText(lesson.getLessonStatus()), 5);
+        status.getStyleClass().add(switch (lesson.getLessonStatus()) {
+            case SCHEDULED -> "dashboard-schedule-booked";
+            case COMPLETED -> "dashboard-schedule-done";
+            case CANCELLED -> "dashboard-schedule-cancelled";
+        });
+        return row;
+    }
+
+    private Label addScheduleCell(GridPane row, String value, int column) {
+        Label cell = new Label(value);
+        cell.setMinWidth(0);
+        cell.setMaxWidth(Double.MAX_VALUE);
+        cell.setTooltip(new Tooltip(value));
+        row.add(cell, column, 0);
+        return cell;
+    }
+
+    @FXML
+    private void openScheduleFromHome() {
+        LocalDate date = scheduleDatePicker.getValue();
+        loadPageIntoContentArea("casovi", casoviNav, controller -> {
+            if (controller instanceof CasoviController lessons) {
+                lessons.showDashboardDay(date == null ? LocalDate.now() : date, "");
+            }
+        });
+    }
+
+    @FXML
+    private void searchDashboard() {
+        searchDelay.stop();
+        String query = headerSearchField.getText();
+        if (query == null || query.isBlank()) {
+            searchMenu.hide();
+            return;
+        }
+
+        List<MenuItem> items = new ArrayList<>();
+        try {
+            var results = adminDashboardService.search(query);
+            for (var result : results.hits()) {
+                MenuItem item = new MenuItem(result.description());
+                item.setOnAction(event -> openSearchResult(result));
+                items.add(item);
+            }
+            if (items.isEmpty()) {
+                items.add(searchMessage("Nema rezultata za uneseni pojam."));
+            } else if (results.total() > results.hits().size()) {
+                items.add(new SeparatorMenuItem());
+                items.add(searchMessage("Prikaz " + results.hits().size() + " od " + results.total()
+                        + " rezultata. Precizirajte pretragu."));
+            }
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            items.add(searchMessage("Pretraga nije uspjela. Provjerite vezu s bazom."));
+        }
+        searchMenu.getItems().setAll(items);
+        if (headerSearchField.getScene() != null
+                && headerSearchField.getScene().getWindow() != null
+                && headerSearchField.getScene().getWindow().isShowing()
+                && !searchMenu.isShowing()) {
+            searchMenu.show(headerSearchField, Side.BOTTOM, 0, 0);
+        }
+    }
+
+    private MenuItem searchMessage(String text) {
+        MenuItem item = new MenuItem(text);
+        item.setDisable(true);
+        return item;
+    }
+
+    private void openSearchResult(AdminDashboardService.SearchHit result) {
+        searchMenu.hide();
+        searchDelay.stop();
+        headerSearchField.clear();
+        switch (result.kind()) {
+            case CANDIDATE -> loadPageIntoContentArea("kandidati", kandidatiNav, controller -> {
+                if (controller instanceof CandidatePageController candidates) {
+                    candidates.showDashboardCandidate(result.filterText(), result.archived());
+                }
+            });
+            case INSTRUCTOR -> loadPageIntoContentArea("instruktori", instruktoriNav, controller -> {
+                if (controller instanceof InstructorPageController instructors) {
+                    instructors.showDashboardInstructor(result.filterText());
+                }
+            });
+            case LESSON -> loadPageIntoContentArea("casovi", casoviNav, controller -> {
+                if (controller instanceof CasoviController lessons) {
+                    lessons.showDashboardDay(result.date(), result.filterText());
+                }
+            });
+        }
+    }
+
+    /** Koristi isti per-user Preferences kljuc kao postojeci ProfileController. */
+    private void loadHeaderAvatar() {
+        setHeaderAvatar(null);
+        User user = UserSession.getCurrentUser();
+        if (user == null) return;
+        try {
+            Preferences preferences = Preferences.userRoot()
+                    .node("DriveDesk/profileAppearance/" + user.getUserId());
+            String avatar = preferences.get("avatar", "");
+            if (avatar.isBlank()) return;
+            Path path = Path.of(avatar);
+            if (!Files.isRegularFile(path)) return;
+            try (InputStream stream = Files.newInputStream(path)) {
+                setHeaderAvatar(new Image(stream));
+            }
+        } catch (IOException | RuntimeException e) {
+            // Nedostupna slika ne smije sprijeciti otvaranje dashboarda.
+            setHeaderAvatar(null);
+        }
+    }
+
+    private void setHeaderAvatar(Image image) {
+        if (image == null || image.isError() || image.getWidth() <= 0 || image.getHeight() <= 0) {
+            headerProfileAvatar.setImage(null);
+            headerProfileAvatar.setViewport(null);
+            setVisible(headerProfileAvatar, false);
+            return;
+        }
+        double size = Math.min(image.getWidth(), image.getHeight());
+        headerProfileAvatar.setViewport(new Rectangle2D(
+                (image.getWidth() - size) / 2, (image.getHeight() - size) / 2, size, size));
+        headerProfileAvatar.setImage(image);
+        setVisible(headerProfileAvatar, true);
+    }
+
     private void loadLoggedInUserInfo() {
         User currentUser = UserSession.getCurrentUser();
 
@@ -137,6 +446,10 @@ public class DashboardController {
         if ("pocetnaNav".equals(id)) {
             contentArea.setPadding(DEFAULT_CONTENT_PADDING);
             contentArea.getChildren().setAll(homeContent);
+            updateHeaderDate();
+            loadLoggedInUserInfo();
+            loadHeaderAvatar();
+            refreshSchedule();
             setActiveNavigation(clickedItem);
             return;
         }
@@ -236,6 +549,12 @@ public class DashboardController {
     }
 
     private void loadPageIntoContentArea(String pageName, Node navItem) {
+        loadPageIntoContentArea(pageName, navItem, controller -> {});
+    }
+
+    private void loadPageIntoContentArea(String pageName, Node navItem, Consumer<Object> preparePage) {
+        searchDelay.stop();
+        searchMenu.hide();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(
                     "/ba/unze/drivedesk/drivedesk/" + pageName + ".fxml"));
@@ -245,7 +564,13 @@ public class DashboardController {
             }
 
             Node page = loader.load();
+            preparePage.accept(loader.getController());
             if (loader.getController() instanceof ProfileController profile) {
+                    // Ista slika kao na profilu; promjena ili reset se odmah vide u zaglavlju.
+                    if (loader.getNamespace().get("avatarImage") instanceof ImageView avatar) {
+                        setHeaderAvatar(avatar.getImage());
+                        avatar.imageProperty().addListener((obs, oldImage, newImage) -> setHeaderAvatar(newImage));
+                    }
                     profile.restoreEditsFrom(profileController);
                     profileController = profile;
                     profile.setNavigation(destination -> {

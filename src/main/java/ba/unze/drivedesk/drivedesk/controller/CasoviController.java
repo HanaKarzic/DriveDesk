@@ -314,6 +314,12 @@ public class CasoviController {
         if (!active.getStyleClass().contains("tab-active")) active.getStyleClass().add("tab-active");
     }
 
+    // Termin iz dashboard pretrage otvara isti datum i postojeci filter.
+    void showDashboardDay(LocalDate date, String candidateName) {
+        searchField.setText(candidateName);
+        selectDate(date);
+    }
+
     private void selectDate(LocalDate date) {
         selectedDate = date;
         selectedDateLabel.setText(date.getDayOfMonth() + ". " + MONTH_NAMES[date.getMonthValue() - 1] + " " + date.getYear() + ".");
