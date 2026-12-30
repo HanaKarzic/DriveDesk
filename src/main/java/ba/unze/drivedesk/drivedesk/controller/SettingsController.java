@@ -1,32 +1,123 @@
+
 package ba.unze.drivedesk.drivedesk.controller;
 
-import ba.unze.drivedesk.drivedesk.service.ThemeManager;
-import javafx.fxml.FXML;
-import javafx.scene.control.CheckBox;
+import ba.unze.drivedesk.drivedesk.model.User;
+import ba.unze.drivedesk.drivedesk.model.UserSettings;
+import ba.unze.drivedesk.drivedesk.service.UserSession;
+import ba.unze.drivedesk.drivedesk.service.UserSettingsService;
 
-import java.util.function.Consumer;
+import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
 
 public class SettingsController {
-    @FXML private CheckBox darkModeToggle;
-    private final Consumer<Boolean> themeListener = dark -> {
-        if (darkModeToggle != null && darkModeToggle.isSelected() != dark) {
-            darkModeToggle.setSelected(dark);
-        }
-    };
+
+    @FXML private ComboBox<String> languageCombo;
+    @FXML private CheckBox emailNotificationsCheck;
+    @FXML private CheckBox examRemindersCheck;
+
+    private final UserSettingsService settingsService =
+            new UserSettingsService();
+
+    private UserSettings currentSettings;
+    private boolean loadingSettings = false;
 
     @FXML
     private void initialize() {
-        if (darkModeToggle != null) {
-            darkModeToggle.setSelected(ThemeManager.isDarkMode());
-            ThemeManager.addListener(themeListener);
-            darkModeToggle.sceneProperty().addListener((obs, oldScene, newScene) -> {
-                if (newScene == null) ThemeManager.removeListener(themeListener);
-            });
+        loadSettings();
+        configureSettingsListeners();
+    }
+
+    private void loadSettings() {
+        User user = UserSession.getCurrentUser();
+
+        if (user == null) {
+            showError("Nije pronađen prijavljeni korisnik.");
+            return;
+        }
+
+        try {
+            loadingSettings = true;
+
+            currentSettings = settingsService.loadSettings(
+                    user.getUserId()
+            );
+
+            languageCombo.setValue(
+                    "en".equals(currentSettings.getLanguage())
+                            ? "English"
+                            : "Bosanski"
+            );
+
+            emailNotificationsCheck.setSelected(
+                    currentSettings.isEmailNotifications()
+            );
+
+            examRemindersCheck.setSelected(
+                    currentSettings.isLessonReminders()
+            );
+
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            showError("Postavke nisu uspješno učitane.");
+        } finally {
+            loadingSettings = false;
         }
     }
 
-    @FXML
-    private void toggleDarkMode() {
-        if (darkModeToggle != null) ThemeManager.setDarkMode(darkModeToggle.isSelected());
+    private void configureSettingsListeners() {
+
+        languageCombo.setOnAction(event -> saveSettings());
+
+        emailNotificationsCheck.setOnAction(
+                event -> saveSettings()
+        );
+
+        examRemindersCheck.setOnAction(
+                event -> saveSettings()
+        );
+    }
+
+    private void saveSettings() {
+
+        if (loadingSettings || currentSettings == null) {
+            return;
+        }
+
+        String selectedLanguage = languageCombo.getValue();
+
+        if (selectedLanguage == null) {
+            return;
+        }
+
+        currentSettings.setLanguage(
+                "English".equals(selectedLanguage) ? "en" : "bs"
+        );
+
+        currentSettings.setEmailNotifications(
+                emailNotificationsCheck.isSelected()
+        );
+
+        currentSettings.setLessonReminders(
+                examRemindersCheck.isSelected()
+        );
+
+        try {
+            settingsService.saveSettings(currentSettings);
+
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            showError("Postavke nisu uspješno sačuvane.");
+            loadSettings();
+        }
+    }
+
+    private void showError(String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Greška");
+        alert.setHeaderText("Postavke aplikacije");
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }

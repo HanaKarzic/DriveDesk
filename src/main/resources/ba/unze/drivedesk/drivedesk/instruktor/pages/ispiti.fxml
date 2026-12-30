@@ -270,7 +270,7 @@
 
                 <VBox spacing="6">
                     <Label text="Mjesto ispita" styleClass="field-label"/>
-                    <TextField fx:id="locationField" promptText="npr. Kakanj — Srednja škola „Kemal Kapetanović“" styleClass="drawer-input"/>
+                    <TextField fx:id="locationField" promptText="npr. Ispitni centar Zenica" styleClass="drawer-input"/>
                 </VBox>
 
                 <HBox spacing="10">

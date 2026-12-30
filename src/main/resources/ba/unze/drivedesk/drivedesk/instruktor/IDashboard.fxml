@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
+<?import javafx.scene.shape.SVGPath?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
@@ -8,6 +8,7 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.effect.ColorAdjust?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -34,8 +35,6 @@
         <VBox prefWidth="210"
               styleClass="sidebar"
               spacing="8">
-
-            <!-- LOGO -->
             <VBox alignment="CENTER"
                   prefHeight="125"
                   styleClass="logo-container">
@@ -143,21 +142,6 @@
                     <Label text="Uplate" styleClass="nav-label"/>
                 </HBox>
 
-                <!-- IZVJEŠTAJI -->
-                <HBox fx:id="navReports"
-                      alignment="CENTER_LEFT"
-                      styleClass="nav-item"
-                      onMouseClicked="#showReports">
-
-                    <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
-                        <image>
-                            <Image url="@images/izvještaji.png"/>
-                        </image>
-                    </ImageView>
-
-                    <Label text="Izvještaji" styleClass="nav-label"/>
-                </HBox>
-
                 <!-- DOKUMENTACIJA -->
                 <HBox fx:id="navDocuments"
                       alignment="CENTER_LEFT"
@@ -173,7 +157,18 @@
                     <Label text="Dokumentacija" styleClass="nav-label"/>
                 </HBox>
 
-                <!-- POSTAVKE -->
+                <!-- STATISTIKA -->
+                <HBox fx:id="navStatistics"
+                      alignment="CENTER_LEFT"
+                      styleClass="nav-item"
+                      onMouseClicked="#showStatistics">
+                    <StackPane minWidth="20" prefWidth="20" maxWidth="20" minHeight="20" prefHeight="20" maxHeight="20">
+                        <SVGPath styleClass="nav-svg-icon"
+                                 content="M2 15.5 L16 15.5 M4.5 12.5 L4.5 8.5 M9 12.5 L9 3.5 M13.5 12.5 L13.5 6.5"/>
+                    </StackPane>
+                    <Label text="Statistika" styleClass="nav-label"/>
+                </HBox>
+
                 <HBox fx:id="navSettings"
                       alignment="CENTER_LEFT"
                       styleClass="nav-item"
@@ -186,10 +181,30 @@
                     </ImageView>
 
                     <Label text="Postavke" styleClass="nav-label"/>
+
                 </HBox>
 
-            </VBox>
+                <HBox fx:id="navProfile"
+                      alignment="CENTER_LEFT"
+                      styleClass="nav-item"
+                      onMouseClicked="#showProfile">
 
+                    <StackPane minWidth="20" prefWidth="20" maxWidth="20"
+                               minHeight="20" prefHeight="20" maxHeight="20">
+                        <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                            <image>
+                                <Image url="@../images/person.png"/>
+                            </image>
+                            <effect>
+                                <ColorAdjust brightness="1.0"/>
+                            </effect>
+                        </ImageView>
+                    </StackPane>
+
+                    <Label text="Profil" styleClass="nav-label"/>
+
+                </HBox>
+            </VBox>
             <!-- PROSTOR I ODJAVA -->
             <VBox VBox.vgrow="ALWAYS"/>
 
@@ -208,6 +223,7 @@
             </HBox>
 
         </VBox>
+
     </left>
 
     <!-- DESNI DIO -->
@@ -248,17 +264,8 @@
 
                 </HBox>
 
-                <!-- PREKIDAČ TEME (SVIJETLI / TAMNI NAČIN) -->
-                <StackPane fx:id="themeToggleBtn"
-                           styleClass="icon-button, theme-toggle-btn"
-                           onMouseClicked="#toggleThemeFromHeader">
-                    <Label fx:id="themeToggleIcon" text="🌙" styleClass="theme-toggle-icon"/>
-                </StackPane>
-
                 <!-- OBAVIJESTI -->
-                <StackPane fx:id="notificationBellBtn"
-                           styleClass="icon-button"
-                           onMouseClicked="#openNotificationsFromHeader">
+                <StackPane styleClass="icon-button">
 
                     <ImageView fitWidth="18" fitHeight="18" preserveRatio="true">
                         <image>
@@ -266,12 +273,9 @@
                         </image>
                     </ImageView>
 
-                    <Region fx:id="notificationDot"
-                            styleClass="notification-dot"
+                    <Region styleClass="notification-dot"
                             StackPane.alignment="TOP_RIGHT"
-                            mouseTransparent="true"
-                            visible="false"
-                            managed="false">
+                            mouseTransparent="true">
 
                         <StackPane.margin>
                             <Insets top="9" right="10"/>
@@ -279,27 +283,14 @@
 
                     </Region>
 
-                    <Label fx:id="notificationBadgeLabel"
-                           text=""
-                           StackPane.alignment="TOP_RIGHT"
-                           mouseTransparent="true"
-                           visible="false"
-                           managed="false"
-                           style="-fx-background-color: #EF4444; -fx-text-fill: white; -fx-font-size: 9px; -fx-font-weight: bold; -fx-padding: 1 5 1 5; -fx-background-radius: 10;">
-                        <StackPane.margin>
-                            <Insets top="3" right="3"/>
-                        </StackPane.margin>
-                    </Label>
-
                 </StackPane>
 
                 <!-- PROFIL -->
-                <HBox styleClass="profile-box"
+                <HBox styleClass="profile-box" onMouseClicked="#showProfile"
                       alignment="CENTER_LEFT"
                       spacing="10">
 
-                    <Circle radius="16">
-                        <fill>
+                    <Circle fx:id="instructorProfileAvatar" radius="16">                        <fill>
                             <ImagePattern>
                                 <image>
                                     <Image url="@images/avatar.png"/>
@@ -319,12 +310,6 @@
 
                     </VBox>
 
-                    <ImageView fitWidth="12" fitHeight="12" preserveRatio="true">
-                        <image>
-                            <Image url="@images/chevron-down.png"/>
-                        </image>
-                    </ImageView>
-
                 </HBox>
 
             </HBox>
@@ -339,7 +324,7 @@
                       spacing="20">
 
                     <!-- STATISTIČKE KARTICE -->
-                    <HBox fx:id="dashboardStatsRow" spacing="20" minHeight="-Infinity">
+                    <HBox spacing="20">
 
                         <!-- MOJI KANDIDATI -->
                         <VBox styleClass="stat-card, stat-purple"
@@ -473,31 +458,6 @@
 
                         </VBox>
 
-                    </HBox>
-
-                    <HBox fx:id="vehicleSummaryCard" styleClass="vehicle-summary-card" spacing="16" alignment="CENTER_LEFT" minHeight="-Infinity" visible="false" managed="false">
-                        <StackPane styleClass="vehicle-icon-badge">
-                            <SVGPath content="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11m-14 0h14a2 2 0 012 2v4a1 1 0 01-1 1h-1a1 1 0 01-1-1v-1H6v1a1 1 0 01-1 1H4a1 1 0 01-1-1v-4a2 2 0 012-2zm2 3h2m6 0h2"
-                                     styleClass="vehicle-icon-svg" scaleX="0.95" scaleY="0.95"/>
-                        </StackPane>
-                        <VBox spacing="4" HBox.hgrow="ALWAYS" minWidth="0">
-                            <HBox alignment="CENTER_LEFT" spacing="10">
-                                <Label text="VAŠE ZADUŽENO VOZILO" styleClass="vehicle-summary-kicker"/>
-                                <Label fx:id="assignedVehicleStatusLabel" text="Servis ispravan" styleClass="vehicle-summary-status, vehicle-status-ok"/>
-                            </HBox>
-                            <Label fx:id="assignedVehicleLabel" text="Nema dodijeljenog vozila" styleClass="vehicle-summary-title"/>
-                            <Label fx:id="assignedVehicleMetaLabel" text="" styleClass="vehicle-summary-meta" wrapText="true"/>
-                        </VBox>
-                        <VBox spacing="4" alignment="CENTER_RIGHT">
-                            <Label text="Ažuriraj kilometražu" styleClass="vehicle-mileage-label"/>
-                            <HBox spacing="8" alignment="CENTER_RIGHT">
-                                <HBox styleClass="vehicle-mileage-box" alignment="CENTER_LEFT" spacing="4">
-                                    <TextField fx:id="mileageUpdateField" promptText="npr. 148500" prefWidth="105" styleClass="vehicle-mileage-input"/>
-                                    <Label text="km" styleClass="vehicle-mileage-suffix"/>
-                                </HBox>
-                                <Button text="Ažuriraj" styleClass="vehicle-summary-button" onAction="#updateAssignedVehicleMileage"/>
-                            </HBox>
-                        </VBox>
                     </HBox>
 
                     <!-- DONJI DIO DASHBOARDA -->

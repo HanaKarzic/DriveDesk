@@ -63,12 +63,10 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -473,18 +471,6 @@ public class InstructorExamController {
         });
 
         examTypeCombo.setItems(FXCollections.observableArrayList(ExamType.values()));
-        examTypeCombo.valueProperty().addListener((obs, oldVal, newType) -> {
-            if (newType == ExamType.THEORY) {
-                locationField.setText("Kakanj — Srednja škola „Kemal Kapetanović“");
-            } else if (newType == ExamType.PRACTICAL) {
-                locationField.setText("Kakanj — Poligon");
-                if (examDatePicker.getValue() != null && examDatePicker.getValue().getDayOfWeek() != DayOfWeek.SATURDAY) {
-                    examDatePicker.setValue(examDatePicker.getValue().with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY)));
-                }
-            } else if (newType == ExamType.FIRST_AID) {
-                locationField.setText("Dom zdravlja Kakanj");
-            }
-        });
         statusCombo.setItems(FXCollections.observableArrayList(ExamStatus.values()));
     }
 
@@ -750,7 +736,7 @@ public class InstructorExamController {
         examTypeCombo.setValue(ExamType.THEORY);
         examDatePicker.setValue(LocalDate.now().plusDays(1));
         examTimeField.setText("09:00");
-        locationField.setText("Kakanj — Srednja škola „Kemal Kapetanović“");
+        locationField.setText("Ispitni centar Zenica");
         statusCombo.setValue(ExamStatus.SCHEDULED);
         attemptField.setText("1");
         scoreField.clear();
@@ -1180,30 +1166,52 @@ public class InstructorExamController {
     }
 
     private void configureHoverEffects() {
-        for (Node card : List.of(kpiTotalCard, kpiUpcomingCard, kpiPassedCard, kpiFailedCard, upcomingSpotlightCard)) {
-            if (card != null) {
-                card.setOnMouseEntered(e -> {
-                    TranslateTransition lift = new TranslateTransition(Duration.millis(150), card);
-                    lift.setToY(-3);
-                    ScaleTransition scale = new ScaleTransition(Duration.millis(150), card);
-                    scale.setToX(1.015);
-                    scale.setToY(1.015);
-                    new ParallelTransition(lift, scale).play();
-                });
-                card.setOnMouseExited(e -> {
-                    TranslateTransition lift = new TranslateTransition(Duration.millis(150), card);
-                    lift.setToY(0);
-                    ScaleTransition scale = new ScaleTransition(Duration.millis(150), card);
-                    scale.setToX(1.0);
-                    scale.setToY(1.0);
-                    new ParallelTransition(lift, scale).play();
-                });
-            }
-        }
+        attachKpiHover(kpiTotalCard, "kpi-card-indigo-hover");
+        attachKpiHover(kpiUpcomingCard, "kpi-card-amber-hover");
+        attachKpiHover(kpiPassedCard, "kpi-card-emerald-hover");
+        attachKpiHover(kpiFailedCard, "kpi-card-rose-hover");
+        attachSpotlightHover(upcomingSpotlightCard);
         if (addExamButton != null) {
             addExamButton.setOnMouseEntered(e -> playScalePulse(addExamButton, 1.03));
             addExamButton.setOnMouseExited(e -> playScalePulse(addExamButton, 1.0));
         }
+    }
+
+    private void attachKpiHover(StackPane card, String hoverClass) {
+        if (card == null) return;
+        card.setOnMouseEntered(event -> animateKpiHover(card, hoverClass, true));
+        card.setOnMouseExited(event -> animateKpiHover(card, hoverClass, false));
+    }
+
+    private void animateKpiHover(StackPane card, String hoverClass, boolean hovered) {
+        if (hovered) {
+            if (!card.getStyleClass().contains(hoverClass)) card.getStyleClass().add(hoverClass);
+        } else {
+            card.getStyleClass().remove(hoverClass);
+        }
+        TranslateTransition lift = new TranslateTransition(Duration.millis(170), card);
+        lift.setToY(hovered ? -4 : 0);
+        lift.setInterpolator(Interpolator.EASE_OUT);
+        ScaleTransition scale = new ScaleTransition(Duration.millis(170), card);
+        scale.setToX(hovered ? 1.018 : 1.0);
+        scale.setToY(hovered ? 1.018 : 1.0);
+        scale.setInterpolator(Interpolator.EASE_OUT);
+        new ParallelTransition(lift, scale).play();
+    }
+
+    private void attachSpotlightHover(Node card) {
+        if (card == null) return;
+        card.setOnMouseEntered(event -> animateSpotlight(card, true));
+        card.setOnMouseExited(event -> animateSpotlight(card, false));
+    }
+
+    private void animateSpotlight(Node card, boolean hovered) {
+        TranslateTransition lift = new TranslateTransition(Duration.millis(150), card);
+        lift.setToY(hovered ? -3 : 0);
+        ScaleTransition scale = new ScaleTransition(Duration.millis(150), card);
+        scale.setToX(hovered ? 1.015 : 1.0);
+        scale.setToY(hovered ? 1.015 : 1.0);
+        new ParallelTransition(lift, scale).play();
     }
 
     private void playEntrance() {

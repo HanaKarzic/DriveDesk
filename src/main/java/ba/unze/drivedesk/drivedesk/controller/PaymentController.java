@@ -1,5 +1,6 @@
 package ba.unze.drivedesk.drivedesk.controller;
 
+import ba.unze.drivedesk.drivedesk.HelloApplication;
 import ba.unze.drivedesk.drivedesk.dao.CandidateDAO;
 import ba.unze.drivedesk.drivedesk.dao.DAOException;
 import ba.unze.drivedesk.drivedesk.dao.InstructorDAO;
@@ -180,7 +181,6 @@ public class PaymentController {
     private boolean initialLoadComplete;
 
     // Header & Layout Containers
-    @FXML private StackPane paymentsRoot;
     @FXML private VBox mainPageContent;
     @FXML private StackPane heroBannerCard;
     @FXML private Label pageTitleLabel;
@@ -290,6 +290,8 @@ public class PaymentController {
 
     @FXML
     private void initialize() {
+        HelloApplication.enhanceButtons(mainPageContent);
+        HelloApplication.enhanceButtons(drawerOverlay);
         applyRoundedClip(heroBannerCard, 28);
         applyRoundedClip(kpiTotalCard, 28);
         applyRoundedClip(kpiPendingCard, 28);
@@ -340,9 +342,16 @@ public class PaymentController {
 
     private void applyRolePresentation() {
         boolean admin = isAdmin();
-        if (paymentsRoot != null) {
-            paymentsRoot.getStyleClass().removeAll("payments-admin", "payments-instructor");
-            paymentsRoot.getStyleClass().add(admin ? "payments-admin" : "payments-instructor");
+        if (mainPageContent != null) {
+            mainPageContent.getStyleClass().remove("instructor-mode");
+            if (!admin) {
+                mainPageContent.getStyleClass().add("instructor-mode");
+                mainPageContent.setSpacing(14);
+                if (instructorProgressSection != null) instructorProgressSection.setSpacing(9);
+                if (candidateProgressList != null) candidateProgressList.setSpacing(16);
+            } else {
+                mainPageContent.setSpacing(10);
+            }
         }
         if (roleChipLabel != null) {
             roleChipLabel.setText(admin ? "ADMIN" : "INSTRUKTOR");

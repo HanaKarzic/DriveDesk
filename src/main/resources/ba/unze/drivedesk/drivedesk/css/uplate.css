@@ -3,23 +3,16 @@
     -fx-font-family: "Segoe UI";
 }
 
-.payments-page-scroll {
+.payments-body {
+    -fx-padding: 0;
     -fx-background-color: transparent;
-    -fx-background: transparent;
-    -fx-border-color: transparent;
 }
 
+.payments-page-scroll,
 .payments-page-scroll > .viewport {
     -fx-background-color: transparent;
-}
-
-.payments-body {
-    -fx-padding: 16px 22px 28px 24px;
-    -fx-background-color: transparent;
-}
-
-.payments-page.payments-instructor .payments-body {
-    -fx-padding: 18px 24px 32px 24px;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
 }
 
 /* =========================================
@@ -175,8 +168,7 @@
    VIBRANT GRADIENT KPI CARDS
    ========================================= */
 .statistics-row {
-    -fx-min-height: 116px;
-    -fx-pref-height: 118px;
+    -fx-min-height: 102px;
 }
 
 .kpi-card {
@@ -187,7 +179,7 @@
 }
 
 .kpi-card-inner {
-    -fx-padding: 19px 22px;
+    -fx-padding: 15px 18px;
 }
 
 .kpi-card-emerald {
@@ -412,6 +404,25 @@
     -fx-text-fill: #B45309;
 }
 
+/* Instructor view keeps the candidate carousel compact so the payment table
+   receives the available height. */
+.payments-body.instructor-mode .statistics-row { -fx-min-height: 92px; -fx-spacing: 18px; }
+.payments-body.instructor-mode .kpi-card { -fx-min-height: 88px; -fx-pref-height: 92px; -fx-max-height: 92px; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.22), 17, 0, 0, 5); }
+.payments-body.instructor-mode .kpi-card-inner { -fx-padding: 14px 18px; -fx-spacing: 3px; }
+.payments-body.instructor-mode .kpi-number { -fx-font-size: 19px; }
+.payments-body.instructor-mode .kpi-label { -fx-font-size: 9px; }
+.payments-body.instructor-mode .kpi-description { -fx-font-size: 10px; }
+.payments-body.instructor-mode .kpi-icon-circle { -fx-min-width: 28px; -fx-pref-width: 28px; -fx-max-width: 28px; -fx-min-height: 28px; -fx-pref-height: 28px; -fx-max-height: 28px; }
+.payments-body.instructor-mode .progress-section-card { -fx-padding: 9px 13px; -fx-spacing: 6px; }
+.payments-body.instructor-mode .progress-scroll { -fx-min-height: 82px; -fx-pref-height: 84px; -fx-max-height: 88px; }
+.payments-body.instructor-mode .candidate-carousel-card { -fx-padding: 6px 8px; -fx-spacing: 5px; }
+.payments-body.instructor-mode .progress-list-container { -fx-spacing: 12px; }
+.payments-body.instructor-mode .candidate-progress-name { -fx-font-size: 11px; }
+.payments-body.instructor-mode .candidate-progress-numbers { -fx-font-size: 10px; }
+.payments-body.instructor-mode .candidate-carousel-card .progress-bar { -fx-pref-height: 5px; }
+.payments-body.instructor-mode .status-pill-compact { -fx-padding: 2px 6px; -fx-font-size: 9px; }
+.payments-body.instructor-mode .table-card { -fx-padding: 13px 15px 12px 15px; }
+
 .remaining-mini-pill-paid {
     -fx-background-color: #DCFCE7;
     -fx-border-color: #86EFAC;
@@ -511,7 +522,7 @@
 }
 
 .filter-card {
-    -fx-padding: 16px 20px;
+    -fx-padding: 12px 16px;
 }
 
 .filter-label {
@@ -1363,3 +1374,16 @@
     -fx-border-color: #4338CA;
     -fx-text-fill: #FFFFFF;
 }
+
+/* Instruktor: više prostora oko sadržaja i među karticama */
+.payments-body.instructor-mode {
+    -fx-padding: 10px 22px 10px 26px;
+    -fx-spacing: 14px;
+}
+
+.payments-body.instructor-mode .kpi-card-inner { -fx-padding: 15px 20px; }
+.payments-body.instructor-mode .kpi-card { -fx-min-height: 108px; -fx-pref-height: 110px; -fx-max-height: 112px; }
+.payments-body.instructor-mode .progress-section-card { -fx-padding: 13px 18px; -fx-spacing: 9px; }
+.payments-body.instructor-mode .progress-scroll { -fx-min-height: 94px; -fx-pref-height: 96px; -fx-max-height: 100px; }
+.payments-body.instructor-mode .progress-list-container { -fx-spacing: 16px; }
+.payments-body.instructor-mode .candidate-carousel-card { -fx-padding: 8px 12px; }
