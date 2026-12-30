@@ -22,6 +22,7 @@ import ba.unze.drivedesk.drivedesk.service.DocumentService;
 import ba.unze.drivedesk.drivedesk.service.ExamService;
 import ba.unze.drivedesk.drivedesk.service.UserSession;
 import ba.unze.drivedesk.drivedesk.service.NotificationService;
+import ba.unze.drivedesk.drivedesk.service.ThemeManager;
 import javafx.animation.Animation;
 import javafx.animation.Timeline;
 import javafx.animation.KeyFrame;
@@ -91,6 +92,19 @@ public class InstruktorDashboardController {
     @FXML private Region notificationDot;
     @FXML private Label notificationBadgeLabel;
     @FXML private StackPane notificationBellBtn;
+    @FXML private Button themeToggleButton;
+    private final Consumer<Boolean> themeListener = this::updateThemeButton;
+
+    private void updateThemeButton(boolean dark) {
+        themeToggleButton.setText(dark ? "☀" : "☾");
+        themeToggleButton.setAccessibleText(dark ? "Svijetla tema" : "Tamna tema");
+        themeToggleButton.setTooltip(new javafx.scene.control.Tooltip(dark ? "Svijetla tema" : "Tamna tema"));
+    }
+
+    @FXML private void toggleThemeFromHeader() {
+        ThemeManager.toggleDarkMode();
+    }
+
 
     private final NotificationService notificationService = new NotificationService();
     private final Timeline notificationRefreshTimer = new Timeline(new KeyFrame(Duration.seconds(30), e -> refreshNotificationBadge()));
@@ -711,6 +725,7 @@ public class InstruktorDashboardController {
         }
 
         contentArea.getChildren().setAll(homeContent);
+            ThemeManager.install(contentArea.getScene());
         setActive(navHome);
         refreshHomeDashboardData();
         refreshNotificationBadge();
@@ -728,7 +743,19 @@ public class InstruktorDashboardController {
     private void showSchedule() {
         setActive(navSchedule);
         loadInstructorPage(
-                "/ba/unze/drivedesk/drivedesk/instruktor/pages/raspored-casova.fxml"
+                "/ba/unze/drivedesk/drivedesk/instruktor/pages/raspored-casova.fxml", controller -> {
+                    if (controller instanceof InstructorScheduleController schedule) {
+                        schedule.setOpenLessons(() -> {
+                            setActive(navLessons);
+                            loadInstructorPage("/ba/unze/drivedesk/drivedesk/instruktor/pages/evidencija-casova.fxml",
+                                    lessonController -> {
+                                        if (lessonController instanceof InstructorLessonsViewController lessons) {
+                                            javafx.application.Platform.runLater(lessons::openLessonDialog);
+                                        }
+                                    });
+                        });
+                    }
+                }
         );
     }
 
@@ -788,6 +815,19 @@ public class InstruktorDashboardController {
      * Učitava stranicu u centralni dio instruktorskog dashboarda.
      */
     private void initializeNotificationBadge() {
+        updateThemeButton(ThemeManager.isDarkMode());
+        themeToggleButton.sceneProperty().addListener((obs, previous, current) -> {
+            ThemeManager.removeListener(themeListener);
+            if (current != null) {
+                ThemeManager.install(current);
+                ThemeManager.addListener(themeListener);
+                updateThemeButton(ThemeManager.isDarkMode());
+            }
+        });
+        if (themeToggleButton.getScene() != null) {
+            ThemeManager.install(themeToggleButton.getScene());
+            ThemeManager.addListener(themeListener);
+        }
         refreshNotificationBadge();
         notificationRefreshTimer.setCycleCount(Animation.INDEFINITE);
         notificationBellBtn.sceneProperty().addListener((obs, oldScene, newScene) -> {
@@ -866,6 +906,7 @@ public class InstruktorDashboardController {
             Parent page = loader.load();
             preparePage.accept(loader.getController());
             contentArea.getChildren().setAll(page);
+            ThemeManager.install(contentArea.getScene());
 
         } catch (IOException e) {
             e.printStackTrace();

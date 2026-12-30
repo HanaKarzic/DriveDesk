@@ -4,6 +4,7 @@ package ba.unze.drivedesk.drivedesk.controller;
 import ba.unze.drivedesk.drivedesk.dao.InstructorDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLInstructorDAO;
 import ba.unze.drivedesk.drivedesk.model.Instructor;
+import ba.unze.drivedesk.drivedesk.service.ThemeManager;
 
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -37,6 +38,36 @@ import java.util.List;
 public class InstructorPageController {
 
     @FXML private VBox pageContent;
+    @FXML private StackPane instructorPageRoot;
+
+    @FXML private void openFleet() {
+        var user = ba.unze.drivedesk.drivedesk.service.UserSession.getCurrentUser();
+        if (user == null || !user.isActive() || !"ADMIN".equalsIgnoreCase(user.getRoleName())) return;
+        try {
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource(
+                    "/ba/unze/drivedesk/drivedesk/vozni-park.fxml"));
+            javafx.scene.Parent fleet = loader.load();
+            Button back = new Button("← Instruktori");
+            back.getStyleClass().add("toolbar-button");
+            VBox screen = new VBox(8, back, fleet);
+            screen.getStyleClass().add("candidate-content");
+            VBox.setVgrow(fleet, Priority.ALWAYS);
+            back.setOnAction(event -> {
+                instructorPageRoot.getChildren().remove(screen);
+                pageContent.setManaged(true);
+                pageContent.setVisible(true);
+                ThemeManager.install(instructorPageRoot.getScene());
+            });
+            pageContent.setVisible(false);
+            pageContent.setManaged(false);
+            instructorPageRoot.getChildren().add(screen);
+            ThemeManager.install(instructorPageRoot.getScene());
+        } catch (Exception ex) {
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Vozni park nije moguće otvoriti: " + ex.getMessage());
+            alert.showAndWait();
+        }
+    }
+
     @FXML private GridPane tableHeader;
     @FXML private VBox instructorsList;
     @FXML private VBox emptyState;

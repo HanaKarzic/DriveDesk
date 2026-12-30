@@ -4,6 +4,7 @@ import ba.unze.drivedesk.drivedesk.model.Notification;
 import ba.unze.drivedesk.drivedesk.model.NotificationType;
 import ba.unze.drivedesk.drivedesk.model.User;
 import ba.unze.drivedesk.drivedesk.service.NotificationService;
+import ba.unze.drivedesk.drivedesk.service.ThemeManager;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.ScaleTransition;
@@ -132,6 +133,7 @@ final class NotificationPopover {
         Bounds bounds = anchor.localToScreen(anchor.getBoundsInLocal());
         if (bounds == null) return;
         popup.show(anchor, bounds.getMaxX() - card.getPrefWidth(), bounds.getMaxY() + 8);
+        ThemeManager.install(popup.getScene());
         card.setOpacity(0);
         card.setScaleX(0.97);
         card.setScaleY(0.97);

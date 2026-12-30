@@ -17,7 +17,7 @@
 <?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.shape.Circle?>
 
-<StackPane xmlns="http://javafx.com/javafx"
+<StackPane fx:id="instructorPageRoot" xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="ba.unze.drivedesk.drivedesk.controller.InstructorPageController"
       styleClass="candidate-page"
@@ -32,6 +32,7 @@
             <StackPane styleClass="hero-icon-badge"><SVGPath content="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm12 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" styleClass="hero-icon-svg"/></StackPane>
             <VBox spacing="3"><Label text="Instruktori" styleClass="page-heading"/><Label text="Pregled instruktora i njihovog opterećenja u sistemu" styleClass="page-subtitle"/></VBox>
             <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Vozni park" onAction="#openFleet" styleClass="toolbar-button, hero-secondary-button"/>
             <Button fx:id="newInstructorButton" text="＋  Novi instruktor" onAction="#openNewInstructor" styleClass="toolbar-button, hero-main-button"/>
             <Button fx:id="pdfButton" text="PDF izvještaj" styleClass="toolbar-button, hero-secondary-button"><graphic><SVGPath content="M3 1.5 H9 L12.5 5 V14 H3 Z M9 1.5 V5 H12.5 M5 8 H10 M5 10.5 H10" styleClass="button-icon"/></graphic></Button>
             <Button fx:id="exportButton" text="Izvoz u Excel / CSV" styleClass="toolbar-button, hero-secondary-button"><graphic><SVGPath content="M8 1.5 V10 M4.5 6.5 L8 10 L11.5 6.5 M2 12 V14 H14 V12" styleClass="button-icon"/></graphic></Button>

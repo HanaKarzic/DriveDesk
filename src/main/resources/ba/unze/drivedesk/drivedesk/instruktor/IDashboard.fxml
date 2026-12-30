@@ -265,7 +265,12 @@
                 </HBox>
 
                 <!-- OBAVIJESTI -->
-                <StackPane styleClass="icon-button">
+                <Button fx:id="themeToggleButton" text="☾" accessibleText="Tamna tema"
+                        styleClass="icon-button, theme-header-symbol"
+                        onAction="#toggleThemeFromHeader"/>
+                <StackPane fx:id="notificationBellBtn"
+                           styleClass="icon-button"
+                           onMouseClicked="#openNotificationsFromHeader">
 
                     <ImageView fitWidth="18" fitHeight="18" preserveRatio="true">
                         <image>
@@ -273,15 +278,30 @@
                         </image>
                     </ImageView>
 
-                    <Region styleClass="notification-dot"
+                    <Region fx:id="notificationDot"
+                            styleClass="notification-dot"
                             StackPane.alignment="TOP_RIGHT"
-                            mouseTransparent="true">
+                            mouseTransparent="true"
+                            visible="false"
+                            managed="false">
 
                         <StackPane.margin>
                             <Insets top="9" right="10"/>
                         </StackPane.margin>
 
                     </Region>
+
+                    <Label fx:id="notificationBadgeLabel"
+                           text=""
+                           StackPane.alignment="TOP_RIGHT"
+                           mouseTransparent="true"
+                           visible="false"
+                           managed="false"
+                           style="-fx-background-color: #EF4444; -fx-text-fill: white; -fx-font-size: 9px; -fx-font-weight: bold; -fx-padding: 1 5 1 5; -fx-background-radius: 10;">
+                        <StackPane.margin>
+                            <Insets top="3" right="3"/>
+                        </StackPane.margin>
+                    </Label>
 
                 </StackPane>
 

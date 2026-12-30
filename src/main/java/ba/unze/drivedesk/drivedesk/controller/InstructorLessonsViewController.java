@@ -162,7 +162,7 @@ public class InstructorLessonsViewController {
     }
 
     @FXML
-    private void openLessonDialog() {
+    void openLessonDialog() {
         lessonDialogController.prepareNewLesson();
         lessonOverlay.setManaged(true);
         lessonOverlay.setVisible(true);
@@ -609,7 +609,7 @@ public class InstructorLessonsViewController {
     private String initials(String name) {
         return java.util.Arrays.stream(name.trim().split("\\s+"))
                 .filter(part -> !part.isBlank()).limit(2)
-                .map(part -> part.substring(0, 1).toUpperCase(java.util.Locale.ROOT))
+                .map(part -> part.substring(0, 1).toUpperCase(Locale.ROOT))
                 .collect(java.util.stream.Collectors.joining());
     }
 

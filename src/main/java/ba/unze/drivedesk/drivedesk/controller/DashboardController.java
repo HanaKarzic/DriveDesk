@@ -5,6 +5,7 @@ import ba.unze.drivedesk.drivedesk.model.Lesson;
 import ba.unze.drivedesk.drivedesk.model.LessonStatus;
 import ba.unze.drivedesk.drivedesk.service.AdminDashboardService;
 import ba.unze.drivedesk.drivedesk.service.NotificationService;
+import ba.unze.drivedesk.drivedesk.service.ThemeManager;
 import ba.unze.drivedesk.drivedesk.model.UserProfile;
 import ba.unze.drivedesk.drivedesk.service.UserProfileService;
 import javafx.animation.ScaleTransition;
@@ -91,6 +92,19 @@ public class DashboardController {
     @FXML private Region notificationDot;
     @FXML private Label notificationBadgeLabel;
     @FXML private StackPane notificationBellBtn;
+    @FXML private Button themeToggleButton;
+    private final Consumer<Boolean> themeListener = this::updateThemeButton;
+
+    private void updateThemeButton(boolean dark) {
+        themeToggleButton.setText(dark ? "☀" : "☾");
+        themeToggleButton.setAccessibleText(dark ? "Svijetla tema" : "Tamna tema");
+        themeToggleButton.setTooltip(new Tooltip(dark ? "Svijetla tema" : "Tamna tema"));
+    }
+
+    @FXML private void toggleThemeFromHeader() {
+        ThemeManager.toggleDarkMode();
+    }
+
 
     private final NotificationService notificationService = new NotificationService();
     private final Timeline notificationRefreshTimer = new Timeline(new KeyFrame(Duration.seconds(30), e -> refreshNotificationBadge()));
@@ -455,6 +469,7 @@ public class DashboardController {
         if ("pocetnaNav".equals(id)) {
             contentArea.setPadding(DEFAULT_CONTENT_PADDING);
             contentArea.getChildren().setAll(homeContent);
+            ThemeManager.install(contentArea.getScene());
             updateHeaderDate();
             loadLoggedInUserInfo();
             loadHeaderAvatar();
@@ -483,6 +498,19 @@ public class DashboardController {
     }
 
     private void initializeNotificationBadge() {
+        updateThemeButton(ThemeManager.isDarkMode());
+        themeToggleButton.sceneProperty().addListener((obs, previous, current) -> {
+            ThemeManager.removeListener(themeListener);
+            if (current != null) {
+                ThemeManager.install(current);
+                ThemeManager.addListener(themeListener);
+                updateThemeButton(ThemeManager.isDarkMode());
+            }
+        });
+        if (themeToggleButton.getScene() != null) {
+            ThemeManager.install(themeToggleButton.getScene());
+            ThemeManager.addListener(themeListener);
+        }
         refreshNotificationBadge();
         notificationRefreshTimer.setCycleCount(Animation.INDEFINITE);
         notificationBellBtn.sceneProperty().addListener((obs, oldScene, newScene) -> {
@@ -652,7 +680,7 @@ public class DashboardController {
             if (List.of("kandidati", "instruktori", "casovi", "uplate", "ispiti", "korisnici").contains(pageName)) {
                 decoratePageHeader(page);
             }
-            if (page instanceof javafx.scene.layout.Region region) {
+            if (page instanceof Region region) {
                 region.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
                 VBox.setVgrow(region, Priority.ALWAYS);
             }
@@ -663,6 +691,7 @@ public class DashboardController {
                     ? new Insets(18, 28, 18, 28)
                     : DEFAULT_CONTENT_PADDING);
             contentArea.getChildren().setAll(page);
+            ThemeManager.install(contentArea.getScene());
             if (navItem != null) {
                 setActiveNavigation(navItem);
             } else if ("obavijesti".equals(pageName) && profilNav != null) {

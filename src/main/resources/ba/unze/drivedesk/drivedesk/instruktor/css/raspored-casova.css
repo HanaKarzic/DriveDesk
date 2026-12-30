@@ -260,3 +260,13 @@
     -fx-text-fill: white;
     -fx-font-weight: bold;
 }
+
+/* Rows populated from the existing DD44 lesson service. */
+.schedule-data-row {
+    -fx-padding: 12 18;
+    -fx-border-color: transparent transparent #E9EAF0 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-alignment: center-left;
+}
+.schedule-data-row .label { -fx-font-size: 12px; -fx-text-fill: #343447; }
+.schedule-empty-box { -fx-padding: 28; }
