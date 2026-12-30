@@ -21,6 +21,12 @@ import ba.unze.drivedesk.drivedesk.model.User;
 import ba.unze.drivedesk.drivedesk.service.DocumentService;
 import ba.unze.drivedesk.drivedesk.service.ExamService;
 import ba.unze.drivedesk.drivedesk.service.UserSession;
+import ba.unze.drivedesk.drivedesk.service.NotificationService;
+import javafx.animation.Animation;
+import javafx.animation.Timeline;
+import javafx.animation.KeyFrame;
+import javafx.scene.layout.Region;
+import java.util.function.Consumer;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
@@ -82,6 +88,12 @@ public class InstruktorDashboardController {
     private final LessonDAO lessonDAO = new MySQLLessonDAO();
     private final ExamService examService = new ExamService();
     private final DocumentService documentService = new DocumentService();
+    @FXML private Region notificationDot;
+    @FXML private Label notificationBadgeLabel;
+    @FXML private StackPane notificationBellBtn;
+
+    private final NotificationService notificationService = new NotificationService();
+    private final Timeline notificationRefreshTimer = new Timeline(new KeyFrame(Duration.seconds(30), e -> refreshNotificationBadge()));
     @FXML private Circle instructorProfileAvatar;
     private Map<Integer, Document> medicalDocsByCandidate = Map.of();
     private Map<Integer, Boolean> medicalChecklistByCandidate = Map.of();
@@ -151,6 +163,7 @@ public class InstruktorDashboardController {
         refreshHomeDashboardData();
         configureDashboardHoverEffects();
         playDashboardEntrance();
+        initializeNotificationBadge();
     }
 
     private void configureDashboardHoverEffects() {
@@ -700,6 +713,7 @@ public class InstruktorDashboardController {
         contentArea.getChildren().setAll(homeContent);
         setActive(navHome);
         refreshHomeDashboardData();
+        refreshNotificationBadge();
     }
 
     @FXML
@@ -773,7 +787,63 @@ public class InstruktorDashboardController {
     /**
      * Učitava stranicu u centralni dio instruktorskog dashboarda.
      */
+    private void initializeNotificationBadge() {
+        refreshNotificationBadge();
+        notificationRefreshTimer.setCycleCount(Animation.INDEFINITE);
+        notificationBellBtn.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) notificationRefreshTimer.stop();
+            else { refreshNotificationBadge(); notificationRefreshTimer.play(); }
+        });
+        if (notificationBellBtn.getScene() != null) notificationRefreshTimer.play();
+    }
+
+    private void refreshNotificationBadge() {
+        User currentUser = UserSession.getCurrentUser();
+        if (currentUser == null || !currentUser.isActive()) {
+            updateNotificationBadge(0);
+            return;
+        }
+        try {
+            updateNotificationBadge(notificationService.getUnreadCount(currentUser.getUserId()));
+        } catch (Exception ignored) {
+            updateNotificationBadge(0);
+        }
+    }
+
+    private void updateNotificationBadge(int count) {
+        if (notificationDot != null) {
+            notificationDot.setVisible(false);
+            notificationDot.setManaged(false);
+        }
+        if (notificationBadgeLabel != null) {
+            boolean show = count > 0;
+            notificationBadgeLabel.setText(count > 99 ? "99+" : String.valueOf(count));
+            notificationBadgeLabel.setVisible(show);
+            notificationBadgeLabel.setManaged(show);
+        }
+    }
+
+    @FXML
+    private void openNotificationsFromHeader() {
+        NotificationPopover.show(notificationBellBtn, UserSession.getCurrentUser(), notificationService,
+                () -> loadNotificationPage(true), () -> loadNotificationPage(false), this::updateNotificationBadge);
+    }
+
+    private void loadNotificationPage(boolean openComposer) {
+        loadInstructorPage("/ba/unze/drivedesk/drivedesk/obavijesti.fxml", controller -> {
+            if (controller instanceof NotificationsController notifications) {
+                setActive(null);
+                notifications.setOnUnreadCountChanged(this::updateNotificationBadge);
+                if (openComposer) notifications.openComposeFromPopover();
+            }
+        });
+    }
+
     private void loadInstructorPage(String resourcePath) {
+        loadInstructorPage(resourcePath, controller -> {});
+    }
+
+    private void loadInstructorPage(String resourcePath, Consumer<Object> preparePage) {
         if (contentArea == null) {
             return;
         }
@@ -794,7 +864,7 @@ public class InstruktorDashboardController {
             }
 
             Parent page = loader.load();
-
+            preparePage.accept(loader.getController());
             contentArea.getChildren().setAll(page);
 
         } catch (IOException e) {
@@ -840,6 +910,7 @@ public class InstruktorDashboardController {
 
             Stage stage = (Stage) contentArea.getScene().getWindow();
 
+            notificationRefreshTimer.stop();
             UserSession.clear();
 
             stage.setScene(new Scene(loginRoot));

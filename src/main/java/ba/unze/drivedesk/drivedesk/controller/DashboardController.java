@@ -4,6 +4,7 @@ import ba.unze.drivedesk.drivedesk.model.User;
 import ba.unze.drivedesk.drivedesk.model.Lesson;
 import ba.unze.drivedesk.drivedesk.model.LessonStatus;
 import ba.unze.drivedesk.drivedesk.service.AdminDashboardService;
+import ba.unze.drivedesk.drivedesk.service.NotificationService;
 import ba.unze.drivedesk.drivedesk.model.UserProfile;
 import ba.unze.drivedesk.drivedesk.service.UserProfileService;
 import javafx.animation.ScaleTransition;
@@ -87,6 +88,13 @@ public class DashboardController {
     @FXML private ScrollPane scheduleScroll;
     @FXML private HBox kandidatiNav, instruktoriNav, casoviNav;
 
+    @FXML private Region notificationDot;
+    @FXML private Label notificationBadgeLabel;
+    @FXML private StackPane notificationBellBtn;
+
+    private final NotificationService notificationService = new NotificationService();
+    private final Timeline notificationRefreshTimer = new Timeline(new KeyFrame(Duration.seconds(30), e -> refreshNotificationBadge()));
+
     private final AdminDashboardService adminDashboardService = new AdminDashboardService();
     private final Timeline headerDateTimer = new Timeline(new KeyFrame(Duration.minutes(1),
             event -> updateHeaderDate()));
@@ -104,6 +112,7 @@ public class DashboardController {
         configureDashboardStatHover();
         loadLoggedInUserInfo();
         initializeHomeDashboard();
+        initializeNotificationBadge();
     }
 
     private static final DateTimeFormatter HEADER_DATE =
@@ -450,6 +459,7 @@ public class DashboardController {
             loadLoggedInUserInfo();
             loadHeaderAvatar();
             refreshSchedule();
+            refreshNotificationBadge();
             setActiveNavigation(clickedItem);
             return;
         }
@@ -470,6 +480,57 @@ public class DashboardController {
 
         if (pageName == null) return;
         loadPageIntoContentArea(pageName, clickedItem);
+    }
+
+    private void initializeNotificationBadge() {
+        refreshNotificationBadge();
+        notificationRefreshTimer.setCycleCount(Animation.INDEFINITE);
+        notificationBellBtn.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) notificationRefreshTimer.stop();
+            else { refreshNotificationBadge(); notificationRefreshTimer.play(); }
+        });
+        if (notificationBellBtn.getScene() != null) notificationRefreshTimer.play();
+    }
+
+    private void refreshNotificationBadge() {
+        User currentUser = UserSession.getCurrentUser();
+        if (currentUser == null || !currentUser.isActive()) {
+            updateNotificationBadge(0);
+            return;
+        }
+        try {
+            updateNotificationBadge(notificationService.getUnreadCount(currentUser.getUserId()));
+        } catch (Exception ignored) {
+            updateNotificationBadge(0);
+        }
+    }
+
+    private void updateNotificationBadge(int count) {
+        if (notificationDot != null) {
+            notificationDot.setVisible(false);
+            notificationDot.setManaged(false);
+        }
+        if (notificationBadgeLabel != null) {
+            boolean show = count > 0;
+            notificationBadgeLabel.setText(count > 99 ? "99+" : String.valueOf(count));
+            notificationBadgeLabel.setVisible(show);
+            notificationBadgeLabel.setManaged(show);
+        }
+    }
+
+    @FXML
+    private void openNotificationsFromHeader() {
+        NotificationPopover.show(notificationBellBtn, UserSession.getCurrentUser(), notificationService,
+                () -> loadNotificationPage(true), () -> loadNotificationPage(false), this::updateNotificationBadge);
+    }
+
+    private void loadNotificationPage(boolean openComposer) {
+        loadPageIntoContentArea("obavijesti", null, controller -> {
+            if (controller instanceof NotificationsController notifications) {
+                notifications.setOnUnreadCountChanged(this::updateNotificationBadge);
+                if (openComposer) notifications.openComposeFromPopover();
+            }
+        });
     }
 
     @FXML
@@ -598,12 +659,16 @@ public class DashboardController {
             contentArea.setPadding("kandidati".equals(pageName) || "instruktori".equals(pageName)
                     || "casovi".equals(pageName)
                     || "uplate".equals(pageName) || "ispiti".equals(pageName)
-                    || "statistika".equals(pageName) || "profil-admin".equals(pageName) || "korisnici".equals(pageName)
+                    || "statistika".equals(pageName) || "profil-admin".equals(pageName) || "korisnici".equals(pageName) || "obavijesti".equals(pageName)
                     ? new Insets(18, 28, 18, 28)
                     : DEFAULT_CONTENT_PADDING);
             contentArea.getChildren().setAll(page);
             if (navItem != null) {
                 setActiveNavigation(navItem);
+            } else if ("obavijesti".equals(pageName) && profilNav != null) {
+                for (Node item : profilNav.getParent().getChildrenUnmodifiable()) {
+                    item.getStyleClass().remove("active");
+                }
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -682,6 +747,7 @@ public class DashboardController {
 
             Stage stage = (Stage) contentArea.getScene().getWindow();
 
+            notificationRefreshTimer.stop();
             UserSession.clear();
 
             stage.setTitle("DriveDesk - Prijava");

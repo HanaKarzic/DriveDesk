@@ -8,6 +8,8 @@ import ba.unze.drivedesk.drivedesk.dao.MySQLInstructorDAO;
 import ba.unze.drivedesk.drivedesk.model.Candidate;
 import ba.unze.drivedesk.drivedesk.model.Instructor;
 import ba.unze.drivedesk.drivedesk.model.TrainingStatus;
+import ba.unze.drivedesk.drivedesk.service.NotificationService;
+import ba.unze.drivedesk.drivedesk.service.UserSession;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -30,6 +32,7 @@ public class CandidateDialogController {
     private Runnable onSave;
 
     private final CandidateDAO candidateDAO = new MySQLCandidateDAO();
+    private final NotificationService notificationService = new NotificationService();
     private final InstructorDAO instructorDAO = new MySQLInstructorDAO();
 
     private final Map<String, Integer> instructorIds = new HashMap<>();
@@ -447,7 +450,8 @@ public class CandidateDialogController {
                     new BigDecimal(priceField.getText().trim())
             );
 
-            candidateDAO.saveWithCategory(
+            Integer previousInstructorId = editMode ? editingCandidate.getInstructorId() : null;
+            int savedCandidateId = candidateDAO.saveWithCategory(
                     candidate,
                     originalCategoryId,
                     categoryId,
@@ -457,6 +461,25 @@ public class CandidateDialogController {
                     )
             );
 
+            candidate.setCandidateId(savedCandidateId);
+            String notificationWarning = "";
+            if (previousInstructorId == null || previousInstructorId.intValue() != instructorId.intValue()) {
+                try {
+                    var recipient = instructorDAO.findById(instructorId);
+                    if (recipient.isPresent() && recipient.get().isActive()) {
+                        int notificationId = notificationService.notifyCandidateAssigned(
+                                UserSession.getCurrentUser(), candidate, recipient.get(),
+                                categoryComboBox.getValue(), editMode);
+                        if (notificationId <= 0) {
+                            notificationWarning = "\nObavijest nije poslana; podaci kandidata su sačuvani.";
+                        }
+                    }
+                } catch (RuntimeException ex) {
+                    notificationWarning = "\nObavijest nije poslana; podaci kandidata su sačuvani.";
+                    ex.printStackTrace();
+                }
+            }
+
             Alert successAlert =
                     new Alert(Alert.AlertType.INFORMATION);
 
@@ -464,9 +487,9 @@ public class CandidateDialogController {
             successAlert.setHeaderText(null);
 
             successAlert.setContentText(
-                    editMode
+                    (editMode
                             ? "Podaci o kandidatu su uspješno ažurirani."
-                            : "Kandidat je uspješno dodan."
+                            : "Kandidat je uspješno dodan.") + notificationWarning
             );
 
             successAlert.showAndWait();
