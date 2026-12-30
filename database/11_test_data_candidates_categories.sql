@@ -6,12 +6,6 @@ SET i.phone = COALESCE(i.phone, '061 111 111'),
     i.email = COALESCE(i.email, 'amila.cehajic@drivedesk.demo')
 WHERE u.username = 'amila.cehajic';
 
-UPDATE instructors i
-JOIN users u ON u.user_id = i.user_id
-SET i.phone = COALESCE(i.phone, '061 222 222'),
-    i.email = COALESCE(i.email, 'demo.instruktor@drivedesk.demo')
-WHERE u.username = 'demo.instruktor';
-
 INSERT INTO candidates (
     instructor_id,
     first_name,
@@ -51,11 +45,11 @@ FROM (
     UNION ALL SELECT '0000000000009', 'Ena', 'Smajić', '2004-07-30', 'Visoko', '0600000009',
            'ena.test@example.com', 'ACTIVE', 1450.00, 'amila.cehajic'
     UNION ALL SELECT '0000000000010', 'Danis', 'Kapić', '2003-03-19', 'Kakanj', '0600000010',
-           'danis.test@example.com', 'ACTIVE', 1700.00, 'demo.instruktor'
+           'danis.test@example.com', 'ACTIVE', 1700.00, 'amila.cehajic'
     UNION ALL SELECT '0000000000011', 'Faris', 'Čengić', '2002-10-25', 'Visoko', '0600000011',
-           'faris.test@example.com', 'COMPLETED', 1800.00, 'demo.instruktor'
+           'faris.test@example.com', 'COMPLETED', 1800.00, 'amila.cehajic'
     UNION ALL SELECT '0000000000012', 'Iva', 'Ramić', '2005-04-04', 'Breza', '0600000012',
-           'iva.test@example.com', 'ACTIVE', 1300.00, 'demo.instruktor'
+           'iva.test@example.com', 'ACTIVE', 1300.00, 'amila.cehajic'
 ) AS seed
 JOIN users u ON u.username = seed.instructor_username
 JOIN instructors i ON i.user_id = u.user_id

@@ -7,8 +7,7 @@ public class PasswordHashGenerator {
 
     private static final String[] USERNAMES = {
             "admin",
-            "amila.cehajic",
-            "demo.instruktor"
+            "amila.cehajic"
     };
 
     private PasswordHashGenerator() {

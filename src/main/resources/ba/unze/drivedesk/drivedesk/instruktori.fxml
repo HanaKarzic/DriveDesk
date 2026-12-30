@@ -20,17 +20,17 @@
 <StackPane xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="ba.unze.drivedesk.drivedesk.controller.InstructorPageController"
-      styleClass="candidate-page"
+      fx:id="instructorPageRoot" styleClass="candidate-page, instruktori-page"
       stylesheets="@css/kandidati.css"
       minHeight="0" maxWidth="Infinity" maxHeight="Infinity">
 
     <VBox fx:id="pageContent" styleClass="candidate-content" spacing="10" minHeight="0" maxWidth="Infinity" maxHeight="Infinity">
 
     <!-- NASLOV I AKCIJE -->
-    <StackPane styleClass="candidate-hero">
-        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="hero-content">
+    <StackPane styleClass="candidate-hero, instr-hero, instr-hover-card">
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="hero-content, instr-hero-content">
             <StackPane styleClass="hero-icon-badge"><SVGPath content="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm12 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" styleClass="hero-icon-svg"/></StackPane>
-            <VBox spacing="3"><Label text="Instruktori" styleClass="page-heading"/><Label text="Pregled instruktora i njihovog opterećenja u sistemu" styleClass="page-subtitle"/></VBox>
+            <VBox spacing="3"><HBox alignment="CENTER_LEFT" spacing="10"><Label text="Upravljanje instruktorima" styleClass="page-heading, instr-hero-title"/><Label fx:id="instructorCountBadge" text="0 instruktora" styleClass="instr-count-badge"/></HBox><Label text="Pregled instruktora i njihovog opterećenja u sistemu" styleClass="page-subtitle, instr-hero-subtitle" wrapText="true"/></VBox>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="newInstructorButton" text="＋  Novi instruktor" onAction="#openNewInstructor" styleClass="toolbar-button, hero-main-button"/>
             <Button fx:id="pdfButton" text="PDF izvještaj" styleClass="toolbar-button, hero-secondary-button"><graphic><SVGPath content="M3 1.5 H9 L12.5 5 V14 H3 Z M9 1.5 V5 H12.5 M5 8 H10 M5 10.5 H10" styleClass="button-icon"/></graphic></Button>
@@ -38,21 +38,33 @@
         </HBox>
     </StackPane>
 
+    <HBox styleClass="instructor-view-tabs" spacing="8" alignment="CENTER_LEFT">
+        <Button fx:id="instructorsViewButton" text="Instruktori"
+                styleClass="instructor-view-tab, instructor-view-tab-active"
+                onAction="#showInstructorsView"/>
+        <Button fx:id="fleetViewButton" text="Vozila autoškole"
+                styleClass="instructor-view-tab"
+                onAction="#showFleetView"/>
+    </HBox>
+
+    <StackPane fx:id="instructorViewHost" VBox.vgrow="ALWAYS" minHeight="0" maxWidth="Infinity" maxHeight="Infinity">
+      <VBox fx:id="instructorListContent" spacing="12" minHeight="0" maxWidth="Infinity" maxHeight="Infinity">
+
     <!-- STATISTIKE: iste dimenzije i raspored kao KANDIDATI -->
-    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="stats-row">
-        <StackPane styleClass="stat-card, stat-violet" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
+    <HBox spacing="14" alignment="CENTER_LEFT" styleClass="stats-row, instr-stats-row">
+        <StackPane styleClass="stat-card, stat-violet, instr-stat-card, instr-hover-card" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
             <VBox spacing="3" styleClass="stat-card-inner"><HBox alignment="CENTER_LEFT" spacing="4"><Label text="UKUPNO INSTRUKTORA" styleClass="stat-card-title" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="stat-icon-box"><ImageView fitWidth="32" fitHeight="32" preserveRatio="true"><image><Image url="@images/stat-candidates-darkpurple.png"/></image></ImageView></StackPane></HBox><HBox alignment="BASELINE_LEFT" spacing="5"><Label fx:id="totalLabel" text="0" styleClass="stat-card-number"/><Label text="instruktora" styleClass="stat-card-description"/></HBox><Label text="Ukupno registrovano" styleClass="stat-card-footnote"/></VBox>
         </StackPane>
-        <StackPane styleClass="stat-card, stat-blue" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
+        <StackPane styleClass="stat-card, stat-blue, instr-stat-card, instr-hover-card" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
             <VBox spacing="3" styleClass="stat-card-inner"><HBox alignment="CENTER_LEFT" spacing="4"><Label text="AKTIVNI INSTRUKTORI" styleClass="stat-card-title" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="stat-icon-box"><ImageView fitWidth="32" fitHeight="32" preserveRatio="true"><image><Image url="@images/stat-driving-darkpurple.png"/></image></ImageView></StackPane></HBox><HBox alignment="BASELINE_LEFT" spacing="5"><Label fx:id="activeLabel" text="0" styleClass="stat-card-number"/><Label text="instruktora" styleClass="stat-card-description"/></HBox><Label text="Aktivni" styleClass="stat-card-footnote"/></VBox>
         </StackPane>
-        <StackPane styleClass="stat-card, stat-amber" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
+        <StackPane styleClass="stat-card, stat-amber, instr-stat-card, instr-hover-card" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
             <VBox spacing="3" styleClass="stat-card-inner"><HBox alignment="CENTER_LEFT" spacing="4"><Label text="NEAKTIVNI INSTRUKTORI" styleClass="stat-card-title" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="stat-icon-box"><ImageView fitWidth="32" fitHeight="32" preserveRatio="true"><image><Image url="@images/stat-theory-darkpurple.png"/></image></ImageView></StackPane></HBox><HBox alignment="BASELINE_LEFT" spacing="5"><Label fx:id="inactiveLabel" text="0" styleClass="stat-card-number"/><Label text="instruktora" styleClass="stat-card-description"/></HBox><Label text="Neaktivni" styleClass="stat-card-footnote"/></VBox>
         </StackPane>
-        <StackPane styleClass="stat-card, stat-green" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
+        <StackPane styleClass="stat-card, stat-green, instr-stat-card, instr-hover-card" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
             <VBox spacing="3" styleClass="stat-card-inner"><HBox alignment="CENTER_LEFT" spacing="4"><Label text="DODIJELJENI KANDIDATI" styleClass="stat-card-title" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="stat-icon-box"><ImageView fitWidth="32" fitHeight="32" preserveRatio="true"><image><Image url="@images/stat-passed-darkpurple.png"/></image></ImageView></StackPane></HBox><HBox alignment="BASELINE_LEFT" spacing="5"><Label fx:id="candidatesLabel" text="0" styleClass="stat-card-number"/><Label text="kandidata" styleClass="stat-card-description"/></HBox><Label text="Polaznici obuke" styleClass="stat-card-footnote"/></VBox>
         </StackPane>
-        <StackPane styleClass="stat-card, stat-pink" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
+        <StackPane styleClass="stat-card, stat-pink, instr-stat-card, instr-hover-card" HBox.hgrow="ALWAYS" minWidth="0" prefWidth="0">
             <VBox spacing="3" styleClass="stat-card-inner"><HBox alignment="CENTER_LEFT" spacing="4"><Label text="ČASOVI OVOG MJESECA" styleClass="stat-card-title" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><StackPane styleClass="stat-icon-box"><ImageView fitWidth="32" fitHeight="32" preserveRatio="true"><image><Image url="@images/stat-archived-darkpurple.png"/></image></ImageView></StackPane></HBox><HBox alignment="BASELINE_LEFT" spacing="5"><Label fx:id="lessonsLabel" text="0" styleClass="stat-card-number"/><Label text="časova" styleClass="stat-card-description"/></HBox><Label text="Održani časovi" styleClass="stat-card-footnote"/></VBox>
         </StackPane>
     </HBox>
@@ -184,6 +196,13 @@
                 </HBox>
         </VBox>
     </HBox>
+      </VBox>
+
+      <VBox fx:id="fleetContent" spacing="0" minHeight="0" maxWidth="Infinity" maxHeight="Infinity"
+            visible="false" managed="false">
+        <fx:include fx:id="fleetView" source="vozni-park.fxml" VBox.vgrow="ALWAYS"/>
+      </VBox>
+    </StackPane>
     </VBox>
     <StackPane fx:id="instructorOverlay" styleClass="candidate-overlay" visible="false" managed="false" maxWidth="Infinity" maxHeight="Infinity">
         <Region styleClass="candidate-backdrop" onMouseClicked="#closeDialog" maxWidth="Infinity" maxHeight="Infinity"/>
