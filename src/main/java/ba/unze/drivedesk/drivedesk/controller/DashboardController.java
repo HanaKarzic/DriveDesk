@@ -1,8 +1,5 @@
 package ba.unze.drivedesk.drivedesk.controller;
 
-import ba.unze.drivedesk.drivedesk.model.User;
-import ba.unze.drivedesk.drivedesk.model.UserProfile;
-import ba.unze.drivedesk.drivedesk.service.UserProfileService;
 import javafx.animation.ScaleTransition;
 import javafx.animation.Animation;
 import javafx.animation.Interpolator;
@@ -12,6 +9,7 @@ import javafx.animation.Timeline;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Arc;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
@@ -30,8 +28,33 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import ba.unze.drivedesk.drivedesk.dao.CandidateDAO;
+import ba.unze.drivedesk.drivedesk.dao.LessonDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLCandidateDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLLessonDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLPaymentDAO;
+import ba.unze.drivedesk.drivedesk.dao.PaymentDAO;
+import ba.unze.drivedesk.drivedesk.model.Candidate;
+import ba.unze.drivedesk.drivedesk.model.Exam;
+import ba.unze.drivedesk.drivedesk.model.ExamStatus;
+import ba.unze.drivedesk.drivedesk.model.Lesson;
+import ba.unze.drivedesk.drivedesk.model.LessonStatus;
+import ba.unze.drivedesk.drivedesk.model.Payment;
+import ba.unze.drivedesk.drivedesk.model.TrainingStatus;
+import ba.unze.drivedesk.drivedesk.model.User;
+import ba.unze.drivedesk.drivedesk.service.ExamService;
+import ba.unze.drivedesk.drivedesk.service.NotificationService;
+import ba.unze.drivedesk.drivedesk.service.ThemeManager;
 import ba.unze.drivedesk.drivedesk.service.UserSession;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -39,73 +62,62 @@ import javafx.stage.Stage;
 public class DashboardController {
 
     private static final Insets DEFAULT_CONTENT_PADDING = new Insets(24, 30, 40, 30);
+    private static final DateTimeFormatter HEADER_DATE_FMT = DateTimeFormatter.ofPattern("d. MMMM yyyy.", Locale.forLanguageTag("bs-BA"));
 
+    private final NotificationService notificationService = new NotificationService();
+    private final CandidateDAO candidateDAO = new MySQLCandidateDAO();
+    private final LessonDAO lessonDAO = new MySQLLessonDAO();
+    private final PaymentDAO paymentDAO = new MySQLPaymentDAO();
+    private final ExamService examService = new ExamService();
+
+    @FXML private Label dateLabel;
     @FXML private HBox dashboardStatsRow;
+    @FXML private Label statActiveCandidatesValue;
+    @FXML private Label statActiveCandidatesNote;
+    @FXML private Label statTodayLessonsValue;
+    @FXML private Label statTodayLessonsNote;
+    @FXML private Label statWeekExamsValue;
+    @FXML private Label statWeekExamsNote;
+    @FXML private Label statMonthlyRevenueValue;
+    @FXML private Label statMonthlyRevenueNote;
+    @FXML private Label donutValueLabel;
+    @FXML private Arc donutPassedArc;
+    @FXML private Arc donutFailedArc;
+    @FXML private Arc donutPendingArc;
+    @FXML private Label donutPassedLabel;
+    @FXML private Label donutFailedLabel;
+    @FXML private Label donutPendingLabel;
+    @FXML private Label donutFooterLabel;
+    @FXML private Label todayLessonsCountLabel;
     @FXML private VBox reminderForm;
     @FXML private TextField reminderField;
     @FXML private VBox reminderList;
     @FXML private Label emptyReminders;
     @FXML private VBox contentArea;
     @FXML private HBox statistikaNav;
-    @FXML private HBox profilNav;
-    @FXML private Label headerWelcomeLabel;
-    @FXML private Label headerProfileName;
-    @FXML private Label headerProfileRole;
+    @FXML private Region notificationDot;
+    @FXML private Label notificationBadgeLabel;
+    @FXML private StackPane notificationBellBtn;
+    @FXML private StackPane themeToggleBtn;
+    @FXML private Label themeToggleIcon;
 
-    private final UserProfileService userProfileService = new UserProfileService();
     private List<Node> homeContent;
-    private ProfileController profileController;
 
     @FXML
     private void initialize() {
         homeContent = new ArrayList<>(contentArea.getChildren());
+        contentArea.sceneProperty().addListener((obs, oldScene, newScene) -> ThemeManager.install(newScene));
+        ThemeManager.install(contentArea.getScene());
+        updateThemeToggleIcon(ThemeManager.isDarkMode());
+        ThemeManager.addListener(this::updateThemeToggleIcon);
         configureDashboardStatHover();
-        loadLoggedInUserInfo();
+        if (dateLabel != null) {
+            dateLabel.setText("Pregled rada autoškole za danas • " + LocalDate.now().format(HEADER_DATE_FMT));
+        }
+        refreshDashboardStatistics();
+        refreshNotificationBadge();
     }
-    private void loadLoggedInUserInfo() {
-        User currentUser = UserSession.getCurrentUser();
 
-        if (currentUser == null) {
-            return;
-        }
-
-        String username = currentUser.getUsername();
-
-        String fullName = username;
-
-        try {
-            UserProfile profile = userProfileService.getCurrentUserProfile();
-
-            if (profile != null
-                    && profile.getFullName() != null
-                    && !profile.getFullName().isBlank()) {
-
-                fullName = profile.getFullName().trim();
-            }
-
-        } catch (RuntimeException exception) {
-            exception.printStackTrace();
-        }
-
-        String role = currentUser.getRoleName();
-
-        String roleLabel;
-
-        if (role == null || role.isBlank()) {
-            roleLabel = "Korisnik";
-        } else if (role.equalsIgnoreCase("ADMIN")) {
-            roleLabel = "Administrator";
-        } else if (role.equalsIgnoreCase("EMPLOYEE")
-                || role.equalsIgnoreCase("INSTRUCTOR")) {
-            roleLabel = "Instruktor";
-        } else {
-            roleLabel = role;
-        }
-
-        headerWelcomeLabel.setText("Dobrodošli, " + fullName);
-        headerProfileName.setText(fullName);
-        headerProfileRole.setText(roleLabel);
-    }
     private void configureDashboardStatHover() {
         if (dashboardStatsRow == null) return;
         for (Node card : dashboardStatsRow.getChildren()) {
@@ -138,6 +150,8 @@ public class DashboardController {
             contentArea.setPadding(DEFAULT_CONTENT_PADDING);
             contentArea.getChildren().setAll(homeContent);
             setActiveNavigation(clickedItem);
+            refreshDashboardStatistics();
+            refreshNotificationBadge();
             return;
         }
 
@@ -151,7 +165,7 @@ public class DashboardController {
             case "statistikaNav" -> "statistika";
             case "dokumentacijaNav" -> "dokumentacija";
             case "korisniciNav" -> "korisnici";
-            case "profilNav" -> "profil-admin";
+            case "postavkeNav" -> "postavke";
             default -> null;
         };
 
@@ -160,32 +174,245 @@ public class DashboardController {
     }
 
     @FXML
-    private void openProfileFromHeader() {
-        loadPageIntoContentArea("profil-admin", profilNav);
-    }
-
-    @FXML
     private void openStatisticsFromHome() {
         loadPageIntoContentArea("statistika", statistikaNav);
     }
 
-    private static void decoratePageHeader(Node node) {
+    @FXML
+    private void toggleThemeFromHeader() {
+        ThemeManager.toggleDarkMode();
+    }
+
+    private void updateThemeToggleIcon(boolean dark) {
+        if (themeToggleIcon != null) {
+            themeToggleIcon.setText(dark ? "☀" : "🌙");
+        }
+        if (themeToggleBtn != null) {
+            javafx.scene.control.Tooltip.install(themeToggleBtn,
+                    new javafx.scene.control.Tooltip(dark ? "Prebaci na svijetli način" : "Prebaci na tamni način"));
+        }
+    }
+
+    @FXML
+    private void openNotificationsFromHeader() {
+        NotificationPopover.show(notificationBellBtn, UserSession.getCurrentUser(), notificationService,
+                () -> loadNotificationPage(true),
+                () -> loadNotificationPage(false),
+                this::updateNotificationBadge);
+    }
+
+    private void loadNotificationPage(boolean openComposer) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                    "/ba/unze/drivedesk/drivedesk/obavijesti.fxml"));
+            Node page = loader.load();
+            decoratePageHeader(page);
+            if (loader.getController() instanceof NotificationsController controller) {
+                controller.setOnUnreadCountChanged(this::updateNotificationBadge);
+                if (openComposer) controller.openComposeFromPopover();
+            }
+            if (page instanceof javafx.scene.layout.Region region) {
+                region.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+                VBox.setVgrow(region, Priority.ALWAYS);
+            }
+            contentArea.setPadding(new Insets(18, 28, 18, 28));
+            contentArea.getChildren().setAll(page);
+            for (Node node : statistikaNav.getParent().getChildrenUnmodifiable()) {
+                node.getStyleClass().remove("active");
+            }
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    private void refreshDashboardStatistics() {
+        LocalDate today = LocalDate.now();
+        YearMonth currentMonth = YearMonth.from(today);
+        YearMonth previousMonth = currentMonth.minusMonths(1);
+        LocalDate weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate weekEnd = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+
+        try {
+            List<Candidate> candidates = candidateDAO.findAll();
+            long activeCandidates = candidates.stream()
+                    .filter(c -> c.getTrainingStatus() == null || c.getTrainingStatus() == TrainingStatus.ACTIVE)
+                    .count();
+            long newThisMonth = candidates.stream()
+                    .filter(c -> c.getCreatedAt() != null && YearMonth.from(c.getCreatedAt()).equals(currentMonth))
+                    .count();
+            if (statActiveCandidatesValue != null) {
+                statActiveCandidatesValue.setText(String.valueOf(activeCandidates));
+            }
+            if (statActiveCandidatesNote != null) {
+                statActiveCandidatesNote.setText("+" + newThisMonth + " ovog mjeseca");
+            }
+
+            List<Lesson> lessons = lessonDAO.findAll();
+            List<Lesson> todayLessons = lessons.stream()
+                    .filter(l -> l.getLessonDate() != null && l.getLessonDate().toLocalDate().equals(today))
+                    .toList();
+            long todayScheduled = todayLessons.stream().filter(l -> l.getLessonStatus() == LessonStatus.SCHEDULED).count();
+            long todayCompleted = todayLessons.stream().filter(l -> l.getLessonStatus() == LessonStatus.COMPLETED).count();
+            if (statTodayLessonsValue != null) {
+                statTodayLessonsValue.setText(String.valueOf(todayLessons.size()));
+            }
+            if (statTodayLessonsNote != null) {
+                statTodayLessonsNote.setText(todayScheduled + " u toku • " + todayCompleted + " završeno");
+            }
+            if (todayLessonsCountLabel != null) {
+                todayLessonsCountLabel.setText(todayLessons.size() + " termina");
+            }
+
+            List<Exam> exams = examService.findAll();
+            List<Exam> weekExams = exams.stream()
+                    .filter(e -> e.getExamDate() != null
+                            && !e.getExamDate().toLocalDate().isBefore(weekStart)
+                            && !e.getExamDate().toLocalDate().isAfter(weekEnd))
+                    .toList();
+            long weekScheduled = weekExams.stream().filter(e -> e.getStatus() == ExamStatus.SCHEDULED).count();
+            long weekPassed = weekExams.stream().filter(e -> e.getStatus() == ExamStatus.PASSED).count();
+            if (statWeekExamsValue != null) {
+                statWeekExamsValue.setText(String.valueOf(weekExams.size()));
+            }
+            if (statWeekExamsNote != null) {
+                statWeekExamsNote.setText(weekScheduled + " zakazanih • " + weekPassed + " položenih");
+            }
+
+            long totalPassed = exams.stream().filter(e -> e.getStatus() == ExamStatus.PASSED).count();
+            long totalFailed = exams.stream().filter(e -> e.getStatus() == ExamStatus.FAILED).count();
+            long totalPending = exams.stream().filter(e -> e.getStatus() == ExamStatus.SCHEDULED || e.getStatus() == ExamStatus.POSTPONED).count();
+            long evaluated = totalPassed + totalFailed;
+            long passRatePct = evaluated > 0 ? Math.round((totalPassed * 100.0) / evaluated) : 0;
+            if (donutValueLabel != null) donutValueLabel.setText(passRatePct + "%");
+            if (donutPassedLabel != null) donutPassedLabel.setText("Položili: " + totalPassed);
+            if (donutFailedLabel != null) donutFailedLabel.setText("Pali: " + totalFailed);
+            if (donutPendingLabel != null) donutPendingLabel.setText("U toku: " + totalPending);
+            updateExamDonutArcs(totalPassed, totalFailed, totalPending);
+            if (donutFooterLabel != null) {
+                donutFooterLabel.setText(exams.isEmpty()
+                        ? "Nema podataka o ispitima."
+                        : "Ukupno evidentirano " + exams.size() + " ispitnih zapisa.");
+            }
+
+            List<Payment> payments = paymentDAO.findAll();
+            BigDecimal thisMonthRevenue = BigDecimal.ZERO;
+            BigDecimal prevMonthRevenue = BigDecimal.ZERO;
+            for (Payment p : payments) {
+                if (p.getAmount() == null || p.getPaymentDate() == null) continue;
+                YearMonth ym = YearMonth.from(p.getPaymentDate());
+                if (ym.equals(currentMonth)) {
+                    thisMonthRevenue = thisMonthRevenue.add(p.getAmount());
+                } else if (ym.equals(previousMonth)) {
+                    prevMonthRevenue = prevMonthRevenue.add(p.getAmount());
+                }
+            }
+            if (statMonthlyRevenueValue != null) {
+                statMonthlyRevenueValue.setText(formatKm(thisMonthRevenue));
+            }
+            if (statMonthlyRevenueNote != null) {
+                if (prevMonthRevenue.compareTo(BigDecimal.ZERO) > 0) {
+                    BigDecimal diffPct = thisMonthRevenue.subtract(prevMonthRevenue)
+                            .multiply(BigDecimal.valueOf(100))
+                            .divide(prevMonthRevenue, 0, RoundingMode.HALF_UP);
+                    String sign = diffPct.compareTo(BigDecimal.ZERO) >= 0 ? "+" : "";
+                    statMonthlyRevenueNote.setText(sign + diffPct.toPlainString() + "% od prošlog mjeseca");
+                } else {
+                    statMonthlyRevenueNote.setText(thisMonthRevenue.compareTo(BigDecimal.ZERO) > 0
+                            ? "Aktivne uplate ovog mjeseca"
+                            : "Nema uplata ovog mjeseca");
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // Ako baza nije dostupna, kartice ostaju na zadanim vrijednostima bez rušenja ekrana.
+        }
+    }
+
+    private void updateExamDonutArcs(long passed, long failed, long pending) {
+        if (donutPassedArc == null || donutFailedArc == null || donutPendingArc == null) return;
+        long total = passed + failed + pending;
+        if (total <= 0) {
+            donutPassedArc.setLength(0);
+            donutFailedArc.setLength(0);
+            donutPendingArc.setLength(0);
+            return;
+        }
+        double passedLen = -(passed * 360.0 / total);
+        double failedLen = -(failed * 360.0 / total);
+        double pendingLen = -(pending * 360.0 / total);
+
+        donutPassedArc.setStartAngle(90);
+        donutPassedArc.setLength(passedLen);
+
+        donutFailedArc.setStartAngle(90 + passedLen);
+        donutFailedArc.setLength(failedLen);
+
+        donutPendingArc.setStartAngle(90 + passedLen + failedLen);
+        donutPendingArc.setLength(pendingLen);
+    }
+
+    private String formatKm(BigDecimal amount) {
+        BigDecimal value = amount != null ? amount : BigDecimal.ZERO;
+        return String.format(Locale.US, "%.2f KM", value.setScale(2, RoundingMode.HALF_UP));
+    }
+
+    private void refreshNotificationBadge() {
+        User currentUser = UserSession.getCurrentUser();
+        if (currentUser == null) {
+            updateNotificationBadge(0);
+            return;
+        }
+        try {
+            updateNotificationBadge(notificationService.getUnreadCount(currentUser.getUserId()));
+        } catch (Exception ignored) {
+            updateNotificationBadge(0);
+        }
+    }
+
+    private void updateNotificationBadge(int count) {
+        if (notificationDot != null) {
+            notificationDot.setVisible(false);
+            notificationDot.setManaged(false);
+        }
+        if (notificationBadgeLabel != null) {
+            boolean show = count > 0;
+            notificationBadgeLabel.setText(count > 99 ? "99+" : String.valueOf(count));
+            notificationBadgeLabel.setVisible(show);
+            notificationBadgeLabel.setManaged(show);
+        }
+    }
+
+    static void decoratePageHeader(Node node) {
+        CardHoverEffects.install(node);
+        decoratePageHeaderNode(node);
+    }
+
+    private static void decoratePageHeaderNode(Node node) {
         if (node instanceof StackPane header
                 && (header.getStyleClass().contains("candidate-hero")
                 || header.getStyleClass().contains("lesson-hero")
-                || header.getStyleClass().contains("hero-banner"))) {
+                || header.getStyleClass().contains("hero-banner")
+                || header.getStyleClass().contains("instr-hero")
+                || header.getStyleClass().contains("rep-hero")
+                || header.getStyleClass().contains("notif-hero")
+                || header.getStyleClass().contains("fleet-hero")
+                || header.getStyleClass().contains("settings-hero"))) {
             addHeaderDecoration(header);
             return;
         }
         if (node instanceof Parent parent) {
             for (Node child : parent.getChildrenUnmodifiable()) {
-                decoratePageHeader(child);
+                decoratePageHeaderNode(child);
             }
         }
     }
 
-    static void addHeaderDecoration(StackPane header) {
+    public static void addHeaderDecoration(StackPane header) {
+        if (header.lookup(".hero-decor-circle-1") != null
+                || header.getChildren().stream().anyMatch(child -> child.getStyleClass().contains("hero-decoration-pane"))) {
+            return;
+        }
         Pane decoration = new Pane();
+        decoration.getStyleClass().add("hero-decoration-pane");
         decoration.setMouseTransparent(true);
         decoration.setMinSize(0, 0);
         decoration.setPrefSize(0, 0);
@@ -239,33 +466,11 @@ public class DashboardController {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(
                     "/ba/unze/drivedesk/drivedesk/" + pageName + ".fxml"));
-
-            if ("postavke".equals(pageName)) {
-                loader.setController(new SettingsController());
-            }
-
             Node page = loader.load();
-            if (loader.getController() instanceof ProfileController profile) {
-                    profile.restoreEditsFrom(profileController);
-                    profileController = profile;
-                    profile.setNavigation(destination -> {
-                        String navId = switch (destination) {
-                            case "kandidati" -> "kandidatiNav";
-                            case "instruktori" -> "instruktoriNav";
-                            case "casovi" -> "casoviNav";
-                            case "izvjestaji" -> "izvjestajiNav";
-                            case "dokumentacija" -> "dokumentacijaNav";
-                            default -> null;
-                        };
-                        if (navId != null && page.getScene() != null) {
-                            Node navigation = page.getScene().getRoot().lookup("#" + navId);
-                            if (navigation != null) loadPageIntoContentArea(destination, navigation);
-                        }
-                    });
+            if ("obavijesti".equals(pageName) && loader.getController() instanceof NotificationsController nc) {
+                nc.setOnUnreadCountChanged(this::updateNotificationBadge);
             }
-            if (List.of("kandidati", "instruktori", "casovi", "uplate", "ispiti", "korisnici").contains(pageName)) {
-                decoratePageHeader(page);
-            }
+            decoratePageHeader(page);
             if (page instanceof javafx.scene.layout.Region region) {
                 region.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
                 VBox.setVgrow(region, Priority.ALWAYS);
@@ -273,12 +478,18 @@ public class DashboardController {
             contentArea.setPadding("kandidati".equals(pageName) || "instruktori".equals(pageName)
                     || "casovi".equals(pageName)
                     || "uplate".equals(pageName) || "ispiti".equals(pageName)
-                    || "statistika".equals(pageName) || "profil-admin".equals(pageName) || "korisnici".equals(pageName)
+                    || "statistika".equals(pageName)
+                    || "izvjestaji".equals(pageName)
+                    || "obavijesti".equals(pageName)
                     ? new Insets(18, 28, 18, 28)
                     : DEFAULT_CONTENT_PADDING);
             contentArea.getChildren().setAll(page);
             if (navItem != null) {
                 setActiveNavigation(navItem);
+            } else if ("obavijesti".equals(pageName) && statistikaNav != null) {
+                for (Node node : statistikaNav.getParent().getChildrenUnmodifiable()) {
+                    node.getStyleClass().remove("active");
+                }
             }
         } catch (IOException e) {
             e.printStackTrace();

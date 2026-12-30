@@ -6,17 +6,25 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Stranica POSTAVKE - lista opcija (sidebar i zaglavlje ostaju u glavnom prozoru). -->
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ba.unze.drivedesk.drivedesk.controller.SettingsController"
       styleClass="main-content"
       stylesheets="@css/postavke.css">
 
-    <VBox styleClass="settings-body" spacing="5" VBox.vgrow="ALWAYS" minHeight="0">
+    <StackPane styleClass="settings-hero" alignment="CENTER_LEFT">
+        <HBox styleClass="settings-hero-content" alignment="CENTER_LEFT" spacing="14">
+            <VBox spacing="3" HBox.hgrow="ALWAYS"><Label text="KORISNIČKI RAČUN" styleClass="hero-kicker"/><Label text="Postavke" styleClass="hero-title"/><Label text="Upravljajte profilom, sigurnošću i izgledom aplikacije" styleClass="hero-subtitle"/></VBox>
+            <Label text="ADMIN" styleClass="role-badge"/>
+        </HBox>
+    </StackPane>
 
-        <Label text="Postavke" styleClass="page-heading"/>
+    <VBox styleClass="settings-body" spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
+
 
         <Label text="Račun" styleClass="section-title"/>
         <VBox styleClass="options-card" minHeight="-Infinity">
@@ -49,6 +57,13 @@
 
         <Label text="Aplikacija" styleClass="section-title"/>
         <VBox styleClass="options-card" minHeight="-Infinity">
+            <HBox styleClass="option-row" alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="2" HBox.hgrow="ALWAYS">
+                    <Label text="Tamni način" styleClass="option-title"/>
+                    <Label text="Primijeni tamnu temu na sve stranice DriveDesk-a" styleClass="option-desc"/>
+                </VBox>
+                <CheckBox fx:id="darkModeToggle" onAction="#toggleDarkMode" styleClass="option-switch"/>
+            </HBox>
             <HBox styleClass="option-row" alignment="CENTER_LEFT" spacing="12">
                 <VBox spacing="2" HBox.hgrow="ALWAYS">
                     <Label text="Jezik" styleClass="option-title"/>

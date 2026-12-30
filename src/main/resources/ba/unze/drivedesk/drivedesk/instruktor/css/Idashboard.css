@@ -52,19 +52,6 @@
     -fx-text-fill: white;
 }
 
-.nav-svg-icon {
-    -fx-fill: transparent;
-    -fx-stroke: #D8D3EE;
-    -fx-stroke-width: 1.9;
-    -fx-stroke-line-cap: round;
-    -fx-stroke-line-join: round;
-}
-
-.nav-item:hover .nav-svg-icon,
-.nav-item.active .nav-svg-icon {
-    -fx-stroke: #FFFFFF;
-}
-
 
 /* ODJAVA */
 
@@ -210,10 +197,6 @@
     -fx-pref-height: 126;
     -fx-max-height: 126;
     -fx-effect: dropshadow(gaussian, rgba(25, 23, 47, 0.08), 12, 0, 0, 3);
-}
-
-.stat-card:hover {
-    -fx-effect: dropshadow(gaussian, rgba(74, 58, 132, 0.22), 20, 0, 0, 6);
 }
 
 /* Prva boja = gornji dio, druga = bijela kartica */
@@ -421,11 +404,331 @@
     -fx-padding: 12;
 }
 
-.nav-svg-icon {
+.panel-link-clickable {
+    -fx-cursor: hand;
+}
+
+.panel-link-clickable:hover {
+    -fx-underline: true;
+}
+
+.transparent-scroll,
+.transparent-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* REDOVI RASPOREDA I KANDIDATA ZA ISPIT */
+.schedule-row {
+    -fx-background-color: #FAFAFC;
+    -fx-background-radius: 8;
+    -fx-padding: 7 8 7 8;
+}
+
+.schedule-row-time {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6540C9;
+}
+
+.schedule-row-text {
+    -fx-font-size: 11px;
+    -fx-text-fill: #25243A;
+}
+
+.exam-candidate-row {
+    -fx-background-color: #FAFAFC;
+    -fx-border-color: #ECECF2;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-padding: 8 10 8 10;
+}
+
+.exam-candidate-row:hover {
+    -fx-background-color: #F6F4FC;
+    -fx-border-color: #DDD5F8;
+}
+
+.exam-candidate-name {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1B1A2E;
+}
+
+.exam-candidate-meta {
+    -fx-font-size: 10px;
+    -fx-text-fill: #6B6F85;
+}
+
+/* BADGE ZA LJEKARSKO UVJERENJE */
+.med-badge {
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10 4 10;
+    -fx-cursor: hand;
+}
+
+.med-badge-ok {
+    -fx-background-color: #DCFCE7;
+    -fx-border-color: #86EFAC;
+    -fx-text-fill: #15803D;
+}
+
+.med-badge-ok:hover {
+    -fx-background-color: #BBF7D0;
+}
+
+.med-badge-missing {
+    -fx-background-color: #FFEDD5;
+    -fx-border-color: #FDBA74;
+    -fx-text-fill: #C2410C;
+}
+
+.med-badge-missing:hover {
+    -fx-background-color: #FED7AA;
+}
+
+.med-source-pill {
+    -fx-background-color: #EEF2FF;
+    -fx-background-radius: 10;
+    -fx-text-fill: #4338CA;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10 4 10;
+}
+
+.reminder-row {
+    -fx-background-color: white;
+    -fx-border-color: #ECECF2;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 7 10 7 10;
+}
+
+.reminder-row-warn {
+    -fx-border-color: #FED7AA;
+    -fx-background-color: #FFF7ED;
+}
+
+.reminder-title {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #25243A;
+}
+
+.reminder-desc {
+    -fx-font-size: 10px;
+    -fx-text-fill: #6B6F85;
+}
+
+/* MODALNI PREGLED LJEKARSKOG */
+.modal-backdrop {
+    -fx-background-color: rgba(18, 17, 36, 0.42);
+}
+
+.modal-card {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-padding: 20 22 20 22;
+    -fx-effect: dropshadow(gaussian, rgba(18, 17, 36, 0.25), 28, 0, 0, 8);
+}
+
+.modal-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1B1A2E;
+}
+
+.modal-close-btn {
+    -fx-background-color: #F4F4F8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #55546A;
+    -fx-font-size: 12px;
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-cursor: hand;
+}
+
+.modal-close-btn:hover {
+    -fx-background-color: #E8E6F2;
+}
+
+.modal-info-box {
+    -fx-background-color: #F9F9FC;
+    -fx-border-color: #ECECF2;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-padding: 10 12 10 12;
+}
+
+.modal-doc-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1B1A2E;
+}
+
+.preview-frame-box {
+    -fx-background-color: #F8F8FC;
+    -fx-border-color: #E5E6F0;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 14;
+    -fx-min-height: 200;
+}
+
+.preview-textarea {
+    -fx-background-color: white;
+    -fx-border-color: #DFE0EB;
+    -fx-border-radius: 8;
+    -fx-font-size: 12px;
+}
+
+.preview-hint-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1B1A2E;
+    -fx-text-alignment: center;
+}
+
+.preview-hint-desc {
+    -fx-font-size: 11px;
+    -fx-text-fill: #6B6F85;
+    -fx-text-alignment: center;
+}
+
+/* =========================================
+   KARTICA ZADUŽENOG VOZILA I KILOMETRAŽE
+   ========================================= */
+.vehicle-summary-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14px;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 14px;
+    -fx-border-width: 1px 1px 1px 4px;
+    -fx-border-insets: 0;
+    -fx-padding: 16px 20px;
+    -fx-effect: dropshadow(gaussian, rgba(30, 27, 75, 0.06), 14, 0, 0, 4);
+}
+
+.vehicle-summary-card:hover {
+    -fx-border-color: #C7D2FE #C7D2FE #C7D2FE #4F46E5;
+    -fx-effect: dropshadow(gaussian, rgba(79, 70, 229, 0.14), 18, 0, 0, 6);
+}
+
+.vehicle-icon-badge {
+    -fx-min-width: 50px;
+    -fx-pref-width: 50px;
+    -fx-max-width: 50px;
+    -fx-min-height: 50px;
+    -fx-pref-height: 50px;
+    -fx-max-height: 50px;
+    -fx-background-color: linear-gradient(to bottom right, #EEF2FF, #E0E7FF);
+    -fx-border-color: #C7D2FE;
+    -fx-border-radius: 13px;
+    -fx-background-radius: 13px;
+}
+
+.vehicle-icon-svg {
     -fx-fill: transparent;
-    -fx-stroke: #C7D2FE;
-    -fx-stroke-width: 1.9;
+    -fx-stroke: #4F46E5;
+    -fx-stroke-width: 1.8;
     -fx-stroke-line-cap: round;
     -fx-stroke-line-join: round;
 }
-.nav-item:hover .nav-svg-icon, .nav-item.active .nav-svg-icon { -fx-stroke: white; }
+
+.vehicle-summary-kicker {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #64748B;
+}
+
+.vehicle-summary-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1E1B4B;
+}
+
+.vehicle-summary-meta {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+}
+
+.vehicle-summary-status {
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-padding: 3px 10px;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+}
+
+.vehicle-status-ok {
+    -fx-background-color: #DCFCE7;
+    -fx-border-color: #86EFAC;
+    -fx-text-fill: #15803D;
+}
+
+.vehicle-status-warning {
+    -fx-background-color: #FEF3C7;
+    -fx-border-color: #FCD34D;
+    -fx-text-fill: #B45309;
+}
+
+.vehicle-mileage-label {
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #64748B;
+}
+
+.vehicle-mileage-box {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 9px;
+    -fx-background-radius: 9px;
+    -fx-padding: 0 10px 0 4px;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+}
+
+.vehicle-mileage-box:focused-within {
+    -fx-border-color: #4F46E5;
+    -fx-background-color: #FFFFFF;
+}
+
+.vehicle-mileage-input {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0 4px 0 6px;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1E1B4B;
+    -fx-prompt-text-fill: #94A3B8;
+}
+
+.vehicle-mileage-suffix {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #64748B;
+}
+
+.vehicle-summary-button {
+    -fx-background-color: linear-gradient(to right, #4F46E5, #6D28D9);
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 9px;
+    -fx-padding: 0 16px;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(79, 70, 229, 0.28), 10, 0, 0, 3);
+}
+
+.vehicle-summary-button:hover {
+    -fx-background-color: linear-gradient(to right, #4338CA, #5B21B6);
+}
+
+

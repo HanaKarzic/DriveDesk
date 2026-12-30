@@ -1,0 +1,110 @@
+name: DriveDesk CI/CD
+
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - '**'
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-package:
+    name: Build, JUnit Testovi i Distribucijski Paket
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: drivedesk_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Preuzmi kod repozitorija
+        uses: actions/checkout@v4
+
+      - name: Postavi Java 25 (Temurin JDK)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+          cache: 'maven'
+
+      - name: Inicijaliziraj MySQL bazu i testne podatke
+        run: |
+          for i in $(seq 1 30); do
+            if mysqladmin ping -h 127.0.0.1 -P 3306 -u root -proot --silent; then
+              break
+            fi
+            sleep 2
+          done
+          for f in database/*.sql; do
+            echo "Izvršavam $f ..."
+            mysql -h 127.0.0.1 -P 3306 -u root -proot --default-character-set=utf8mb4 < "$f"
+          done
+
+      - name: Kompajliraj aplikaciju i pokreni JUnit testove
+        env:
+          DB_URL: jdbc:mysql://127.0.0.1:3306/drivedesk_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+          DB_USER: root
+          DB_PASSWORD: root
+        run: |
+          chmod +x mvnw
+          ./mvnw -B clean test
+
+      - name: Generiši distribucijski JAR paket
+        run: |
+          ./mvnw -B package -DskipTests dependency:copy-dependencies -DoutputDirectory=target/dist/lib
+          cp target/drivedesk-*.jar target/dist/
+          cp -r database target/dist/database
+          cd target/dist && zip -r ../drivedesk-dist.zip .
+
+      - name: Pohrani JUnit izvještaje testova (Artifacts)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-test-reports
+          path: target/surefire-reports/
+          if-no-files-found: warn
+
+      - name: Pohrani distribucijski paket aplikacije (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: drivedesk-distribution
+          path: |
+            target/drivedesk-dist.zip
+            target/drivedesk-*.jar
+
+  publish-release:
+    name: Kreiraj GitHub Release za verziju (Tag v*)
+    needs: build-test-package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Preuzmi distribucijski artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: drivedesk-distribution
+          path: release-assets
+
+      - name: Objavi GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-assets/drivedesk-dist.zip
+            release-assets/drivedesk-*.jar

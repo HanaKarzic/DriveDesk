@@ -7,8 +7,6 @@ import java.util.List;
 public interface PaymentDAO {
     List<Payment> findAll();
 
-    List<Payment> findByInstructorId(int instructorId);
-
     int insert(Payment payment);
 
     boolean deleteById(int paymentId);

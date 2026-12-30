@@ -1,0 +1,959 @@
+/* =========================================================================
+   DriveDesk — Unified Global Dark Mode Theme
+   Strict, harmonized palette across ALL Admin & Instructor screens + dialogs:
+     Workspace background : #0F172A
+     Cards / surfaces     : #1E293B (alt rows: #162033)
+     Borders              : #334155
+     ALL readable text    : #FFFFFF (white — NO dim gray text!)
+     Placeholders only    : #CBD5E1
+   ========================================================================= */
+
+.theme-toggle-icon {
+    -fx-font-size: 15px;
+    -fx-text-fill: #334155;
+}
+
+.dark-mode .theme-toggle-icon {
+    -fx-text-fill: #FBBF24;
+}
+
+/* ==================== BASE ROOT ==================== */
+.dark-mode {
+    -fx-base: #1E293B;
+    -fx-background: #0F172A;
+    -fx-control-inner-background: #0F172A;
+    -fx-control-inner-background-alt: #162033;
+    -fx-text-background-color: #FFFFFF;
+    -fx-focus-color: #6366F1;
+    -fx-faint-focus-color: rgba(99, 102, 241, 0.25);
+}
+
+/* ==================== WORKSPACE BACKGROUNDS ==================== */
+.dark-mode .main-content,
+.dark-mode .dashboard-body,
+.dark-mode .statistics-page,
+.dark-mode .statistics-body,
+.dark-mode .statistics-scroll,
+.dark-mode .statistics-scroll > .viewport,
+.dark-mode .docs-page,
+.dark-mode .dokumentacija-body,
+.dark-mode .candidate-page,
+.dark-mode .candidate-content,
+.dark-mode .instruktori-page,
+.dark-mode .instruktori-body,
+.dark-mode .casovi-body,
+.dark-mode .raspored-body,
+.dark-mode .evidencija-body,
+.dark-mode .exams-page,
+.dark-mode .exams-body,
+.dark-mode .payments-page,
+.dark-mode .payments-body,
+.dark-mode .payments-page-scroll,
+.dark-mode .payments-page-scroll > .viewport,
+.dark-mode .notif-root,
+.dark-mode .rep-root,
+.dark-mode .fleet-page,
+.dark-mode .fleet-root,
+.dark-mode .settings-page,
+.dark-mode .settings-body,
+.dark-mode .users-page,
+.dark-mode .ws-root,
+.dark-mode .dialog-pane {
+    -fx-background-color: #0F172A;
+}
+
+.dark-mode .sidebar {
+    -fx-background-color: #0B1120;
+    -fx-border-color: transparent #334155 transparent transparent;
+    -fx-border-width: 0 1px 0 0;
+}
+
+.dark-mode .logo-container {
+    -fx-border-color: transparent transparent #334155 transparent;
+}
+
+/* ==================== ALL CARDS, PANELS & SURFACES ==================== */
+.dark-mode .header,
+.dark-mode .search-box,
+.dark-mode .profile-box,
+.dark-mode .icon-button,
+.dark-mode .panel,
+.dark-mode .vehicle-summary-card,
+.dark-mode .fleet-summary-panel,
+.dark-mode .options-card,
+.dark-mode .stat-card,
+.dark-mode .summary-card,
+.dark-mode .table-card,
+.dark-mode .table-body,
+.dark-mode .filter-card,
+.dark-mode .week-card,
+.dark-mode .kpi-card,
+.dark-mode .rep-kpi-card,
+.dark-mode .rep-panel,
+.dark-mode .bento-card,
+.dark-mode .side-card,
+.dark-mode .notif-panel,
+.dark-mode .notif-compose-panel,
+.dark-mode .notif-card,
+.dark-mode .candidate-item,
+.dark-mode .doc-row,
+.dark-mode .drawer-card,
+.dark-mode .drawer-content,
+.dark-mode .drawer-inner,
+.dark-mode .candidate-drawer,
+.dark-mode .candidate-drawer-content,
+.dark-mode .lesson-drawer,
+.dark-mode .form-section,
+.dark-mode .fleet-card,
+.dark-mode .fleet-kpi,
+.dark-mode .fleet-toolbar,
+.dark-mode .fleet-table,
+.dark-mode .fleet-table-card,
+.dark-mode .instructor-view-tabs,
+.dark-mode .settings-card,
+.dark-mode .settings-info,
+.dark-mode .tab-strip,
+.dark-mode .rep-footer-bar,
+.dark-mode .notif-popover-card,
+.dark-mode.notif-popover-card,
+.dark-mode .ws-sheet,
+.dark-mode .ws-info-card,
+.dark-mode .ws-kpi-card,
+.dark-mode .ws-table-box,
+.dark-mode .chart-card,
+.dark-mode .chart-wireframe-box,
+.dark-mode .pie-legend-row,
+.dark-mode .instructor-row-card,
+.dark-mode .tuition-hero-box,
+.dark-mode .method-breakdown-row,
+.dark-mode .reminder-row,
+.dark-mode .reminders-panel,
+.dark-mode .quick-actions-list,
+.dark-mode .exam-candidate-row,
+.dark-mode .schedule-row,
+.dark-mode .empty-table,
+.dark-mode .empty-box,
+.dark-mode .medical-preview-card,
+.dark-mode .modal-card,
+.dark-mode .modal-info-box,
+.dark-mode .preview-frame-box,
+.dark-mode .preview-stage,
+.dark-mode .date-nav,
+.dark-mode .day-chip,
+.dark-mode .progress-section-card,
+.dark-mode .candidate-carousel-card,
+.dark-mode .pay-summary-bar,
+.dark-mode .receipt-hero-card,
+.dark-mode .receipt-details-card,
+.dark-mode .balance-hint-box,
+.dark-mode .method-card,
+.dark-mode .period-filter-strip,
+.dark-mode .candidate-empty-box {
+    -fx-background-color: #1E293B;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .dialog-pane > .content,
+.dark-mode .dialog-pane > .header-panel,
+.dark-mode .dialog-pane > .button-bar {
+    -fx-background-color: #1E293B;
+}
+
+.dark-mode .search-box-inline,
+.dark-mode .vehicle-mileage-box,
+.dark-mode .summary-row,
+.dark-mode .currency-input-box {
+    -fx-background-color: #0F172A;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .candidate-list-header,
+.dark-mode .candidate-detail-header,
+.dark-mode .bento-card-header-strip,
+.dark-mode .table-heading,
+.dark-mode .drawer-header,
+.dark-mode .drawer-header-box,
+.dark-mode .drawer-footer,
+.dark-mode .table-footer,
+.dark-mode .schedule-header,
+.dark-mode .lesson-list-heading,
+.dark-mode .tab-bar {
+    -fx-background-color: #162033;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .candidate-item:hover,
+.dark-mode .doc-row:hover,
+.dark-mode .candidate-carousel-card:hover,
+.dark-mode .method-card:hover,
+.dark-mode .day-chip:hover {
+    -fx-background-color: #263449;
+    -fx-border-color: #6366F1;
+}
+
+.dark-mode .candidate-selected,
+.dark-mode .candidate-carousel-card-active,
+.dark-mode .method-card-active {
+    -fx-background-color: #252E52;
+    -fx-border-color: #6366F1;
+}
+
+.dark-mode .day-chip.day-active {
+    -fx-background-color: linear-gradient(to bottom right, #4F46E5, #6D28D9);
+    -fx-border-color: #818CF8;
+}
+
+.dark-mode .ws-row {
+    -fx-background-color: #1E293B;
+    -fx-border-color: transparent transparent #334155 transparent;
+}
+
+.dark-mode .ws-row-alt,
+.dark-mode .ws-row-empty {
+    -fx-background-color: #162033;
+}
+
+.dark-mode .ws-table-header {
+    -fx-background-color: #0F172A;
+    -fx-border-color: transparent transparent #334155 transparent;
+}
+
+.dark-mode .ws-notice-bar {
+    -fx-background-color: #B45309;
+    -fx-border-color: #F59E0B;
+}
+
+.dark-mode .ws-notice-text {
+    -fx-text-fill: #FFFFFF;
+}
+
+/* ==================== UNIFIED WHITE TEXT (NO GRAY TEXT) ==================== */
+.dark-mode .label,
+.dark-mode .text,
+.dark-mode .header-title,
+.dark-mode .header-subtitle,
+.dark-mode .page-heading,
+.dark-mode .page-subtitle,
+.dark-mode .profile-name,
+.dark-mode .profile-role,
+.dark-mode .stat-title,
+.dark-mode .stat-value,
+.dark-mode .stat-note,
+.dark-mode .stat-card-title,
+.dark-mode .stat-card-number,
+.dark-mode .stat-card-description,
+.dark-mode .stat-card-footnote,
+.dark-mode .summary-title,
+.dark-mode .summary-value,
+.dark-mode .kpi-label,
+.dark-mode .kpi-value,
+.dark-mode .kpi-number,
+.dark-mode .kpi-description,
+.dark-mode .kpi-caption,
+.dark-mode .rep-kpi-label,
+.dark-mode .rep-kpi-value,
+.dark-mode .rep-kpi-note,
+.dark-mode .rep-filter-label,
+.dark-mode .rep-footer-text,
+.dark-mode .fleet-kpi-title,
+.dark-mode .fleet-kpi-value,
+.dark-mode .fleet-muted,
+.dark-mode .fleet-cell-title,
+.dark-mode .fleet-cell-meta,
+.dark-mode .ws-card-kicker,
+.dark-mode .ws-card-main,
+.dark-mode .ws-card-sub,
+.dark-mode .ws-kpi-value,
+.dark-mode .ws-day-name,
+.dark-mode .ws-day-date,
+.dark-mode .ws-cell-bold,
+.dark-mode .ws-cell-text,
+.dark-mode .ws-empty-text,
+.dark-mode .cell-name,
+.dark-mode .cell-text,
+.dark-mode .cell-muted,
+.dark-mode .detail-name,
+.dark-mode .side-title,
+.dark-mode .week-title,
+.dark-mode .week-date,
+.dark-mode .day-name,
+.dark-mode .day-count,
+.dark-mode .day-number,
+.dark-mode .table-title,
+.dark-mode .table-subtitle,
+.dark-mode .table-meta,
+.dark-mode .table-hint,
+.dark-mode .table-empty-title,
+.dark-mode .table-empty-description,
+.dark-mode .table-candidate-name,
+.dark-mode .table-candidate-meta,
+.dark-mode .empty-title,
+.dark-mode .empty-description,
+.dark-mode .empty-state-label,
+.dark-mode .drawer-title,
+.dark-mode .drawer-subtitle,
+.dark-mode .option-title,
+.dark-mode .option-desc,
+.dark-mode .section-title,
+.dark-mode .section-subtitle,
+.dark-mode .card-title,
+.dark-mode .card-subtitle,
+.dark-mode .panel-title,
+.dark-mode .panel-subtitle,
+.dark-mode .panel-link,
+.dark-mode .stats-shortcut-link,
+.dark-mode .donut-value,
+.dark-mode .donut-caption,
+.dark-mode .donut-legend-label,
+.dark-mode .wireframe-donut-value,
+.dark-mode .wireframe-donut-caption,
+.dark-mode .wireframe-axis-label,
+.dark-mode .revenue-bar-value,
+.dark-mode .pie-legend-label,
+.dark-mode .pie-legend-meta,
+.dark-mode .instructor-name,
+.dark-mode .instructor-meta,
+.dark-mode .tuition-metric-label,
+.dark-mode .tuition-metric-value,
+.dark-mode .tuition-metric-collected,
+.dark-mode .tuition-metric-muted,
+.dark-mode .method-count-text,
+.dark-mode .method-amount-label,
+.dark-mode .method-title,
+.dark-mode .method-sub,
+.dark-mode .receipt-key,
+.dark-mode .receipt-val,
+.dark-mode .receipt-val-mono,
+.dark-mode .balance-hint-text,
+.dark-mode .lesson-list-title,
+.dark-mode .candidate-primary-name,
+.dark-mode .candidate-secondary-name,
+.dark-mode .candidate-progress-name,
+.dark-mode .candidate-progress-numbers,
+.dark-mode .instructor-cell-label,
+.dark-mode .exam-candidate-name,
+.dark-mode .exam-candidate-meta,
+.dark-mode .reminder-title,
+.dark-mode .reminder-desc,
+.dark-mode .reminder-text,
+.dark-mode .notification-title,
+.dark-mode .notification-text,
+.dark-mode .schedule-row-time,
+.dark-mode .schedule-row-text,
+.dark-mode .vehicle-summary-kicker,
+.dark-mode .vehicle-summary-title,
+.dark-mode .vehicle-summary-meta,
+.dark-mode .vehicle-mileage-label,
+.dark-mode .vehicle-mileage-suffix,
+.dark-mode .notif-card-title-read,
+.dark-mode .notif-card-title-unread,
+.dark-mode .notif-card-meta,
+.dark-mode .notif-kpi-note,
+.dark-mode .notif-popover-title,
+.dark-mode .notif-popover-row-title,
+.dark-mode .notif-popover-message,
+.dark-mode .notif-popover-time,
+.dark-mode .footer-text,
+.dark-mode .field-label,
+.dark-mode .filter-label,
+.dark-mode .form-label,
+.dark-mode .info-text,
+.dark-mode .upload-title,
+.dark-mode .date-nav-label,
+.dark-mode .chart-empty-message,
+.dark-mode .modal-title,
+.dark-mode .modal-doc-title,
+.dark-mode .preview-hint-title,
+.dark-mode .preview-hint-desc,
+.dark-mode .dialog-pane .header-panel .label,
+.dark-mode .dialog-pane .content.label {
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .count-badge,
+.dark-mode .header-chip,
+.dark-mode .kpi-neutral-pill,
+.dark-mode .pagination-info,
+.dark-mode .wireframe-notice-pill {
+    -fx-background-color: #334155;
+    -fx-border-color: #475569;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Vibrant colored KPI cards keep white text! */
+.dark-mode .kpi-card-emerald,
+.dark-mode .kpi-card-amber,
+.dark-mode .kpi-card-indigo,
+.dark-mode .hero-banner,
+.dark-mode .candidate-hero,
+.dark-mode .lesson-hero,
+.dark-mode .rep-hero,
+.dark-mode .notif-hero,
+.dark-mode .fleet-hero,
+.dark-mode .settings-hero {
+    -fx-border-color: #334155;
+}
+
+.dark-mode .kpi-card-emerald .label,
+.dark-mode .kpi-card-amber .label,
+.dark-mode .kpi-card-indigo .label,
+.dark-mode .hero-banner .label,
+.dark-mode .candidate-hero .label,
+.dark-mode .lesson-hero .label,
+.dark-mode .rep-hero .label,
+.dark-mode .notif-hero .label,
+.dark-mode .fleet-hero .label,
+.dark-mode .settings-hero .label,
+.dark-mode .ws-topbar .label,
+.dark-mode .ws-doc-banner .label {
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Light CTA buttons inside dark hero banners MUST have dark ink so they stay readable! */
+.dark-mode .hero-banner .hero-cta-button,
+.dark-mode .rep-hero .rep-btn-pdf,
+.dark-mode .fleet-hero .fleet-primary,
+.dark-mode .ws-topbar .ws-btn-print,
+.dark-mode .hero-main-button {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #1E1B4B;
+}
+
+.dark-mode .hero-ghost-btn,
+.dark-mode .hero-teal-btn,
+.dark-mode .hero-secondary-button,
+.dark-mode .rep-btn-csv,
+.dark-mode .rep-btn-office,
+.dark-mode .rep-btn-print,
+.dark-mode .ws-btn-csv {
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Donut ring tracks & grid lines */
+.dark-mode .donut-track-ring {
+    -fx-stroke: #334155;
+}
+
+.dark-mode .wireframe-grid-line {
+    -fx-stroke: #334155;
+}
+
+/* ==================== INPUTS, COMBOBOX, DATEPICKER ==================== */
+.dark-mode .text-field,
+.dark-mode .password-field,
+.dark-mode .text-area,
+.dark-mode .combo-box,
+.dark-mode .date-picker,
+.dark-mode .choice-box,
+.dark-mode .notif-input,
+.dark-mode .filter-search,
+.dark-mode .filter-input,
+.dark-mode .filter-combo,
+.dark-mode .filter-combo-sm,
+.dark-mode .filter-date,
+.dark-mode .form-field,
+.dark-mode .form-combo,
+.dark-mode .form-date,
+.dark-mode .form-date-picker,
+.dark-mode .form-textarea,
+.dark-mode .per-page-combo,
+.dark-mode .rep-control,
+.dark-mode .option-combo,
+.dark-mode .drawer-textarea,
+.dark-mode .reminder-input,
+.dark-mode .preview-textarea {
+    -fx-background-color: #0F172A;
+    -fx-control-inner-background: #0F172A;
+    -fx-text-fill: #FFFFFF;
+    -fx-prompt-text-fill: #CBD5E1;
+    -fx-border-color: #475569;
+}
+
+.dark-mode .text-field:focused,
+.dark-mode .password-field:focused,
+.dark-mode .text-area:focused,
+.dark-mode .filter-search:focused,
+.dark-mode .combo-box:focused,
+.dark-mode .date-picker:focused {
+    -fx-border-color: #818CF8;
+    -fx-background-color: #0F172A;
+}
+
+.dark-mode .search-field,
+.dark-mode .search-field-inline,
+.dark-mode .vehicle-mileage-input,
+.dark-mode .currency-text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: #FFFFFF;
+    -fx-prompt-text-fill: #CBD5E1;
+}
+
+.dark-mode .text-area .content {
+    -fx-background-color: #0F172A;
+}
+
+.dark-mode .check-box,
+.dark-mode .radio-button {
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .check-box .box {
+    -fx-background-color: #0F172A;
+    -fx-border-color: #64748B;
+}
+
+.dark-mode .check-box:selected .box {
+    -fx-background-color: #6366F1;
+    -fx-border-color: #6366F1;
+}
+
+.dark-mode .combo-box > .list-cell,
+.dark-mode .date-picker > .text-field {
+    -fx-text-fill: #FFFFFF;
+    -fx-background-color: transparent;
+}
+
+.dark-mode .combo-box .arrow-button .arrow,
+.dark-mode .date-picker .arrow-button .arrow {
+    -fx-background-color: #FFFFFF;
+}
+
+.dark-mode .date-picker .arrow-button {
+    -fx-background-color: #1E293B;
+}
+
+.dark-mode .combo-box-popup .list-view,
+.dark-mode .combo-box-popup .list-cell,
+.dark-mode .context-menu,
+.dark-mode .menu-item {
+    -fx-background-color: #1E293B;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .combo-box-popup .list-cell:hover,
+.dark-mode .combo-box-popup .list-cell:selected,
+.dark-mode .menu-item:focused {
+    -fx-background-color: #4F46E5;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .date-picker-popup,
+.dark-mode .date-picker-popup .month-year-pane,
+.dark-mode .date-picker-popup .calendar-grid,
+.dark-mode .date-picker-popup .day-cell {
+    -fx-background-color: #1E293B;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .date-picker-popup .day-cell:hover {
+    -fx-background-color: #334155;
+}
+
+.dark-mode .date-picker-popup .day-cell.selected {
+    -fx-background-color: #4F46E5;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* ==================== TABLES ==================== */
+.dark-mode .table-view,
+.dark-mode .table-view .virtual-flow,
+.dark-mode .table-view .clipped-container,
+.dark-mode .table-view .sheet,
+.dark-mode .repo-table,
+.dark-mode .modern-table,
+.dark-mode .rep-table,
+.dark-mode .fleet-table,
+.dark-mode .payments-table {
+    -fx-background-color: #1E293B;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .table-view .column-header-background,
+.dark-mode .table-view .column-header,
+.dark-mode .table-view .filler,
+.dark-mode .table-view .show-hide-columns-button,
+.dark-mode .repo-table .column-header-background,
+.dark-mode .repo-table .column-header,
+.dark-mode .repo-table .filler,
+.dark-mode .modern-table .column-header-background,
+.dark-mode .rep-table .column-header-background,
+.dark-mode .rep-table .column-header,
+.dark-mode .rep-table .filler,
+.dark-mode .fleet-table .column-header-background,
+.dark-mode .fleet-table .column-header,
+.dark-mode .fleet-table .filler,
+.dark-mode .payments-table .column-header-background,
+.dark-mode .payments-table .column-header,
+.dark-mode .payments-table .filler,
+.dark-mode .table-header {
+    -fx-background-color: #0F172A;
+    -fx-border-color: transparent transparent #334155 transparent;
+}
+
+.dark-mode .table-view .column-header .label,
+.dark-mode .repo-table .column-header .label,
+.dark-mode .rep-table .column-header .label,
+.dark-mode .fleet-table .column-header .label,
+.dark-mode .payments-table .column-header .label,
+.dark-mode .table-header .label,
+.dark-mode .schedule-header .label,
+.dark-mode .ws-table-header .label {
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .table-view .table-row-cell,
+.dark-mode .repo-table .table-row-cell,
+.dark-mode .modern-table .table-row-cell,
+.dark-mode .rep-table .table-row-cell,
+.dark-mode .fleet-table .table-row-cell,
+.dark-mode .payments-table .table-row-cell,
+.dark-mode .table-row,
+.dark-mode .instructor-table-row,
+.dark-mode .candidate-table-row {
+    -fx-background-color: #1E293B;
+    -fx-border-color: transparent transparent #334155 transparent;
+}
+
+.dark-mode .table-view .table-row-cell:odd,
+.dark-mode .repo-table .table-row-cell:odd,
+.dark-mode .rep-table .table-row-cell:odd,
+.dark-mode .fleet-table .table-row-cell:odd,
+.dark-mode .payments-table .table-row-cell:odd {
+    -fx-background-color: #162033;
+}
+
+.dark-mode .table-view .table-row-cell:filled:hover,
+.dark-mode .repo-table .table-row-cell:hover,
+.dark-mode .rep-table .table-row-cell:hover,
+.dark-mode .fleet-table .table-row-cell:hover,
+.dark-mode .payments-table .table-row-cell:filled:hover,
+.dark-mode .table-row:hover {
+    -fx-background-color: #263449;
+}
+
+.dark-mode .table-view .table-row-cell:filled:selected,
+.dark-mode .repo-table .table-row-cell:selected,
+.dark-mode .rep-table .table-row-cell:selected,
+.dark-mode .fleet-table .table-row-cell:selected,
+.dark-mode .payments-table .table-row-cell:filled:selected {
+    -fx-background-color: #3730A3;
+}
+
+.dark-mode .table-view .table-cell,
+.dark-mode .repo-table .table-cell,
+.dark-mode .rep-table .table-cell,
+.dark-mode .fleet-table .table-cell,
+.dark-mode .payments-table .table-cell {
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .rep-amount-cell {
+    -fx-text-fill: #A5B4FC;
+}
+
+.dark-mode .payments-table .table-cell.amount-cell {
+    -fx-text-fill: #34D399;
+}
+
+/* ==================== BUTTONS, TABS & PAGINATION ==================== */
+.dark-mode .doc-tab-btn,
+.dark-mode .rep-tab,
+.dark-mode .tab-button,
+.dark-mode .instructor-view-tab,
+.dark-mode .notif-tab,
+.dark-mode .cat-pill,
+.dark-mode .cand-filter-pill,
+.dark-mode .pay-filter-pill,
+.dark-mode .reset-candidate-pill,
+.dark-mode .period-pill,
+.dark-mode .carousel-nav-btn,
+.dark-mode .action-button,
+.dark-mode .secondary-button,
+.dark-mode .quick-button,
+.dark-mode .option-action,
+.dark-mode .option-arrow,
+.dark-mode .clear-button,
+.dark-mode .clear-filters-button,
+.dark-mode .rep-btn-refresh,
+.dark-mode .notif-btn-secondary,
+.dark-mode .notif-popover-view-all,
+.dark-mode .fleet-toolbar .button,
+.dark-mode .doc-action-btn,
+.dark-mode .row-action-btn,
+.dark-mode .row-detail-btn,
+.dark-mode .row-action-button,
+.dark-mode .page-nav,
+.dark-mode .page-number,
+.dark-mode .page-button,
+.dark-mode .week-nav,
+.dark-mode .today-button,
+.dark-mode .date-nav-button,
+.dark-mode .drawer-close-btn,
+.dark-mode .drawer-close-button,
+.dark-mode .modal-close-btn,
+.dark-mode .reminder-add-button,
+.dark-mode .reminder-cancel-button {
+    -fx-background-color: #0F172A;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #475569;
+}
+
+.dark-mode .doc-tab-btn:hover,
+.dark-mode .rep-tab:hover,
+.dark-mode .tab-button:hover,
+.dark-mode .cat-pill:hover,
+.dark-mode .cand-filter-pill:hover,
+.dark-mode .pay-filter-pill:hover,
+.dark-mode .period-pill:hover,
+.dark-mode .action-button:hover,
+.dark-mode .quick-button:hover,
+.dark-mode .clear-button:hover,
+.dark-mode .fleet-toolbar .button:hover,
+.dark-mode .page-nav:hover,
+.dark-mode .page-number:hover,
+.dark-mode .week-nav:hover {
+    -fx-background-color: #334155;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .doc-tab-btn.tab-active,
+.dark-mode .rep-tab.rep-tab-active,
+.dark-mode .tab-button.tab-active,
+.dark-mode .instructor-view-tab-active,
+.dark-mode .instructor-view-tab-active:hover,
+.dark-mode .cat-pill.cat-pill-active,
+.dark-mode .cand-filter-pill.cand-filter-pill-active,
+.dark-mode .pay-filter-pill-active,
+.dark-mode .reset-candidate-pill-active,
+.dark-mode .period-pill-active,
+.dark-mode .page-active,
+.dark-mode .action-primary,
+.dark-mode .primary-button,
+.dark-mode .quick-primary,
+.dark-mode .save-button,
+.dark-mode .reminder-save-button,
+.dark-mode .vehicle-summary-button {
+    -fx-background-color: linear-gradient(to right, #4F46E5, #6D28D9);
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: transparent;
+}
+
+.dark-mode .quick-blue,
+.dark-mode .row-edit-btn {
+    -fx-background-color: #2563EB;
+    -fx-border-color: #3B82F6;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .doc-action-open { -fx-background-color: #4F46E5; -fx-text-fill: #FFFFFF; -fx-border-color: #6366F1; }
+.dark-mode .doc-action-download { -fx-background-color: #059669; -fx-text-fill: #FFFFFF; -fx-border-color: #10B981; }
+.dark-mode .doc-action-edit { -fx-background-color: #334155; -fx-text-fill: #FFFFFF; -fx-border-color: #64748B; }
+.dark-mode .doc-action-delete,
+.dark-mode .fleet-toolbar .fleet-delete,
+.dark-mode .delete-action { -fx-background-color: #DC2626; -fx-text-fill: #FFFFFF; -fx-border-color: #EF4444; }
+.dark-mode .doc-action-submit,
+.dark-mode .doc-action-submitted { -fx-background-color: #059669; -fx-text-fill: #FFFFFF; -fx-border-color: #10B981; }
+
+/* ==================== HIGH-CONTRAST STATUS BADGES & PILLS ==================== */
+/* Solid vivid backgrounds + crisp white text — zero washed-out gray-on-color! */
+.dark-mode .pill-green,
+.dark-mode .fleet-pill-ok,
+.dark-mode .ws-pill-green,
+.dark-mode .rep-status-paid,
+.dark-mode .status-paid,
+.dark-mode .vehicle-status-ok,
+.dark-mode .amount-preview-pill,
+.dark-mode .med-badge-ok,
+.dark-mode .remaining-mini-pill-paid,
+.dark-mode .method-pill-cash,
+.dark-mode .badge-green {
+    -fx-background-color: #059669;
+    -fx-border-color: #10B981;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .pill-orange,
+.dark-mode .fleet-pill-warning,
+.dark-mode .ws-pill-orange,
+.dark-mode .rep-status-progress,
+.dark-mode .rep-status-debt,
+.dark-mode .status-pending,
+.dark-mode .vehicle-status-warning,
+.dark-mode .remaining-mini-pill {
+    -fx-background-color: #D97706;
+    -fx-border-color: #F59E0B;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .pill-red,
+.dark-mode .fleet-pill-danger,
+.dark-mode .ws-pill-red,
+.dark-mode .rep-status-overdue,
+.dark-mode .status-overdue,
+.dark-mode .med-badge-missing,
+.dark-mode .remaining-mini-pill-overdue {
+    -fx-background-color: #DC2626;
+    -fx-border-color: #EF4444;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .pill-blue,
+.dark-mode .ws-pill-blue,
+.dark-mode .rep-type-blue,
+.dark-mode .method-pill-bank,
+.dark-mode .method-pill-indigo {
+    -fx-background-color: #2563EB;
+    -fx-border-color: #3B82F6;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .pill-purple,
+.dark-mode .ws-pill-purple,
+.dark-mode .rep-type-purple,
+.dark-mode .category-chip,
+.dark-mode .fleet-cat-chip,
+.dark-mode .ws-cat-chip,
+.dark-mode .method-pill-card,
+.dark-mode .collection-pill,
+.dark-mode .badge-purple,
+.dark-mode .instructor-rate-pill {
+    -fx-background-color: #6D28D9;
+    -fx-border-color: #8B5CF6;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .rep-type-teal {
+    -fx-background-color: #0D9488;
+    -fx-border-color: #14B8A6;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .pill-gray,
+.dark-mode .fleet-pill-neutral,
+.dark-mode .method-pill-neutral,
+.dark-mode .method-pill-slate {
+    -fx-background-color: #475569;
+    -fx-border-color: #64748B;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .doc-avatar-pdf { -fx-background-color: #DC2626; -fx-text-fill: #FFFFFF; }
+.dark-mode .doc-avatar-word { -fx-background-color: #2563EB; -fx-text-fill: #FFFFFF; }
+.dark-mode .doc-avatar-excel { -fx-background-color: #059669; -fx-text-fill: #FFFFFF; }
+.dark-mode .doc-avatar-img { -fx-background-color: #7C3AED; -fx-text-fill: #FFFFFF; }
+.dark-mode .doc-avatar-other { -fx-background-color: #475569; -fx-text-fill: #FFFFFF; }
+
+.dark-mode .vehicle-icon-badge {
+    -fx-background-color: #3730A3;
+    -fx-border-color: #6366F1;
+}
+
+.dark-mode .vehicle-icon-svg {
+    -fx-stroke: #FFFFFF;
+}
+
+/* ==================== CHARTS ==================== */
+.dark-mode .chart,
+.dark-mode .chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.dark-mode .chart-title,
+.dark-mode .axis-label,
+.dark-mode .axis,
+.dark-mode .chart-legend-item {
+    -fx-text-fill: #FFFFFF;
+    -fx-tick-label-fill: #FFFFFF;
+}
+
+.dark-mode .chart-legend {
+    -fx-background-color: #1E293B;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .chart-horizontal-grid-lines,
+.dark-mode .chart-vertical-grid-lines {
+    -fx-stroke: #334155;
+}
+
+/* ==================== SCROLLBARS & MISC ==================== */
+.dark-mode .list-scroll,
+.dark-mode .notif-scroll,
+.dark-mode .notif-popover-scroll,
+.dark-mode .progress-scroll,
+.dark-mode .progress-scroll > .viewport,
+.dark-mode .reminder-scroll,
+.dark-mode .ws-scroll,
+.dark-mode .scroll-pane,
+.dark-mode .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.dark-mode .scroll-bar:vertical,
+.dark-mode .scroll-bar:horizontal {
+    -fx-background-color: #0F172A;
+}
+
+.dark-mode .scroll-bar .thumb {
+    -fx-background-color: #475569;
+    -fx-background-radius: 999px;
+}
+
+.dark-mode .scroll-bar .thumb:hover {
+    -fx-background-color: #6366F1;
+}
+
+.dark-mode .progress-bar > .track,
+.dark-mode .drive-progress > .track,
+.dark-mode .candidate-progress > .track,
+.dark-mode .stat-progress > .track,
+.dark-mode .tuition-progress > .track {
+    -fx-background-color: #334155;
+}
+
+.dark-mode .file-picker-box {
+    -fx-background-color: #0F172A;
+    -fx-border-color: #6366F1;
+}
+
+.dark-mode .upload-icon {
+    -fx-background-color: #4F46E5;
+}
+
+.dark-mode .notif-card-unread,
+.dark-mode .notif-popover-row-unread {
+    -fx-background-color: #252E52;
+    -fx-border-color: #6366F1;
+}
+
+.dark-mode .notif-popover-row-read {
+    -fx-background-color: #1E293B;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .option-row {
+    -fx-border-color: transparent transparent #334155 transparent;
+}
+
+.dark-mode .form-error-label,
+.dark-mode .rep-banner-error,
+.dark-mode .validation-error-banner {
+    -fx-background-color: #991B1B;
+    -fx-border-color: #EF4444;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .rep-banner-success {
+    -fx-background-color: #065F46;
+    -fx-border-color: #10B981;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .reminder-row-warn {
+    -fx-background-color: #B45309;
+    -fx-border-color: #F59E0B;
+}

@@ -558,7 +558,12 @@
 }
 .quick-actions-list { -fx-padding: 2px 0 0 0; }
 
-.root { -fx-font-family: "Segoe UI"; }
-.profile-box { -fx-padding: 0 14px; -fx-cursor: hand; }
-.profile-box:hover { -fx-background-color: #F5F3FF; -fx-border-color: #C4B5FD; }
+.donut-track-ring {
+    -fx-stroke: #E2E8F0;
+}
 
+.donut-legend-label {
+    -fx-text-fill: #334155;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}

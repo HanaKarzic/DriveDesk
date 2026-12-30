@@ -308,6 +308,31 @@ public class MySQLCandidateDAO implements CandidateDAO {
     }
 
     @Override
+    public List<String> findCategoryCodesByCandidateId(int candidateId) {
+        String sql = """
+                SELECT category.category_code
+                FROM candidate_categories assigned
+                JOIN categories category ON category.category_id = assigned.category_id
+                WHERE assigned.candidate_id = ?
+                ORDER BY category.category_code
+                """;
+        List<String> categoryCodes = new ArrayList<>();
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, candidateId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    String code = resultSet.getString(1);
+                    if (code != null && !code.isBlank()) categoryCodes.add(code.trim());
+                }
+            }
+            return categoryCodes;
+        } catch (SQLException e) {
+            throw new DAOException("Greška prilikom učitavanja kategorije kandidata.", e);
+        }
+    }
+
+    @Override
     public void saveCandidateCategory(int candidateId, int categoryId, LocalDate enrollmentDate, TrainingStatus status) {
         if (candidateId <= 0 || categoryId <= 0) {
             return;

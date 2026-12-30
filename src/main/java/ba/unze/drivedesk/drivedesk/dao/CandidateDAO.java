@@ -26,6 +26,10 @@ public interface CandidateDAO {
                 .toList();
     }
 
+    default List<String> findCategoryCodesByCandidateId(int candidateId) {
+        return List.of();
+    }
+
     default void saveCandidateCategory(int candidateId, int categoryId, LocalDate enrollmentDate, TrainingStatus status) {
     }
     boolean update(Candidate candidate);

@@ -8,6 +8,8 @@ import ba.unze.drivedesk.drivedesk.dao.LessonDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLCandidateDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLInstructorDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLLessonDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLVehicleDAO;
+import ba.unze.drivedesk.drivedesk.dao.VehicleDAO;
 import ba.unze.drivedesk.drivedesk.model.Candidate;
 import ba.unze.drivedesk.drivedesk.model.CandidateDocumentSummary;
 import ba.unze.drivedesk.drivedesk.model.Document;
@@ -18,17 +20,19 @@ import ba.unze.drivedesk.drivedesk.model.Lesson;
 import ba.unze.drivedesk.drivedesk.model.LessonStatus;
 import ba.unze.drivedesk.drivedesk.model.LessonType;
 import ba.unze.drivedesk.drivedesk.model.User;
+import ba.unze.drivedesk.drivedesk.model.Vehicle;
 import ba.unze.drivedesk.drivedesk.service.DocumentService;
 import ba.unze.drivedesk.drivedesk.service.ExamService;
+import ba.unze.drivedesk.drivedesk.service.NotificationService;
+import ba.unze.drivedesk.drivedesk.service.ThemeManager;
 import ba.unze.drivedesk.drivedesk.service.UserSession;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
-import javafx.animation.TranslateTransition;
-import javafx.geometry.Insets;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -36,12 +40,14 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -66,11 +72,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import javafx.scene.control.Alert;
-import javafx.scene.paint.ImagePattern;
-import javafx.scene.shape.Circle;
-import java.util.prefs.Preferences;
-import ba.unze.drivedesk.drivedesk.controller.SettingsController;
+
 public class InstruktorDashboardController {
 
     private static final Locale BS_LOCALE = Locale.forLanguageTag("bs-BA");
@@ -82,17 +84,30 @@ public class InstruktorDashboardController {
     private final LessonDAO lessonDAO = new MySQLLessonDAO();
     private final ExamService examService = new ExamService();
     private final DocumentService documentService = new DocumentService();
-    @FXML private Circle instructorProfileAvatar;
+    private final NotificationService notificationService = new NotificationService();
+    private final VehicleDAO vehicleDAO = new MySQLVehicleDAO();
+
     private Map<Integer, Document> medicalDocsByCandidate = Map.of();
     private Map<Integer, Boolean> medicalChecklistByCandidate = Map.of();
     private Document activeMedicalDocument;
 
     @FXML private StackPane contentArea;
     @FXML private Parent homeContent;
+    @FXML private HBox dashboardStatsRow;
+    @FXML private HBox vehicleSummaryCard;
+    @FXML private Label assignedVehicleLabel;
+    @FXML private Label assignedVehicleMetaLabel;
+    @FXML private Label assignedVehicleStatusLabel;
+    @FXML private TextField mileageUpdateField;
 
     // Header & Stats
     @FXML private Label headerWelcomeLabel;
     @FXML private Label instructorProfileNameLabel;
+    @FXML private Region notificationDot;
+    @FXML private Label notificationBadgeLabel;
+    @FXML private StackPane notificationBellBtn;
+    @FXML private StackPane themeToggleBtn;
+    @FXML private Label themeToggleIcon;
     @FXML private Label statCandidatesCount;
     @FXML private Label statCandidatesNote;
     @FXML private Label statTodayLessonsCount;
@@ -137,8 +152,8 @@ public class InstruktorDashboardController {
     @FXML private HBox navLessons;
     @FXML private HBox navExams;
     @FXML private HBox navPayments;
+    @FXML private HBox navReports;
     @FXML private HBox navDocuments;
-    @FXML private HBox navStatistics;
     @FXML private HBox navSettings;
 
     @FXML
@@ -147,71 +162,37 @@ public class InstruktorDashboardController {
             medicalPreviewOverlay.setVisible(false);
             medicalPreviewOverlay.setManaged(false);
         }
-        loadInstructorProfileAvatar();
+        configureHomeCardHover();
+        contentArea.sceneProperty().addListener((obs, oldScene, newScene) -> ThemeManager.install(newScene));
+        ThemeManager.install(contentArea.getScene());
+        updateThemeToggleIcon(ThemeManager.isDarkMode());
+        ThemeManager.addListener(this::updateThemeToggleIcon);
         refreshHomeDashboardData();
-        configureDashboardHoverEffects();
-        playDashboardEntrance();
+        refreshNotificationBadge();
     }
 
-    private void configureDashboardHoverEffects() {
-        if (homeContent instanceof VBox content && !content.getChildren().isEmpty()
-                && content.getChildren().get(0) instanceof HBox statCards) {
-            for (Node card : statCards.getChildren()) {
-                card.setOnMouseEntered(event -> animateDashboardCard(card, true));
-                card.setOnMouseExited(event -> animateDashboardCard(card, false));
+    private void configureHomeCardHover() {
+        if (dashboardStatsRow != null) {
+            for (Node card : dashboardStatsRow.getChildren()) {
+                card.setOnMouseEntered(event -> animateHomeCard(card, 1.035, -3));
+                card.setOnMouseExited(event -> animateHomeCard(card, 1.0, 0));
             }
         }
-        for (HBox item : List.of(navHome, navCandidates, navSchedule, navLessons, navExams,
-                navPayments, navDocuments, navStatistics, navSettings)) {
-            if (item == null) continue;
-            item.setOnMouseEntered(event -> animateDashboardScale(item, 1.025));
-            item.setOnMouseExited(event -> animateDashboardScale(item, 1.0));
+        if (vehicleSummaryCard != null) {
+            vehicleSummaryCard.setOnMouseEntered(event -> animateHomeCard(vehicleSummaryCard, 1.012, -2));
+            vehicleSummaryCard.setOnMouseExited(event -> animateHomeCard(vehicleSummaryCard, 1, 0));
         }
     }
 
-    private void playDashboardEntrance() {
-        if (homeContent == null) return;
-        homeContent.setOpacity(0);
-        homeContent.setTranslateY(12);
-        FadeTransition fade = new FadeTransition(Duration.millis(300), homeContent);
-        fade.setFromValue(0); fade.setToValue(1); fade.setInterpolator(Interpolator.EASE_OUT);
-        TranslateTransition rise = new TranslateTransition(Duration.millis(320), homeContent);
-        rise.setFromY(12); rise.setToY(0); rise.setInterpolator(Interpolator.SPLINE(0.16, 1, 0.30, 1));
-        new ParallelTransition(fade, rise).play();
-        if (homeContent instanceof VBox content && !content.getChildren().isEmpty()
-                && content.getChildren().get(0) instanceof HBox statCards) {
-            int index = 0;
-            for (Node card : statCards.getChildren()) {
-                card.setOpacity(0);
-                card.setTranslateY(8);
-                FadeTransition cardFade = new FadeTransition(Duration.millis(240), card);
-                cardFade.setFromValue(0); cardFade.setToValue(1); cardFade.setInterpolator(Interpolator.EASE_OUT);
-                TranslateTransition cardRise = new TranslateTransition(Duration.millis(260), card);
-                cardRise.setFromY(8); cardRise.setToY(0); cardRise.setInterpolator(Interpolator.EASE_OUT);
-                ParallelTransition entry = new ParallelTransition(cardFade, cardRise);
-                entry.setDelay(Duration.millis(80L + index++ * 55L));
-                entry.play();
-            }
-        }
-    }
-
-    private void animateDashboardCard(Node card, boolean hovering) {
-        ScaleTransition scale = new ScaleTransition(Duration.millis(170), card);
-        scale.setToX(hovering ? 1.015 : 1.0);
-        scale.setToY(hovering ? 1.015 : 1.0);
-        scale.setInterpolator(Interpolator.SPLINE(0.16, 1, 0.30, 1));
-        TranslateTransition lift = new TranslateTransition(Duration.millis(170), card);
-        lift.setToY(hovering ? -3 : 0);
-        lift.setInterpolator(Interpolator.SPLINE(0.16, 1, 0.30, 1));
-        new ParallelTransition(scale, lift).play();
-    }
-
-    private void animateDashboardScale(Node node, double scaleValue) {
-        ScaleTransition scale = new ScaleTransition(Duration.millis(130), node);
-        scale.setToX(scaleValue);
-        scale.setToY(scaleValue);
-        scale.setInterpolator(Interpolator.EASE_OUT);
-        scale.play();
+    private void animateHomeCard(Node card, double scale, double lift) {
+        ScaleTransition grow = new ScaleTransition(Duration.millis(170), card);
+        grow.setToX(scale);
+        grow.setToY(scale);
+        grow.setInterpolator(Interpolator.EASE_OUT);
+        javafx.animation.TranslateTransition rise = new javafx.animation.TranslateTransition(Duration.millis(170), card);
+        rise.setToY(lift);
+        rise.setInterpolator(Interpolator.EASE_OUT);
+        new ParallelTransition(grow, rise).play();
     }
 
     private void refreshHomeDashboardData() {
@@ -225,6 +206,7 @@ public class InstruktorDashboardController {
                 return;
             }
             Instructor instructor = instructorOpt.get();
+            refreshAssignedVehicle(instructor.getInstructorId());
             String fullName = (safe(instructor.getFirstName()) + " " + safe(instructor.getLastName())).trim();
             if (!fullName.isEmpty()) {
                 if (headerWelcomeLabel != null) {
@@ -275,6 +257,57 @@ public class InstruktorDashboardController {
             renderUpcomingExamCandidates(upcomingExams, candidateById);
             renderReminders(upcomingExams);
         } catch (DAOException ignored) {
+        }
+    }
+
+    private void refreshAssignedVehicle(int instructorId) {
+        if (vehicleSummaryCard == null) return;
+        try {
+            List<Vehicle> assigned = vehicleDAO.findByInstructorId(instructorId);
+            if (assigned.isEmpty()) {
+                vehicleSummaryCard.setVisible(false);
+                vehicleSummaryCard.setManaged(false);
+                return;
+            }
+            Vehicle vehicle = assigned.get(0);
+            vehicleSummaryCard.setVisible(true);
+            vehicleSummaryCard.setManaged(true);
+            assignedVehicleLabel.setText(vehicle.getDisplayName() + " · " + vehicle.getPlate());
+            assignedVehicleMetaLabel.setText(String.format("%,d km · Godište %d · Registracija do %s", vehicle.getMileage(), vehicle.getYear(),
+                    vehicle.getRegistrationExpiry() == null ? "nije unesena" : vehicle.getRegistrationExpiry().format(DateTimeFormatter.ofPattern("dd.MM.yyyy."))));
+            boolean serviceDue = vehicle.isServiceDue();
+            long registrationDays = vehicle.getRegistrationDaysLeft();
+            String status = serviceDue ? "Potreban servis" : "Servis ispravan";
+            if (registrationDays <= 30) status += registrationDays < 0 ? " · Registracija istekla" : " · Registracija za " + registrationDays + " d";
+            assignedVehicleStatusLabel.setText(status);
+            assignedVehicleStatusLabel.getStyleClass().removeAll("vehicle-status-ok", "vehicle-status-warning");
+            assignedVehicleStatusLabel.getStyleClass().add(serviceDue || registrationDays <= 30 ? "vehicle-status-warning" : "vehicle-status-ok");
+            mileageUpdateField.setText(String.valueOf(vehicle.getMileage()));
+        } catch (DAOException ex) {
+            assignedVehicleMetaLabel.setText("Podaci o vozilu trenutno nisu dostupni.");
+        }
+    }
+
+    @FXML
+    private void updateAssignedVehicleMileage() {
+        User currentUser = UserSession.getCurrentUser();
+        if (currentUser == null) return;
+        try {
+            Instructor instructor = instructorDAO.findByUserId(currentUser.getUserId()).orElse(null);
+            if (instructor == null) return;
+            List<Vehicle> assigned = vehicleDAO.findByInstructorId(instructor.getInstructorId());
+            if (assigned.isEmpty()) return;
+            int mileage = Integer.parseInt(mileageUpdateField.getText().trim());
+            if (mileage < assigned.get(0).getMileage()) {
+                assignedVehicleMetaLabel.setText("Nova kilometraža ne može biti manja od postojeće.");
+                return;
+            }
+            vehicleDAO.updateMileage(assigned.get(0).getVehicleId(), mileage);
+            refreshAssignedVehicle(instructor.getInstructorId());
+        } catch (NumberFormatException ex) {
+            assignedVehicleMetaLabel.setText("Unesite kilometražu kao cijeli broj.");
+        } catch (DAOException ex) {
+            assignedVehicleMetaLabel.setText("Ažuriranje kilometraže nije uspjelo.");
         }
     }
 
@@ -657,244 +690,185 @@ public class InstruktorDashboardController {
         st.play();
     }
 
-    @FXML private HBox navProfile;
-    private ProfileController profileController;
-
     private String safe(String value) {
         return value == null ? "" : value.trim();
     }
 
-
     // Označavanje trenutno aktivne stranice
     private void setActive(HBox selectedItem) {
-        for (HBox item : List.of(
-                navHome,
-                navCandidates,
-                navSchedule,
-                navLessons,
-                navExams,
-                navPayments,
-                navDocuments,
-                navStatistics,
-                navSettings,
-                navProfile
-        )) {
-            item.getStyleClass().remove("active");
-        }
+        navHome.getStyleClass().remove("active");
+        navCandidates.getStyleClass().remove("active");
+        navSchedule.getStyleClass().remove("active");
+        navLessons.getStyleClass().remove("active");
+        navExams.getStyleClass().remove("active");
+        navPayments.getStyleClass().remove("active");
+        if (navReports != null) navReports.getStyleClass().remove("active");
+        navDocuments.getStyleClass().remove("active");
+        navSettings.getStyleClass().remove("active");
 
-        if (selectedItem != null) {
+        if (selectedItem != null && !selectedItem.getStyleClass().contains("active")) {
             selectedItem.getStyleClass().add("active");
         }
     }
 
-    // =========================
-    // NAVIGACIJA INSTRUKTORSKOG DASHBOARDA
-    // =========================
+    private void refreshNotificationBadge() {
+        User currentUser = UserSession.getCurrentUser();
+        if (currentUser == null) {
+            updateNotificationBadge(0);
+            return;
+        }
+        try {
+            updateNotificationBadge(notificationService.getUnreadCount(currentUser.getUserId()));
+        } catch (Exception ignored) {
+            updateNotificationBadge(0);
+        }
+    }
+
+    private void updateNotificationBadge(int count) {
+        if (notificationDot != null) {
+            notificationDot.setVisible(false);
+            notificationDot.setManaged(false);
+        }
+        if (notificationBadgeLabel != null) {
+            boolean show = count > 0;
+            notificationBadgeLabel.setText(count > 99 ? "99+" : String.valueOf(count));
+            notificationBadgeLabel.setVisible(show);
+            notificationBadgeLabel.setManaged(show);
+        }
+    }
+
+    @FXML
+    private void toggleThemeFromHeader() {
+        ThemeManager.toggleDarkMode();
+    }
+
+    private void updateThemeToggleIcon(boolean dark) {
+        if (themeToggleIcon != null) {
+            themeToggleIcon.setText(dark ? "☀" : "🌙");
+        }
+        if (themeToggleBtn != null) {
+            javafx.scene.control.Tooltip.install(themeToggleBtn,
+                    new javafx.scene.control.Tooltip(dark ? "Prebaci na svijetli način" : "Prebaci na tamni način"));
+        }
+    }
+
+    @FXML
+    private void openNotificationsFromHeader() {
+        NotificationPopover.show(notificationBellBtn, UserSession.getCurrentUser(), notificationService,
+                () -> loadPage("/ba/unze/drivedesk/drivedesk/obavijesti.fxml", true),
+                () -> loadPage("/ba/unze/drivedesk/drivedesk/obavijesti.fxml", false),
+                this::updateNotificationBadge);
+    }
 
     @FXML
     private void showHome() {
-        if (contentArea == null || homeContent == null) {
-            return;
-        }
-
-        contentArea.getChildren().setAll(homeContent);
         setActive(navHome);
+        contentArea.getChildren().setAll(homeContent);
         refreshHomeDashboardData();
+        refreshNotificationBadge();
     }
 
     @FXML
     private void showCandidates() {
         setActive(navCandidates);
-        loadInstructorPage(
-                "/ba/unze/drivedesk/drivedesk/instruktor/pages/moji-kandidati.fxml"
-        );
+        loadPage("moji-kandidati.fxml");
     }
 
     @FXML
     private void showSchedule() {
         setActive(navSchedule);
-        loadInstructorPage(
-                "/ba/unze/drivedesk/drivedesk/instruktor/pages/raspored-casova.fxml"
-        );
+        loadPage("raspored-casova.fxml");
     }
 
     @FXML
     private void showLessons() {
         setActive(navLessons);
-        loadInstructorPage(
-                "/ba/unze/drivedesk/drivedesk/instruktor/pages/evidencija-casova.fxml"
-        );
+        loadPage("evidencija-casova.fxml");
     }
 
     @FXML
     private void showExams() {
         setActive(navExams);
-        loadInstructorPage(
-                "/ba/unze/drivedesk/drivedesk/instruktor/pages/ispiti.fxml"
-        );
-    }
-
-    @FXML
-    private void showDocuments() {
-        setActive(navDocuments);
-        loadInstructorPage(
-                "/ba/unze/drivedesk/drivedesk/instruktor/pages/dokumentacija.fxml"
-        );
-    }
-
-    @FXML
-    private void showSettings() {
-        setActive(navSettings);
-        loadInstructorPage(
-                "/ba/unze/drivedesk/drivedesk/instruktor/pages/postavke.fxml"
-        );
-    }
-
-    @FXML
-    private void showProfile() {
-        setActive(navProfile);
-        loadInstructorPage(
-                "/ba/unze/drivedesk/drivedesk/profil-instruktor.fxml"
-        );
+        loadPage("ispiti.fxml");
     }
 
     @FXML
     private void showPayments() {
         setActive(navPayments);
-        loadInstructorPage("/ba/unze/drivedesk/drivedesk/uplate.fxml");
+        loadPage("/ba/unze/drivedesk/drivedesk/uplate.fxml");
     }
 
     @FXML
-    private void showStatistics() {
-        setActive(navStatistics);
-        loadInstructorPage("/ba/unze/drivedesk/drivedesk/statistika.fxml");
+    private void showReports() {
+        setActive(navReports);
+        loadPage("/ba/unze/drivedesk/drivedesk/izvjestaji.fxml");
     }
 
-    /**
-     * Učitava stranicu u centralni dio instruktorskog dashboarda.
-     */
-    private void loadInstructorPage(String resourcePath) {
-        if (contentArea == null) {
-            return;
-        }
+    @FXML
+    private void showNotifications() {
+        setActive(null);
+        loadPage("/ba/unze/drivedesk/drivedesk/obavijesti.fxml");
+    }
 
+    @FXML
+    private void showDocuments() {
+        setActive(navDocuments);
+        loadPage("dokumentacija.fxml");
+    }
+
+    @FXML
+    private void showSettings() {
+        setActive(navSettings);
+        loadPage("postavke.fxml");
+    }
+
+    // Učitavanje odabrane stranice
+    private void loadPage(String fileName) {
+        loadPage(fileName, false);
+    }
+
+    private void loadPage(String fileName, boolean openNotificationComposer) {
         try {
-            var resource = getClass().getResource(resourcePath);
+            String path = fileName.startsWith("/")
+                    ? fileName
+                    : "/ba/unze/drivedesk/drivedesk/instruktor/pages/" + fileName;
 
-            if (resource == null) {
-                throw new IOException(
-                        "FXML datoteka nije pronađena: " + resourcePath
-                );
-            }
-
-            FXMLLoader loader = new FXMLLoader(resource);
-
-            if (resourcePath.endsWith("/postavke.fxml")) {
-                loader.setController(new SettingsController());
-            }
-
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(path));
             Parent page = loader.load();
+            DashboardController.decoratePageHeader(page);
+
+            if (path.endsWith("/obavijesti.fxml") && loader.getController() instanceof NotificationsController nc) {
+                nc.setOnUnreadCountChanged(this::updateNotificationBadge);
+                if (openNotificationComposer) nc.openComposeFromPopover();
+            }
+            if ((path.endsWith("/obavijesti.fxml") || path.endsWith("/izvjestaji.fxml")) && page instanceof Region region) {
+                region.setPadding(new Insets(18, 28, 18, 28));
+                region.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+            }
 
             contentArea.getChildren().setAll(page);
-
         } catch (IOException e) {
             e.printStackTrace();
-
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Greška pri otvaranju stranice");
-            alert.setHeaderText("Stranica se ne može učitati");
-            alert.setContentText(
-                    "Došlo je do greške pri učitavanju stranice.\n"
-                            + resourcePath + "\n\n"
-                            + e.getMessage()
-            );
-            alert.showAndWait();
         }
-    }
-
-    /**
-     * Privremeno sprečava povezivanje stranica koje još nisu
-     * provjerene za instruktorski prikaz podataka.
-     */
-    private void showNotYetConnectedPage(String pageName, String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(pageName);
-        alert.setHeaderText(pageName);
-        alert.setContentText(message);
-        alert.showAndWait();
     }
 
     @FXML
     private void handleLogout() {
         try {
-            var resource = getClass().getResource(
-                    "/ba/unze/drivedesk/drivedesk/login.fxml"
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/ba/unze/drivedesk/drivedesk/login.fxml")
             );
 
-            if (resource == null) {
-                throw new IOException("Login FXML datoteka nije pronađena.");
-            }
-
-            FXMLLoader loader = new FXMLLoader(resource);
             Parent loginRoot = loader.load();
-
             Stage stage = (Stage) contentArea.getScene().getWindow();
-
             UserSession.clear();
 
-            stage.setScene(new Scene(loginRoot));
             stage.setTitle("DriveDesk - Prijava");
-            stage.centerOnScreen();
+            stage.setScene(new Scene(loginRoot));
             stage.show();
-
-        } catch (IOException | NullPointerException e) {
+        } catch (IOException | RuntimeException e) {
             e.printStackTrace();
-
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Greška pri odjavi");
-            alert.setHeaderText("Odjava nije uspjela");
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
         }
     }
-    private void loadInstructorProfileAvatar() {
-        User currentUser = UserSession.getCurrentUser();
-
-        if (currentUser == null || instructorProfileAvatar == null) {
-            return;
-        }
-
-        try {
-            Preferences preferences = Preferences.userRoot()
-                    .node("DriveDesk/profileAppearance/" + currentUser.getUserId());
-
-            String avatarPath = preferences.get("avatar", null);
-
-            if (avatarPath == null || avatarPath.isBlank()) {
-                return;
-            }
-
-            File avatarFile = new File(avatarPath);
-
-            if (!avatarFile.exists() || !avatarFile.isFile()) {
-                return;
-            }
-
-            Image avatarImage = new Image(
-                    avatarFile.toURI().toString(),
-                    64,
-                    64,
-                    true,
-                    true
-            );
-
-            if (!avatarImage.isError()) {
-                instructorProfileAvatar.setFill(new ImagePattern(avatarImage));
-            }
-
-        } catch (Exception e) {
-            System.err.println("Greška pri učitavanju profilne slike: " + e.getMessage());
-        }
-    }
-    }
+}
 

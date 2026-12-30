@@ -82,8 +82,6 @@
     -fx-text-fill: #C7D2FE;
 }
 
-.exam-focus-notice { -fx-background-color: #FFFBEB; -fx-background-radius: 9px; -fx-border-color: #FDE68A; -fx-border-radius: 9px; -fx-padding: 8px 10px; -fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: #92400E; }
-
 .hero-role-chip {
     -fx-background-color: rgba(255, 255, 255, 0.16);
     -fx-border-color: rgba(255, 255, 255, 0.34);
@@ -394,12 +392,6 @@
     -fx-stroke-width: 16px;
 }
 
-.donut-segment { -fx-fill: transparent; -fx-stroke-width: 14px; -fx-stroke-line-cap: butt; }
-.donut-segment-theory { -fx-stroke: #6366F1; }
-.donut-segment-firstaid { -fx-stroke: #10B981; }
-.donut-segment-practical { -fx-stroke: #F59E0B; }
-.donut-center-hole { -fx-fill: #FFFFFF; -fx-stroke: transparent; }
-
 .wireframe-donut-value {
     -fx-font-family: "Consolas", "Segoe UI";
     -fx-font-size: 22px;
@@ -430,9 +422,37 @@
     -fx-background-radius: 999px;
 }
 
-.dot-indigo  { -fx-background-color: #4f46e5; }
-.dot-emerald { -fx-background-color: #059669; }
-.dot-slate   { -fx-background-color: #64748b; }
+.donut-track-ring {
+    -fx-fill: transparent;
+    -fx-stroke: #E2E8F0;
+    -fx-stroke-width: 15px;
+}
+
+.donut-arc-theory {
+    -fx-fill: transparent;
+    -fx-stroke: #4F46E5;
+    -fx-stroke-width: 15px;
+    -fx-stroke-line-cap: butt;
+}
+
+.donut-arc-firstaid {
+    -fx-fill: transparent;
+    -fx-stroke: #10B981;
+    -fx-stroke-width: 15px;
+    -fx-stroke-line-cap: butt;
+}
+
+.donut-arc-practical {
+    -fx-fill: transparent;
+    -fx-stroke: #F59E0B;
+    -fx-stroke-width: 15px;
+    -fx-stroke-line-cap: butt;
+}
+
+.dot-indigo  { -fx-background-color: #4F46E5; }
+.dot-emerald { -fx-background-color: #10B981; }
+.dot-amber   { -fx-background-color: #F59E0B; }
+.dot-slate   { -fx-background-color: #64748B; }
 
 .pie-legend-label {
     -fx-font-size: 11px;
@@ -716,10 +736,6 @@
     -fx-stroke-width: 14px;
     -fx-stroke-line-cap: round;
 }
-
-.revenue-bar-fill, .revenue-bar-fill-active { -fx-fill: linear-gradient(to top, #4f46e5, #818cf8); -fx-arc-width: 9px; -fx-arc-height: 9px; }
-.revenue-bar-fill-active { -fx-fill: linear-gradient(to top, #4338ca, #a5b4fc); }
-.revenue-bar-value { -fx-min-width: 70px; -fx-pref-width: 70px; -fx-alignment: center; -fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #334155; }
 
 .avatar-live-indigo {
     -fx-background-color: linear-gradient(to bottom right, #4F46E5, #7C3AED);

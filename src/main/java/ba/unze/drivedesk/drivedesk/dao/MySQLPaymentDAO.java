@@ -27,37 +27,16 @@ public class MySQLPaymentDAO implements PaymentDAO {
             VALUES (?, ?, ?, ?)
             """;
 
-    private static final String FIND_BY_INSTRUCTOR_SQL = """
-            SELECT p.payment_id, p.candidate_id, p.amount, p.payment_date,
-                   p.description,
-                   CONCAT(c.first_name, ' ', c.last_name) AS candidate_name
-            FROM payments p
-            JOIN candidates c ON c.candidate_id = p.candidate_id
-            WHERE c.instructor_id = ?
-            ORDER BY p.payment_date DESC, p.payment_id DESC
-            """;
-
     private static final String DELETE_SQL =
             "DELETE FROM payments WHERE payment_id = ?";
 
     @Override
     public List<Payment> findAll() {
-        return queryPayments(FIND_ALL_SQL, null);
-    }
-
-    @Override
-    public List<Payment> findByInstructorId(int instructorId) {
-        if (instructorId <= 0) return List.of();
-        return queryPayments(FIND_BY_INSTRUCTOR_SQL, instructorId);
-    }
-
-    private List<Payment> queryPayments(String sql, Integer instructorId) {
         List<Payment> payments = new ArrayList<>();
 
         try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            if (instructorId != null) statement.setInt(1, instructorId);
-            try (ResultSet resultSet = statement.executeQuery()) {
+             PreparedStatement statement = connection.prepareStatement(FIND_ALL_SQL);
+             ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
                 Payment payment = new Payment();
                 payment.setPaymentId(resultSet.getInt("payment_id"));
@@ -69,7 +48,6 @@ public class MySQLPaymentDAO implements PaymentDAO {
                         ? null : paymentDate.toLocalDateTime());
                 payment.setDescription(resultSet.getString("description"));
                 payments.add(payment);
-            }
             }
             return payments;
         } catch (SQLException e) {
