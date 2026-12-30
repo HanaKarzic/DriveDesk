@@ -897,10 +897,10 @@
 .table-row .cell-muted { -fx-font-size: 12px; }
 .table-row .pill, .table-row .category-chip { -fx-font-size: 12px; }
 .side-card .summary-row-label { -fx-font-size: 13px; }
-.side-card .summary-row-value { -fx-font-family: "Consolas", "Segoe UI"; -fx-font-size: 16px; }
+.side-card .summary-row-value { -fx-font-family: "Segoe UI"; -fx-font-size: 16px; }
 .side-card .filter-label, .side-card .filter-search, .side-card .filter-combo { -fx-font-size: 12px; }
 .day-name { -fx-font-size: 13px; }
-.day-number { -fx-font-family: "Consolas", "Segoe UI"; -fx-font-size: 24px; }
+.day-number { -fx-font-family: "Segoe UI"; -fx-font-size: 24px; }
 .day-count { -fx-font-size: 11px; }
 
 .week-card .day-chip { -fx-padding: 12px 6px; -fx-min-height: 86px; }

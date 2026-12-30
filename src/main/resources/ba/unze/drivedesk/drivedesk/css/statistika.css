@@ -177,7 +177,7 @@
 }
 
 .kpi-number {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-text-fill: #0F172A;
@@ -198,7 +198,7 @@
     -fx-max-height: 24px;
     -fx-alignment: CENTER;
     -fx-padding: 0 9px;
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 10.5px;
     -fx-font-weight: bold;
     -fx-text-fill: #334155;
@@ -327,7 +327,7 @@
     -fx-border-radius: 999px;
     -fx-background-radius: 999px;
     -fx-padding: 4px 11px;
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-text-fill: #4338CA;
@@ -371,7 +371,7 @@
 }
 
 .wireframe-axis-label {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 10.5px;
     -fx-font-weight: bold;
     -fx-text-fill: #475569;
@@ -401,7 +401,7 @@
 .donut-center-hole { -fx-fill: #FFFFFF; -fx-stroke: transparent; }
 
 .wireframe-donut-value {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 22px;
     -fx-font-weight: bold;
     -fx-text-fill: #0F172A;
@@ -441,7 +441,7 @@
 }
 
 .pie-legend-meta {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-text-fill: #334155;
@@ -497,7 +497,7 @@
     -fx-border-radius: 999px;
     -fx-background-radius: 999px;
     -fx-padding: 3px 10px;
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-text-fill: #4338CA;
@@ -536,21 +536,21 @@
 }
 
 .tuition-metric-collected {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: #047857;
 }
 
 .tuition-metric-value {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: #0F172A;
 }
 
 .tuition-metric-muted {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: #475569;
@@ -597,7 +597,7 @@
 }
 
 .method-amount-label {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-text-fill: #0F172A;
@@ -634,7 +634,7 @@
 }
 
 .revenue-bar-value {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 10px;
     -fx-font-weight: bold;
     -fx-text-fill: #334155;
@@ -645,7 +645,7 @@
     -fx-background-radius: 9px;
     -fx-padding: 6px 10px;
     -fx-text-fill: #F8FAFC;
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.28), 16, 0, 0, 6);

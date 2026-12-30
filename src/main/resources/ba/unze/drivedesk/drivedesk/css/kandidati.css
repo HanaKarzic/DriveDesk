@@ -308,7 +308,7 @@
 .stats-row .stat-pink { -fx-background-color: linear-gradient(to bottom right, #BE185D, #EC4899); -fx-border-color: rgba(251,207,232,0.44); -fx-effect: dropshadow(gaussian, rgba(190,24,93,0.23), 14, 0, 0, 4); }
 .stat-card-inner { -fx-padding: 12px 15px; }
 .kpi-label { -fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: rgba(255,255,255,0.9); }
-.kpi-number { -fx-font-family: "Consolas", "Segoe UI"; -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: white; }
+.kpi-number { -fx-font-family: "Segoe UI"; -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: white; }
 .kpi-description { -fx-font-size: 9px; -fx-text-fill: rgba(255,255,255,0.86); }
 .stat-icon-circle {
     -fx-min-width: 35px; -fx-pref-width: 35px; -fx-max-width: 35px;
@@ -629,7 +629,7 @@
 .stats-row .stat-card-inner { -fx-padding: 10px 12px; -fx-spacing: 3px; }
 .stats-row .stat-card-title { -fx-font-size: 11px; }
 .stats-row .stat-card-number {
-    -fx-font-family: "Consolas", "Segoe UI"; -fx-font-size: 24px;
+    -fx-font-family: "Segoe UI"; -fx-font-size: 24px;
 }
 .stats-row .stat-card-description { -fx-font-size: 11px; }
 .stats-row .stat-card-footnote { -fx-font-size: 10px; }
@@ -650,7 +650,7 @@
 .instructor-cell-label { -fx-font-size: 12px; }
 .candidate-name-cell .candidate-primary-name { -fx-font-size: 14px; }
 .candidate-name-cell .candidate-secondary-name {
-    -fx-font-family: "Consolas", "Segoe UI"; -fx-font-size: 11px; -fx-text-fill: #64748B;
+    -fx-font-family: "Segoe UI"; -fx-font-size: 11px; -fx-text-fill: #64748B;
 }
 .candidate-avatar, .instructor-avatar {
     -fx-min-width: 40px; -fx-pref-width: 40px; -fx-max-width: 40px;

@@ -20,7 +20,6 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -86,85 +85,64 @@ public class DocumentService {
      * i upisuje ih u tabelu documents ako već nisu prisutni. Također nadograđuje ranije generičke SEED zapise.
      */
     public synchronized int seedSystemDocumentsIfMissing() {
+        List<String> legacySeedTitles = List.of(
+                "Pravilnik o osposobljavanju za vozača motornih vozila - BiH.pdf",
+                "Prijava za polaganje vozačkog ispita (Obrazac).pdf",
+                "Evidencija praktične obuke i kandidata.pdf",
+                "Uputstvo za ljekarsko uvjerenje i prvu pomoć.pdf"
+        );
+        try {
+            documentDAO.deleteSeedByTitles(legacySeedTitles);
+        } catch (Exception ignored) {
+        }
+
         LocalDate today = LocalDate.now();
         List<SystemSeedSpec> seeds = List.of(
-                new SystemSeedSpec("Evidencioni karton prakticne obuke 35 casova BiH",
-                        "Radni predlozak evidencije 35 casova za B kategoriju; nije sluzbeni obrazac.",
-                        DocumentCategory.EVIDENCIJA,
-                        "Evidencioni_karton_prakticne_obuke_35_casova_BiH.pdf",
-                        PdfDocumentGenerator.buildTrainingLogBiHTemplate(today)),
-                new SystemSeedSpec("Prijava za polaganje vozackog ispita Obrazac BiH",
-                        "Interni predlozak prema strukturi Priloga 1 Pravilnika; za predaju koristite vazeci obrazac nadleznog organa.",
-                        DocumentCategory.OBRASCI,
-                        "Prijava_za_polaganje_vozackog_ispita_Obrazac_BiH.pdf",
-                        PdfDocumentGenerator.buildExamApplicationBiHTemplate(today)),
-                new SystemSeedSpec("ZOOBS BiH Izvod za kandidate",
-                        "Informativni sazetak odabranih odredbi ZOOBS-a; nije sluzbeni prepis zakona.",
+                new SystemSeedSpec(
+                        "Pravilnik o načinu i uslovima organizovanja ispita za vozača motornih vozila (BiH).pdf",
+                        "Zvanični pravilnik o uslovima izlaska na teorijski ispit, prvu pomoć i praktičnu vožnju, uz bodovanje i kriterije prolaznosti u BiH.",
+                        DocumentCategory.PRAVILNICI,
+                        "Pravilnik_o_ispitima_BiH.pdf",
+                        PdfDocumentGenerator.buildRulebookBiH(today)
+                ),
+                new SystemSeedSpec(
+                        "Zakon o osnovama sigurnosti saobraćaja na putevima u BiH (ZOOBS) - Izvod za kandidate.pdf",
+                        "Pregled ključnih odredbi ZOOBS BiH: ograničenja brzine, pravila za mlade vozače (P), obavezna oprema i kazneni bodovi.",
                         DocumentCategory.PRAVILNICI,
                         "ZOOBS_BiH_Izvod_za_kandidate.pdf",
-                        PdfDocumentGenerator.buildZoobsBiHReference(today)),
-                new SystemSeedSpec("Pravilnik o nacinu i uslovima organizovanja ispita BiH",
-                        "Informativni pregled organizacije ispita prema Pravilniku; provjeriti vazeci sluzbeni tekst.",
-                        DocumentCategory.PRAVILNICI,
-                        "Pravilnik_o_nacinu_i_uslovima_organizovanja_ispita_BiH.pdf",
-                        PdfDocumentGenerator.buildExamRulesReferenceBiH(today)),
-                new SystemSeedSpec("Ugovor o osposobljavanju kandidata BiH",
-                        "Interni radni predlozak ugovora za pregled i popunjavanje.",
+                        PdfDocumentGenerator.buildZoobsExtractBiH(today)
+                ),
+                new SystemSeedSpec(
+                        "Prijava za polaganje vozačkog ispita - Obrazac BiH.pdf",
+                        "Strukturirani zvanični BiH obrazac prijave kandidata (JMBG, kategorija A/B/C/D, potvrda o obuci, ljekarsko uvjerenje, pečat).",
                         DocumentCategory.OBRASCI,
-                        "Ugovor_o_osposobljavanju_kandidata_BiH.pdf",
-                        PdfDocumentGenerator.buildTrainingAgreementTemplate(today)),
-                new SystemSeedSpec("Potvrda o zavrsenoj obuci BiH",
-                        "Interni radni predlozak; potvrdu izdaje ovlasteni izdavalac nakon provjere evidencije.",
-                        DocumentCategory.OBRASCI,
-                        "Potvrda_o_zavrsenoj_obuci_BiH.pdf",
-                        PdfDocumentGenerator.buildTrainingCompletionCertificateTemplate(today))
-        );
-        Map<String, String> previousFileNames = Map.of(
-                "Evidencioni_karton_prakticne_obuke_35_casova_BiH.pdf", "Evidencioni_karton_prakticne_obuke_35_casova.pdf",
-                "Prijava_za_polaganje_vozackog_ispita_Obrazac_BiH.pdf", "Prijava_za_polaganje_ispita_Obrazac_BiH.pdf",
-                "Pravilnik_o_nacinu_i_uslovima_organizovanja_ispita_BiH.pdf", "Pravilnik_o_ispitima_BiH.pdf"
+                        "Prijava_za_polaganje_ispita_Obrazac_BiH.pdf",
+                        PdfDocumentGenerator.buildExamApplicationForm(today)
+                ),
+                new SystemSeedSpec(
+                        "Evidencioni karton praktične obuke kandidata (35 časova).pdf",
+                        "Višestranična tabela evidencije svih 35 časova praktične obuke (kilometraža, ocjena poligona i gradske vožnje, potpis instruktora).",
+                        DocumentCategory.EVIDENCIJA,
+                        "Evidencioni_karton_prakticne_obuke_35_casova.pdf",
+                        PdfDocumentGenerator.buildTrainingLogPdf(today)
+                )
         );
 
         int createdCount = 0;
-        boolean databaseAvailable = true;
-        List<Document> storedDocuments = new ArrayList<>();
-        try {
-            Files.createDirectories(storageDirectory);
-        } catch (Exception ignored) {
-            startupSeedDone = false;
-            return 0;
-        }
-        try {
-            storedDocuments.addAll(documentDAO.findAll(true));
-        } catch (Exception ignored) {
-            databaseAvailable = false;
-        }
-
         for (SystemSeedSpec spec : seeds) {
+            if (documentDAO.existsByTitle(spec.title())) {
+                continue;
+            }
             try {
+                Files.createDirectories(storageDirectory);
                 String safeName = DocumentValidator.sanitizeFileName(spec.fileName());
                 Path fileTarget = storageDirectory.resolve(safeName).normalize();
                 if (!fileTarget.startsWith(storageDirectory)) {
-                    databaseAvailable = false;
                     continue;
                 }
-                String previousName = previousFileNames.get(safeName);
-                Document doc = storedDocuments.stream()
-                        .filter(item -> safeName.equalsIgnoreCase(item.getFileName())
-                                || (previousName != null && previousName.equalsIgnoreCase(item.getFileName()))
-                                || spec.title().equalsIgnoreCase(item.getTitle()))
-                        .findFirst().orElse(null);
-                byte[] pdfBytes;
-                boolean replaceSystemSeed = doc != null && "SEED".equalsIgnoreCase(doc.getSource());
-                if (!replaceSystemSeed && Files.isRegularFile(fileTarget) && Files.size(fileTarget) > 0) {
-                    pdfBytes = Files.readAllBytes(fileTarget);
-                } else {
-                    pdfBytes = spec.pdfBytes();
-                    Files.write(fileTarget, pdfBytes);
-                }
+                Files.write(fileTarget, spec.pdfBytes());
 
-                boolean isNew = doc == null;
-                if (isNew) doc = new Document();
+                Document doc = new Document();
                 doc.setTitle(spec.title());
                 doc.setDescription(spec.description());
                 doc.setCategory(spec.category());
@@ -172,27 +150,22 @@ public class DocumentService {
                 doc.setFileName(safeName);
                 doc.setMimeType("application/pdf");
                 doc.setFileExtension("pdf");
-                doc.setFileSize(pdfBytes.length);
+                doc.setFileSize(spec.pdfBytes().length);
                 doc.setStoragePath(fileTarget.toString());
-                doc.setFileData(pdfBytes);
+                doc.setFileData(spec.pdfBytes());
                 doc.setSource("SEED");
-                if (doc.getUploadedAt() == null) doc.setUploadedAt(LocalDateTime.now());
+                doc.setUploadedAt(LocalDateTime.now());
                 doc.setUpdatedAt(LocalDateTime.now());
 
-                if (isNew) {
-                    documentDAO.insert(doc);
-                    createdCount++;
-                    storedDocuments.add(doc);
-                } else if (!documentDAO.update(doc, true)) {
-                    databaseAvailable = false;
-                }
+                documentDAO.insert(doc);
+                createdCount++;
             } catch (Exception ignored) {
-                databaseAvailable = false;
             }
         }
-        startupSeedDone = databaseAvailable;
+        startupSeedDone = true;
         return createdCount;
     }
+
     public static boolean isStartupSeedDone() {
         return startupSeedDone;
     }
@@ -508,28 +481,6 @@ public class DocumentService {
         Files.write(tempFile, bytes);
         tempFile.toFile().deleteOnExit();
         return tempFile;
-    }
-
-    /** Materializira dokument u projektu ako ga nema na disku i vraća trajnu lokalnu putanju. */
-    public Path prepareFileForOpen(User currentUser, Document document) throws IOException {
-        if (!DocumentValidator.canViewDocument(currentUser, document)) {
-            throw new SecurityException("Nemate ovlaštenje za otvaranje ovog dokumenta.");
-        }
-        Path storedPath = document == null ? null : resolveSafeStoragePath(document.getStoragePath());
-        if (storedPath != null && Files.isRegularFile(storedPath)) {
-            return storedPath;
-        }
-
-        byte[] bytes = loadReadableBytes(currentUser, document);
-        Files.createDirectories(storageDirectory);
-        String safeName = DocumentValidator.sanitizeFileName(document.getFileName());
-        String prefix = document.getDocumentId() > 0 ? "document_" + document.getDocumentId() + "_" : "document_";
-        Path target = storageDirectory.resolve(prefix + safeName).normalize();
-        if (!target.startsWith(storageDirectory)) {
-            throw new SecurityException("Neispravna putanja dokumenta.");
-        }
-        if (!Files.isRegularFile(target)) Files.write(target, bytes);
-        return target;
     }
 
     public void exportToDestination(User currentUser, Document document, Path destination) throws IOException {

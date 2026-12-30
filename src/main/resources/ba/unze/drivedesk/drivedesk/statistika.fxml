@@ -211,12 +211,14 @@
                         <Label fx:id="examChartChipLabel" text="0 ocijenjenih" styleClass="header-chip"/>
                     </HBox>
 
-                    <StackPane VBox.vgrow="ALWAYS" minHeight="145">
-                        <Circle radius="54" styleClass="donut-track-ring"/>
-                        <Arc fx:id="theoryPassArc" radiusX="54" radiusY="54" startAngle="90" length="0" type="OPEN" styleClass="donut-segment, donut-segment-theory"/>
-                        <Arc fx:id="firstAidPassArc" radiusX="54" radiusY="54" startAngle="90" length="0" type="OPEN" styleClass="donut-segment, donut-segment-firstaid"/>
-                        <Arc fx:id="practicalPassArc" radiusX="54" radiusY="54" startAngle="90" length="0" type="OPEN" styleClass="donut-segment, donut-segment-practical"/>
-                        <Circle radius="40" styleClass="donut-center-hole"/>
+                    <StackPane VBox.vgrow="ALWAYS" minHeight="150">
+                        <Pane minWidth="144" prefWidth="144" maxWidth="144" minHeight="144" prefHeight="144" maxHeight="144">
+                            <Circle centerX="72" centerY="72" radius="54" styleClass="donut-track-ring"/>
+                            <Arc fx:id="theoryPassArc" centerX="72" centerY="72" radiusX="54" radiusY="54" startAngle="90" length="0" type="OPEN" styleClass="donut-segment, donut-segment-theory"/>
+                            <Arc fx:id="firstAidPassArc" centerX="72" centerY="72" radiusX="54" radiusY="54" startAngle="90" length="0" type="OPEN" styleClass="donut-segment, donut-segment-firstaid"/>
+                            <Arc fx:id="practicalPassArc" centerX="72" centerY="72" radiusX="54" radiusY="54" startAngle="90" length="0" type="OPEN" styleClass="donut-segment, donut-segment-practical"/>
+                            <Circle centerX="72" centerY="72" radius="40" styleClass="donut-center-hole"/>
+                        </Pane>
                         <VBox alignment="CENTER" spacing="1">
                             <Label fx:id="donutValueLabel" text="0%" styleClass="wireframe-donut-value"/>
                             <Label text="Prolaznost" styleClass="wireframe-donut-caption"/>

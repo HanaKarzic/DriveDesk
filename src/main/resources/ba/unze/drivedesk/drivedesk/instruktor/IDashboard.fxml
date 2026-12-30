@@ -142,6 +142,19 @@
                     <Label text="Uplate" styleClass="nav-label"/>
                 </HBox>
 
+                <!-- IZVJETAJI -->
+                <HBox fx:id="navReports"
+                      alignment="CENTER_LEFT"
+                      styleClass="nav-item"
+                      onMouseClicked="#showReports">
+                    <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
+                        <image>
+                            <Image url="@images/izvještaji.png"/>
+                        </image>
+                    </ImageView>
+                    <Label text="Izvještaji" styleClass="nav-label"/>
+                </HBox>
+
                 <!-- DOKUMENTACIJA -->
                 <HBox fx:id="navDocuments"
                       alignment="CENTER_LEFT"

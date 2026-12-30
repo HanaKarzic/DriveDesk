@@ -229,7 +229,7 @@
 }
 
 .kpi-number {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-text-fill: #0F172A;
@@ -511,14 +511,14 @@
 
 .exams-table .table-cell.numeric-cell {
     -fx-alignment: CENTER_RIGHT;
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 12px;
     -fx-text-fill: #475569;
 }
 
 .exams-table .table-cell.score-cell {
     -fx-alignment: CENTER_RIGHT;
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-text-fill: #1E1B4B;
@@ -561,7 +561,7 @@
 }
 
 .table-candidate-meta {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 10px;
     -fx-text-fill: #64748B;
 }
@@ -1012,7 +1012,7 @@
 
 /* DETAILS VIEW */
 .detail-id-chip-light {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-text-fill: #A5B4FC;
@@ -1057,7 +1057,7 @@
 }
 
 .detail-val-mono {
-    -fx-font-family: "Consolas", "Segoe UI";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-text-fill: #1E1B4B;

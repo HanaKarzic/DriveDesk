@@ -163,6 +163,7 @@ public class InstruktorDashboardController {
     @FXML private HBox navLessons;
     @FXML private HBox navExams;
     @FXML private HBox navPayments;
+    @FXML private HBox navReports;
     @FXML private HBox navDocuments;
     @FXML private HBox navStatistics;
     @FXML private HBox navSettings;
@@ -189,7 +190,7 @@ public class InstruktorDashboardController {
             }
         }
         for (HBox item : List.of(navHome, navCandidates, navSchedule, navLessons, navExams,
-                navPayments, navDocuments, navStatistics, navSettings)) {
+                navPayments, navReports, navDocuments, navStatistics, navSettings)) {
             if (item == null) continue;
             item.setOnMouseEntered(event -> animateDashboardScale(item, 1.025));
             item.setOnMouseExited(event -> animateDashboardScale(item, 1.0));
@@ -701,6 +702,7 @@ public class InstruktorDashboardController {
                 navLessons,
                 navExams,
                 navPayments,
+                navReports,
                 navDocuments,
                 navStatistics,
                 navSettings,
@@ -803,6 +805,12 @@ public class InstruktorDashboardController {
     private void showPayments() {
         setActive(navPayments);
         loadInstructorPage("/ba/unze/drivedesk/drivedesk/uplate.fxml");
+    }
+
+    @FXML
+    private void showReports() {
+        setActive(navReports);
+        loadInstructorPage("/ba/unze/drivedesk/drivedesk/izvjestaji.fxml");
     }
 
     @FXML
