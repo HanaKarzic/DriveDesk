@@ -372,6 +372,13 @@ public class CandidatePageController {
         applyCandidateFilters();
     }
 
+    // Otvaranje kandidata iz globalne dashboard pretrage.
+    void showDashboardCandidate(String jmbg, boolean archived) {
+        searchField.setText(jmbg);
+        statusFilter.setValue(archived ? "Arhiviran" : "Svi statusi");
+        applyCandidateFilters();
+    }
+
     private void applyCandidateFilters() {
         String search = searchField.getText() == null
                 ? ""
