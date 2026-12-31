@@ -78,6 +78,9 @@ public class StatisticsController {
         ALL_TIME
     }
 
+    record ExamOutcomeCounts(int passed, int failed, int inProgress) {
+    }
+
     private static final Locale BS_LOCALE = Locale.forLanguageTag("bs-BA");
     private static final String[] AVATAR_CLASSES = {
             "avatar-live-indigo", "avatar-live-emerald", "avatar-live-sky", "avatar-live-amber"
@@ -453,17 +456,20 @@ public class StatisticsController {
         if (donutValueLabel != null) {
             donutValueLabel.setText(Math.round(passRate) + "%");
         }
-        updateExamTypeRow(theoryStatsLabel, exams, ExamType.THEORY);
-        updateExamTypeRow(firstAidStatsLabel, exams, ExamType.FIRST_AID);
-        updateExamTypeRow(practicalStatsLabel, exams, ExamType.PRACTICAL);
         int[] passed = new int[3];
         int[] graded = new int[3];
         ExamType[] types = {ExamType.THEORY, ExamType.FIRST_AID, ExamType.PRACTICAL};
         String[] names = {"Teorija (Testovi)", "Prva pomoć", "Vožnja (Praktični dio)"};
-        for (Exam exam : exams) {
-            for (int i = 0; i < types.length; i++) if (exam.getExamType() == types[i]) {
-                if (exam.getStatus() == ExamStatus.PASSED) { passed[i]++; graded[i]++; }
-                else if (exam.getStatus() == ExamStatus.FAILED) graded[i]++;
+        Label[] statsLabels = {theoryStatsLabel, firstAidStatsLabel, practicalStatsLabel};
+        for (int i = 0; i < types.length; i++) {
+            ExamOutcomeCounts outcomes = summarizeExamOutcomes(exams, types[i]);
+            passed[i] = outcomes.passed();
+            graded[i] = outcomes.passed() + outcomes.failed();
+            if (types[i] == ExamType.FIRST_AID && statsLabels[i] != null) {
+                statsLabels[i].setText("Položili " + outcomes.passed() + " · Nisu " + outcomes.failed()
+                        + " · U toku " + outcomes.inProgress());
+            } else {
+                updateExamTypeRow(statsLabels[i], outcomes);
             }
         }
         Arc[] arcs = {theoryPassArc, firstAidPassArc, practicalPassArc};
@@ -493,22 +499,27 @@ public class StatisticsController {
                 : "Fokus: " + names[weakest] + " ima najnižu prolaznost (" + Math.round(weakestRate) + "%).");
     }
 
-    private void updateExamTypeRow(Label target, List<Exam> exams, ExamType type) {
+    static ExamOutcomeCounts summarizeExamOutcomes(List<Exam> exams, ExamType type) {
+        int passed = 0;
+        int failed = 0;
+        int inProgress = 0;
+        if (exams != null) {
+            for (Exam exam : exams) {
+                if (exam == null || exam.getExamType() != type) continue;
+                if (exam.getStatus() == ExamStatus.PASSED) passed++;
+                else if (exam.getStatus() == ExamStatus.FAILED) failed++;
+                else if (exam.getStatus() == ExamStatus.SCHEDULED || exam.getStatus() == ExamStatus.POSTPONED) inProgress++;
+            }
+        }
+        return new ExamOutcomeCounts(passed, failed, inProgress);
+    }
+
+    private void updateExamTypeRow(Label target, ExamOutcomeCounts outcomes) {
         if (target == null) {
             return;
         }
-        int passed = 0;
-        int graded = 0;
-        for (Exam ex : exams) {
-            if (ex.getExamType() == type) {
-                if (ex.getStatus() == ExamStatus.PASSED) {
-                    passed++;
-                    graded++;
-                } else if (ex.getStatus() == ExamStatus.FAILED) {
-                    graded++;
-                }
-            }
-        }
+        int passed = outcomes.passed();
+        int graded = passed + outcomes.failed();
         if (graded == 0) {
             target.setText("0 / 0 (—)");
         } else {

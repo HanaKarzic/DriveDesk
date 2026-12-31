@@ -4,15 +4,26 @@ import ba.unze.drivedesk.drivedesk.dao.MySQLCandidateDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLExamDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLInstructorDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLLessonDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLPaymentDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLVehicleDAO;
 import ba.unze.drivedesk.drivedesk.dao.ExamDAO.CategoryOption;
 import ba.unze.drivedesk.drivedesk.model.Candidate;
+import ba.unze.drivedesk.drivedesk.model.Exam;
+import ba.unze.drivedesk.drivedesk.model.ExamStatus;
 import ba.unze.drivedesk.drivedesk.model.Instructor;
 import ba.unze.drivedesk.drivedesk.model.Lesson;
 import ba.unze.drivedesk.drivedesk.model.LessonStatus;
 import ba.unze.drivedesk.drivedesk.model.LessonType;
+import ba.unze.drivedesk.drivedesk.model.Payment;
+import ba.unze.drivedesk.drivedesk.model.TrainingStatus;
+import ba.unze.drivedesk.drivedesk.model.Vehicle;
 
+import java.math.BigDecimal;
 import java.text.Normalizer;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -33,6 +44,15 @@ public class AdminDashboardService {
 
     public record DayOverview(List<LessonRow> drivingLessons, long scheduledToday, long completedToday) {}
 
+    public record MonthlyMetric(YearMonth month, long lessons, BigDecimal revenue) {}
+
+    public record DashboardReminder(String title, String detail) {}
+
+    public record DashboardSummary(long activeCandidates, long lessonsToday, long examsThisWeek,
+                                   BigDecimal monthlyRevenue, List<MonthlyMetric> monthlyMetrics,
+                                   long passedExams, long failedExams, long scheduledExams,
+                                   List<DashboardReminder> reminders) {}
+
     public enum SearchKind { CANDIDATE, INSTRUCTOR, LESSON }
 
     public record SearchHit(SearchKind kind, String description, String filterText,
@@ -45,6 +65,88 @@ public class AdminDashboardService {
     private final MySQLCandidateDAO candidateDAO = new MySQLCandidateDAO();
     private final MySQLInstructorDAO instructorDAO = new MySQLInstructorDAO();
     private final MySQLExamDAO examDAO = new MySQLExamDAO();
+    private final MySQLPaymentDAO paymentDAO = new MySQLPaymentDAO();
+    private final MySQLVehicleDAO vehicleDAO = new MySQLVehicleDAO();
+
+    public DashboardSummary loadDashboard(LocalDate today) {
+        List<Vehicle> vehicles;
+        try {
+            vehicles = vehicleDAO.findAll();
+        } catch (RuntimeException exception) {
+            vehicles = List.of();
+        }
+        return summarize(today, candidateDAO.findAll(), lessonDAO.findAll(), examDAO.findAll(),
+                paymentDAO.findAll(), vehicles);
+    }
+
+    static DashboardSummary summarize(LocalDate today, List<Candidate> candidates, List<Lesson> lessons,
+                                      List<Exam> exams, List<Payment> payments, List<Vehicle> vehicles) {
+        LocalDate reference = today == null ? LocalDate.now() : today;
+        YearMonth currentMonth = YearMonth.from(reference);
+        LocalDate weekStart = reference.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate weekEnd = weekStart.plusDays(6);
+        List<Candidate> safeCandidates = candidates == null ? List.of() : candidates;
+        List<Lesson> safeLessons = lessons == null ? List.of() : lessons;
+        List<Exam> safeExams = exams == null ? List.of() : exams;
+        List<Payment> safePayments = payments == null ? List.of() : payments;
+        List<Vehicle> safeVehicles = vehicles == null ? List.of() : vehicles;
+
+        long activeCandidates = safeCandidates.stream()
+                .filter(c -> !c.isArchived() && c.getTrainingStatus() == TrainingStatus.ACTIVE).count();
+        long lessonsToday = safeLessons.stream()
+                .filter(l -> l.getLessonDate() != null && l.getLessonDate().toLocalDate().equals(reference))
+                .filter(l -> l.getLessonStatus() != LessonStatus.CANCELLED).count();
+        long examsThisWeek = safeExams.stream()
+                .filter(e -> e.getExamDate() != null)
+                .filter(e -> !e.getExamDate().toLocalDate().isBefore(weekStart)
+                        && !e.getExamDate().toLocalDate().isAfter(weekEnd)).count();
+        BigDecimal monthlyRevenue = safePayments.stream()
+                .filter(p -> p.getPaymentDate() != null && YearMonth.from(p.getPaymentDate()).equals(currentMonth))
+                .map(Payment::getAmount).filter(amount -> amount != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        List<MonthlyMetric> metrics = new ArrayList<>();
+        for (int offset = 5; offset >= 0; offset--) {
+            YearMonth month = currentMonth.minusMonths(offset);
+            long monthLessons = safeLessons.stream()
+                    .filter(l -> l.getLessonDate() != null && YearMonth.from(l.getLessonDate()).equals(month))
+                    .filter(l -> l.getLessonStatus() != LessonStatus.CANCELLED).count();
+            BigDecimal monthRevenue = safePayments.stream()
+                    .filter(p -> p.getPaymentDate() != null && YearMonth.from(p.getPaymentDate()).equals(month))
+                    .map(Payment::getAmount).filter(amount -> amount != null)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            metrics.add(new MonthlyMetric(month, monthLessons, monthRevenue));
+        }
+
+        long passed = safeExams.stream().filter(e -> e.getStatus() == ExamStatus.PASSED).count();
+        long failed = safeExams.stream().filter(e -> e.getStatus() == ExamStatus.FAILED).count();
+        long scheduled = safeExams.stream().filter(e -> e.getStatus() == ExamStatus.SCHEDULED).count();
+        List<DashboardReminder> reminders = new ArrayList<>();
+        safeExams.stream()
+                .filter(e -> e.getStatus() == ExamStatus.SCHEDULED && e.getExamDate() != null)
+                .filter(e -> !e.getExamDate().toLocalDate().isBefore(reference)
+                        && !e.getExamDate().toLocalDate().isAfter(reference.plusDays(7)))
+                .sorted(Comparator.comparing(Exam::getExamDate))
+                .forEach(e -> reminders.add(new DashboardReminder(
+                        "Predstojeći ispit", safe(e.getCandidateName(), "Kandidat") + " • "
+                        + e.getExamDate().format(DATE_TIME))));
+        safeVehicles.stream()
+                .filter(v -> v.getRegistrationExpiry() != null)
+                .filter(v -> {
+                    long days = java.time.temporal.ChronoUnit.DAYS.between(reference, v.getRegistrationExpiry());
+                    return days >= 0 && days <= 30;
+                })
+                .sorted(Comparator.comparing(Vehicle::getRegistrationExpiry))
+                .forEach(v -> reminders.add(new DashboardReminder(
+                        "Registracija ističe", v.getDisplayName() + " • " + safe(v.getPlate(), "bez tablica")
+                                + " • " + v.getRegistrationExpiry().format(DateTimeFormatter.ofPattern("dd.MM.yyyy.")))));
+        return new DashboardSummary(activeCandidates, lessonsToday, examsThisWeek, monthlyRevenue,
+                List.copyOf(metrics), passed, failed, scheduled, List.copyOf(reminders));
+    }
+
+    private static String safe(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value.trim();
+    }
 
     public DayOverview loadDay(LocalDate selectedDate) {
         return dayOverview(selectedDate, LocalDate.now(), lessonDAO.findAll(),

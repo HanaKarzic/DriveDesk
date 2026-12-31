@@ -12,6 +12,7 @@ public interface VehicleDAO {
     boolean update(Vehicle vehicle);
     boolean delete(int vehicleId);
     boolean updateMileage(int vehicleId, int mileage);
+    boolean updateMileageForInstructor(int vehicleId, int instructorId, int mileage);
     boolean markService(int vehicleId, String serviceType);
     boolean renewRegistration(int vehicleId, java.time.LocalDate expiry);
 }

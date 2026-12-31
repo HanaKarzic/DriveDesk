@@ -5,7 +5,7 @@
 
 .dokumentacija-body {
     -fx-background-color: transparent;
-    -fx-padding: 18px 22px 18px 22px;
+    -fx-padding: 16px 18px 16px 18px;
 }
 
 /* ========== HERO HEADER BANNER ========== */
@@ -894,4 +894,8 @@
 .candidate-progress { -fx-min-height: 5px; -fx-pref-height: 5px; -fx-max-height: 5px; }
 .candidate-progress > .track { -fx-background-color: #E9EAF2; -fx-background-radius: 999px; }
 .candidate-progress > .bar { -fx-background-color: linear-gradient(to right, #6366F1, #34D399); -fx-background-radius: 999px; }
+.candidate-progress.documents-progress-complete > .bar,
+.drive-progress.documents-progress-complete > .bar { -fx-background-color: linear-gradient(to right, #059669, #22C55E); }
+.candidate-progress.documents-progress-incomplete > .bar,
+.drive-progress.documents-progress-incomplete > .bar { -fx-background-color: linear-gradient(to right, #F97316, #EF4444); }
 .file-picker-box { -fx-border-color: #A5B4FC; -fx-border-style: dashed; -fx-border-width: 1.5px; -fx-background-color: #F8FAFF; -fx-background-radius: 12px; -fx-border-radius: 12px; }

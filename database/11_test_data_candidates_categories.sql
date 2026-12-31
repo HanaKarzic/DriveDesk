@@ -1,16 +1,11 @@
 USE drivedesk_db;
+SET NAMES utf8mb4;
 
 UPDATE instructors i
 JOIN users u ON u.user_id = i.user_id
 SET i.phone = COALESCE(i.phone, '061 111 111'),
     i.email = COALESCE(i.email, 'amila.cehajic@drivedesk.demo')
 WHERE u.username = 'amila.cehajic';
-
-UPDATE instructors i
-JOIN users u ON u.user_id = i.user_id
-SET i.phone = COALESCE(i.phone, '061 222 222'),
-    i.email = COALESCE(i.email, 'demo.instruktor@drivedesk.demo')
-WHERE u.username = 'demo.instruktor';
 
 INSERT INTO candidates (
     instructor_id,
@@ -39,23 +34,23 @@ FROM (
     SELECT '0000000000004' AS jmbg, 'Sara' AS first_name, 'Delić' AS last_name,
            '2004-02-14' AS date_of_birth, 'Kakanj' AS address, '0600000004' AS phone,
            'sara.test@example.com' AS email, 'ACTIVE' AS training_status, 1400.00 AS total_price,
-           'amila.cehajic' AS instructor_username
+           'haris.begic' AS instructor_username
     UNION ALL SELECT '0000000000005', 'Faruk', 'Bašić', '2003-09-11', 'Visoko', '0600000005',
-           'faruk.test@example.com', 'ACTIVE', 1500.00, 'amila.cehajic'
+           'faruk.test@example.com', 'ACTIVE', 1500.00, 'lejla.kovacevic'
     UNION ALL SELECT '0000000000006', 'Ajla', 'Hadžić', '2005-01-23', 'Kakanj', '0600000006',
-           'ajla.test@example.com', 'ACTIVE', 1350.00, 'amila.cehajic'
+           'ajla.test@example.com', 'ACTIVE', 1350.00, 'lejla.kovacevic'
     UNION ALL SELECT '0000000000007', 'Hana', 'Omerović', '2002-06-08', 'Breza', '0600000007',
-           'hana.test@example.com', 'ACTIVE', 1600.00, 'amila.cehajic'
+           'hana.test@example.com', 'ACTIVE', 1600.00, 'jasmin.cengic'
     UNION ALL SELECT '0000000000008', 'Tarik', 'Begić', '2001-12-17', 'Kakanj', '0600000008',
-           'tarik.test@example.com', 'DROPPED', 1200.00, 'amila.cehajic'
+           'tarik.test@example.com', 'DROPPED', 1200.00, 'jasmin.cengic'
     UNION ALL SELECT '0000000000009', 'Ena', 'Smajić', '2004-07-30', 'Visoko', '0600000009',
-           'ena.test@example.com', 'ACTIVE', 1450.00, 'amila.cehajic'
+           'ena.test@example.com', 'ACTIVE', 1450.00, 'amina.hadzic'
     UNION ALL SELECT '0000000000010', 'Danis', 'Kapić', '2003-03-19', 'Kakanj', '0600000010',
-           'danis.test@example.com', 'ACTIVE', 1700.00, 'demo.instruktor'
+           'danis.test@example.com', 'ACTIVE', 1700.00, 'amina.hadzic'
     UNION ALL SELECT '0000000000011', 'Faris', 'Čengić', '2002-10-25', 'Visoko', '0600000011',
-           'faris.test@example.com', 'COMPLETED', 1800.00, 'demo.instruktor'
+           'faris.test@example.com', 'COMPLETED', 1800.00, 'kenan.saric'
     UNION ALL SELECT '0000000000012', 'Iva', 'Ramić', '2005-04-04', 'Breza', '0600000012',
-           'iva.test@example.com', 'ACTIVE', 1300.00, 'demo.instruktor'
+           'iva.test@example.com', 'ACTIVE', 1300.00, 'kenan.saric'
 ) AS seed
 JOIN users u ON u.username = seed.instructor_username
 JOIN instructors i ON i.user_id = u.user_id

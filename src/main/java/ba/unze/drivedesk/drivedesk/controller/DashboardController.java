@@ -17,7 +17,10 @@ import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.XYChart;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Arc;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
@@ -54,7 +57,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.Locale;
+import java.text.NumberFormat;
 import java.util.function.Consumer;
 import java.util.prefs.Preferences;
 import java.util.ArrayList;
@@ -66,6 +71,7 @@ import javafx.stage.Stage;
 public class DashboardController {
 
     private static final Insets DEFAULT_CONTENT_PADDING = new Insets(24, 30, 40, 30);
+    private static final String HEADER_DECORATION_PROPERTY = "drivedeskHeaderDecoration";
 
     @FXML private HBox dashboardStatsRow;
     @FXML private VBox reminderForm;
@@ -85,6 +91,13 @@ public class DashboardController {
     @FXML private Label scheduleTitle, scheduleCountLabel, scheduleInfoLabel;
     @FXML private Label scheduleEmptyTitle, scheduleEmptyDescription;
     @FXML private Label todayLessonsValue, todayLessonsNote;
+    @FXML private Label activeCandidatesValue, activeCandidatesNote;
+    @FXML private Label weeklyExamsValue, weeklyExamsNote;
+    @FXML private Label monthlyRevenueValue, monthlyRevenueNote;
+    @FXML private Label passRateValue, passedExamsValue, failedExamsValue, scheduledExamsValue;
+    @FXML private Label examStatsMessage, chartEmptyMessage;
+    @FXML private LineChart<String, Number> incomeLessonsChart;
+    @FXML private Arc passRateArc;
     @FXML private VBox scheduleRows, scheduleEmptyState;
     @FXML private ScrollPane scheduleScroll;
     @FXML private HBox kandidatiNav, instruktoriNav, casoviNav;
@@ -176,6 +189,7 @@ public class DashboardController {
 
         loadHeaderAvatar();
         refreshSchedule();
+        refreshDashboardSummary();
     }
 
     private void updateHeaderDate() {
@@ -235,6 +249,77 @@ public class DashboardController {
             todayLessonsNote.setText("Podaci nisu dostupni");
             setVisible(scheduleInfoLabel, false);
             showScheduleEmpty("Učitavanje časova nije uspjelo", "Provjerite vezu s bazom podataka.");
+        }
+    }
+
+    private void refreshDashboardSummary() {
+        try {
+            AdminDashboardService.DashboardSummary summary = adminDashboardService.loadDashboard(LocalDate.now());
+            activeCandidatesValue.setText(Long.toString(summary.activeCandidates()));
+            activeCandidatesNote.setText("Aktivni kandidati u obuci");
+            todayLessonsValue.setText(Long.toString(summary.lessonsToday()));
+            weeklyExamsValue.setText(Long.toString(summary.examsThisWeek()));
+            weeklyExamsNote.setText("Termini od ponedjeljka do nedjelje");
+
+            NumberFormat moneyFormat = NumberFormat.getNumberInstance(Locale.forLanguageTag("bs-BA"));
+            moneyFormat.setMinimumFractionDigits(0);
+            moneyFormat.setMaximumFractionDigits(2);
+            monthlyRevenueValue.setText(moneyFormat.format(summary.monthlyRevenue()) + " KM");
+            monthlyRevenueNote.setText("Uplate u tekućem mjesecu");
+
+            long completed = summary.passedExams() + summary.failedExams();
+            int passRate = completed == 0 ? 0 : (int) Math.round(summary.passedExams() * 100.0 / completed);
+            passRateValue.setText(passRate + "%");
+            passRateArc.setLength(-360.0 * passRate / 100.0);
+            passedExamsValue.setText("●  Položili: " + summary.passedExams());
+            failedExamsValue.setText("●  Pali: " + summary.failedExams());
+            scheduledExamsValue.setText("●  Zakazani: " + summary.scheduledExams());
+            examStatsMessage.setText(completed == 0 && summary.scheduledExams() == 0
+                    ? "Nema podataka o ispitima." : "Rezultati svih evidentiranih ispita.");
+
+            XYChart.Series<String, Number> lessonsSeries = new XYChart.Series<>();
+            lessonsSeries.setName("Časovi");
+            XYChart.Series<String, Number> revenueSeries = new XYChart.Series<>();
+            revenueSeries.setName("Prihod");
+            for (AdminDashboardService.MonthlyMetric metric : summary.monthlyMetrics()) {
+                String monthLabel = metric.month().getMonth().getDisplayName(TextStyle.SHORT,
+                        Locale.forLanguageTag("bs-BA")) + " '" + String.format("%02d", metric.month().getYear() % 100);
+                lessonsSeries.getData().add(new XYChart.Data<>(monthLabel, metric.lessons()));
+                revenueSeries.getData().add(new XYChart.Data<>(monthLabel, metric.revenue().doubleValue()));
+            }
+            incomeLessonsChart.getData().setAll(lessonsSeries, revenueSeries);
+            boolean hasChartData = summary.monthlyMetrics().stream()
+                    .anyMatch(m -> m.lessons() > 0 || m.revenue().signum() > 0);
+            setVisible(chartEmptyMessage, !hasChartData);
+
+            reminderList.getChildren().clear();
+            for (AdminDashboardService.DashboardReminder reminder : summary.reminders()) {
+                Label title = new Label(reminder.title());
+                title.getStyleClass().add("reminder-text");
+                Label detail = new Label(reminder.detail());
+                detail.setWrapText(true);
+                detail.getStyleClass().add("reminder-note");
+                VBox row = new VBox(2, title, detail);
+                row.getStyleClass().add("reminder-row");
+                reminderList.getChildren().add(row);
+            }
+            boolean hasReminders = !summary.reminders().isEmpty();
+            setVisible(emptyReminders, !hasReminders);
+        } catch (RuntimeException exception) {
+            activeCandidatesValue.setText("—");
+            todayLessonsValue.setText("—");
+            weeklyExamsValue.setText("—");
+            monthlyRevenueValue.setText("—");
+            passRateValue.setText("—");
+            weeklyExamsNote.setText("Podaci nisu dostupni");
+            monthlyRevenueNote.setText("Podaci nisu dostupni");
+            chartEmptyMessage.setText("Podaci nisu dostupni. Provjerite vezu s bazom.");
+            setVisible(chartEmptyMessage, true);
+            examStatsMessage.setText("Podaci o ispitima nisu dostupni.");
+            incomeLessonsChart.getData().clear();
+            reminderList.getChildren().clear();
+            setVisible(emptyReminders, true);
+            exception.printStackTrace();
         }
     }
 
@@ -474,6 +559,7 @@ public class DashboardController {
             loadLoggedInUserInfo();
             loadHeaderAvatar();
             refreshSchedule();
+            refreshDashboardSummary();
             refreshNotificationBadge();
             setActiveNavigation(clickedItem);
             return;
@@ -571,11 +657,12 @@ public class DashboardController {
         loadPageIntoContentArea("statistika", statistikaNav);
     }
 
-    private static void decoratePageHeader(Node node) {
+    static void decoratePageHeader(Node node) {
         if (node instanceof StackPane header
                 && (header.getStyleClass().contains("candidate-hero")
                 || header.getStyleClass().contains("lesson-hero")
-                || header.getStyleClass().contains("hero-banner"))) {
+                || header.getStyleClass().contains("hero-banner")
+                || header.getStyleClass().contains("rep-hero"))) {
             addHeaderDecoration(header);
             return;
         }
@@ -587,6 +674,11 @@ public class DashboardController {
     }
 
     static void addHeaderDecoration(StackPane header) {
+        if (header == null || Boolean.TRUE.equals(header.getProperties().get(HEADER_DECORATION_PROPERTY))) {
+            return;
+        }
+        header.getProperties().put(HEADER_DECORATION_PROPERTY, true);
+
         Pane decoration = new Pane();
         decoration.setMouseTransparent(true);
         decoration.setMinSize(0, 0);
@@ -677,19 +769,15 @@ public class DashboardController {
                         }
                     });
             }
-            if (List.of("kandidati", "instruktori", "casovi", "uplate", "ispiti", "korisnici").contains(pageName)) {
+            if (List.of("kandidati", "instruktori", "casovi", "uplate", "ispiti", "korisnici",
+                    "statistika", "dokumentacija", "izvjestaji").contains(pageName)) {
                 decoratePageHeader(page);
             }
             if (page instanceof Region region) {
                 region.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
                 VBox.setVgrow(region, Priority.ALWAYS);
             }
-            contentArea.setPadding("kandidati".equals(pageName) || "instruktori".equals(pageName)
-                    || "casovi".equals(pageName)
-                    || "uplate".equals(pageName) || "ispiti".equals(pageName)
-                    || "statistika".equals(pageName) || "profil-admin".equals(pageName) || "korisnici".equals(pageName) || "obavijesti".equals(pageName)
-                    ? new Insets(18, 28, 18, 28)
-                    : DEFAULT_CONTENT_PADDING);
+            contentArea.setPadding(DEFAULT_CONTENT_PADDING);
             contentArea.getChildren().setAll(page);
             ThemeManager.install(contentArea.getScene());
             if (navItem != null) {

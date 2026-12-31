@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_vehicles_instructor FOREIGN KEY (instructor_id)
         REFERENCES instructors(instructor_id) ON UPDATE CASCADE ON DELETE SET NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 SET @has_last_service_type = (
     SELECT COUNT(*)

@@ -48,7 +48,7 @@ public class MySQLInstructorDAO implements InstructorDAO {
                     "JOIN users u ON i.user_id = u.user_id ";
     private static final String INSERT_USER =
             "INSERT INTO users (username, password_hash, role_id, is_active) " +
-                    "VALUES (?, ?, 2, TRUE)";
+                    "VALUES (?, ?, (SELECT role_id FROM roles WHERE role_name = 'EMPLOYEE'), TRUE)";
 
     private static final String UPDATE_STATUS =
             "UPDATE users u " +

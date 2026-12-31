@@ -90,8 +90,8 @@ SELECT
     'ACTIVE',
     1800.00
 FROM instructors i
-WHERE i.first_name = 'Demo'
-  AND i.last_name = 'Instruktor'
+         JOIN users u ON u.user_id = i.user_id
+WHERE u.username = 'haris.begic'
   AND NOT EXISTS (
     SELECT 1 FROM candidates
     WHERE jmbg = '0000000000003'

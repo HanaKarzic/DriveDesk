@@ -1375,9 +1375,9 @@
     -fx-text-fill: #FFFFFF;
 }
 
-/* Instruktor: više prostora oko sadržaja i među karticama */
+/* Instruktor: razmak poravnat s ostalim ekranima */
 .payments-body.instructor-mode {
-    -fx-padding: 10px 22px 10px 26px;
+    -fx-padding: 20px 12px 16px 12px;
     -fx-spacing: 14px;
 }
 
@@ -1387,3 +1387,60 @@
 .payments-body.instructor-mode .progress-scroll { -fx-min-height: 94px; -fx-pref-height: 96px; -fx-max-height: 100px; }
 .payments-body.instructor-mode .progress-list-container { -fx-spacing: 16px; }
 .payments-body.instructor-mode .candidate-carousel-card { -fx-padding: 8px 12px; }
+
+.pagination-footer {
+    -fx-padding: 10px 16px;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0 transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+    -fx-background-radius: 0 0 13px 13px;
+}
+
+.pagination-range,
+.pagination-page-size-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #64748B;
+}
+
+.pagination-ellipsis {
+    -fx-padding: 0 3px;
+    -fx-text-fill: #64748B;
+}
+
+.pagination-footer .page-nav,
+.pagination-footer .page-number {
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 7px;
+    -fx-background-radius: 7px;
+    -fx-padding: 0 9px;
+    -fx-font-size: 10.5px;
+    -fx-text-fill: #334155;
+    -fx-cursor: hand;
+}
+
+.pagination-footer .page-number {
+    -fx-min-width: 30px;
+    -fx-pref-width: 30px;
+    -fx-padding: 0;
+}
+
+.pagination-footer .page-nav:hover,
+.pagination-footer .page-number:hover {
+    -fx-background-color: #EEF2FF;
+    -fx-border-color: #A5B4FC;
+    -fx-text-fill: #312E81;
+}
+
+.pagination-footer .page-number.page-active {
+    -fx-background-color: linear-gradient(to right, #4F46E5, #6D28D9);
+    -fx-border-color: transparent;
+    -fx-text-fill: #FFFFFF;
+}
+
+.pagination-footer .page-nav:disabled {
+    -fx-opacity: 0.48;
+    -fx-cursor: default;
+}

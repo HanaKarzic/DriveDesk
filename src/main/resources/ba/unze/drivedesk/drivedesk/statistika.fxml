@@ -230,19 +230,19 @@
                             <Region styleClass="pie-legend-dot, dot-indigo"/>
                             <Label text="Teorija (Testovi)" styleClass="pie-legend-label"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="theoryStatsLabel" text="0 / 0 (—)" styleClass="pie-legend-meta"/>
+                            <Label fx:id="theoryStatsLabel" text="0 / 0 (—)" styleClass="pie-legend-meta, legend-meta-indigo"/>
                         </HBox>
                         <HBox alignment="CENTER_LEFT" spacing="8" styleClass="pie-legend-row">
                             <Region styleClass="pie-legend-dot, dot-emerald"/>
                             <Label text="Prva pomoć" styleClass="pie-legend-label"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="firstAidStatsLabel" text="0 / 0 (—)" styleClass="pie-legend-meta"/>
+                            <Label fx:id="firstAidStatsLabel" text="0 / 0 (—)" styleClass="pie-legend-meta, legend-meta-emerald"/>
                         </HBox>
                         <HBox alignment="CENTER_LEFT" spacing="8" styleClass="pie-legend-row">
-                            <Region styleClass="pie-legend-dot, dot-slate"/>
+                            <Region styleClass="pie-legend-dot, dot-amber"/>
                             <Label text="Vožnja (Praktični dio)" styleClass="pie-legend-label"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="practicalStatsLabel" text="0 / 0 (—)" styleClass="pie-legend-meta"/>
+                            <Label fx:id="practicalStatsLabel" text="0 / 0 (—)" styleClass="pie-legend-meta, legend-meta-amber"/>
                         </HBox>
                     </VBox>
                     <Label fx:id="examFocusLabel" text="Fokus: Nema dovoljno podataka za preporuku." wrapText="true" styleClass="exam-focus-notice"/>

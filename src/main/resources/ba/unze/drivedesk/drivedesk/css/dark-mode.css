@@ -58,7 +58,8 @@
 .dark-mode .settings-body,
 .dark-mode .users-page,
 .dark-mode .ws-root,
-.dark-mode .dialog-pane {
+.dark-mode .dialog-pane,
+.dark-mode.dialog-pane {
     -fx-background-color: #0F172A;
 }
 
@@ -155,7 +156,10 @@
 
 .dark-mode .dialog-pane > .content,
 .dark-mode .dialog-pane > .header-panel,
-.dark-mode .dialog-pane > .button-bar {
+.dark-mode .dialog-pane > .button-bar,
+.dark-mode.dialog-pane > .content,
+.dark-mode.dialog-pane > .header-panel,
+.dark-mode.dialog-pane > .button-bar {
     -fx-background-color: #1E293B;
 }
 
@@ -526,7 +530,9 @@
 .dark-mode .combo-box-popup .list-view,
 .dark-mode .combo-box-popup .list-cell,
 .dark-mode .context-menu,
-.dark-mode .menu-item {
+.dark-mode .menu-item,
+.dark-mode.combo-box-popup,
+.dark-mode.context-menu {
     -fx-background-color: #1E293B;
     -fx-text-fill: #FFFFFF;
     -fx-border-color: #334155;
@@ -540,6 +546,7 @@
 }
 
 .dark-mode .date-picker-popup,
+.dark-mode.date-picker-popup,
 .dark-mode .date-picker-popup .month-year-pane,
 .dark-mode .date-picker-popup .calendar-grid,
 .dark-mode .date-picker-popup .day-cell {
@@ -956,6 +963,95 @@
 .dark-mode .reminder-row-warn {
     -fx-background-color: #B45309;
     -fx-border-color: #F59E0B;
+}
+
+/* JavaFX controls used by filters, dialogs, and profile/settings screens. */
+.dark-mode .list-view,
+.dark-mode .tree-view,
+.dark-mode .tab-pane .tab-header-area,
+.dark-mode .tab-pane .tab-content-area,
+.dark-mode .accordion,
+.dark-mode .titled-pane > .title,
+.dark-mode .titled-pane > .content,
+.dark-mode .spinner,
+.dark-mode .pagination,
+.dark-mode .pagination > .pagination-control,
+.dark-mode .tooltip {
+    -fx-background-color: #1E293B;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .list-cell,
+.dark-mode .tree-cell,
+.dark-mode .tab-pane .tab .tab-label,
+.dark-mode .titled-pane > .title .text,
+.dark-mode .tooltip .label,
+.dark-mode .spinner .text-field,
+.dark-mode .pagination .page-information {
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .list-cell,
+.dark-mode .tree-cell {
+    -fx-background-color: #1E293B;
+    -fx-border-color: transparent transparent #334155 transparent;
+}
+
+.dark-mode .list-cell:filled:hover,
+.dark-mode .tree-cell:hover,
+.dark-mode .tab-pane .tab:hover {
+    -fx-background-color: #263449;
+}
+
+.dark-mode .list-cell:filled:selected,
+.dark-mode .tree-cell:selected,
+.dark-mode .tab-pane .tab:selected,
+.dark-mode .pagination .page:selected {
+    -fx-background-color: #3730A3;
+}
+
+.dark-mode .split-pane-divider {
+    -fx-background-color: #334155;
+}
+
+.dark-mode .slider .track,
+.dark-mode .progress-indicator .indicator {
+    -fx-background-color: #334155;
+}
+
+.dark-mode .pagination-footer {
+    -fx-background-color: #1E293B;
+    -fx-border-color: #334155 transparent transparent transparent;
+}
+
+.dark-mode .pagination-range,
+.dark-mode .pagination-page-size-label,
+.dark-mode .pagination-ellipsis {
+    -fx-text-fill: #CBD5E1;
+}
+
+.dark-mode .pagination-footer .page-nav,
+.dark-mode .pagination-footer .page-number {
+    -fx-background-color: #0F172A;
+    -fx-border-color: #475569;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .pagination-footer .page-nav:hover,
+.dark-mode .pagination-footer .page-number:hover {
+    -fx-background-color: #334155;
+    -fx-border-color: #64748B;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .pagination-footer .page-number.page-active {
+    -fx-background-color: linear-gradient(to right, #4F46E5, #6D28D9);
+    -fx-border-color: transparent;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dark-mode .pagination-footer .page-nav:disabled {
+    -fx-opacity: 0.48;
 }
 
 /* Original DD37 dashboard and account screens: dark theme only. */

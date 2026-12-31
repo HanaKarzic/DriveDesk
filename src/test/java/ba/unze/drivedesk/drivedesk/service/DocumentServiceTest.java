@@ -192,7 +192,7 @@ class DocumentServiceTest {
     }
 
     @Test
-    void seedSystemDocumentsCreatesSixValidBiHPdfsWithoutDuplicates(@TempDir Path tempDir) throws IOException {
+    void seedSystemDocumentsCreatesFourValidBiHPdfsWithoutDuplicates(@TempDir Path tempDir) throws IOException {
         InMemoryDocumentDAO dao = new InMemoryDocumentDAO();
         Path storageDir = tempDir.resolve("documents");
         DocumentService service = new DocumentService(dao, storageDir);
@@ -200,16 +200,14 @@ class DocumentServiceTest {
         int firstSeed = service.seedSystemDocumentsIfMissing();
         int secondSeed = service.seedSystemDocumentsIfMissing();
 
-        assertEquals(6, firstSeed);
+        assertEquals(4, firstSeed);
         assertEquals(0, secondSeed);
-        assertEquals(6, dao.store.size());
+        assertEquals(4, dao.store.size());
         assertEquals(Set.of(
-                "Evidencioni_karton_prakticne_obuke_35_casova_BiH.pdf",
-                "Prijava_za_polaganje_vozackog_ispita_Obrazac_BiH.pdf",
+                "Evidencioni_karton_prakticne_obuke_35_casova.pdf",
+                "Prijava_za_polaganje_ispita_Obrazac_BiH.pdf",
                 "ZOOBS_BiH_Izvod_za_kandidate.pdf",
-                "Pravilnik_o_nacinu_i_uslovima_organizovanja_ispita_BiH.pdf",
-                "Ugovor_o_osposobljavanju_kandidata_BiH.pdf",
-                "Potvrda_o_zavrsenoj_obuci_BiH.pdf"
+                "Pravilnik_o_ispitima_BiH.pdf"
         ), dao.store.stream().map(Document::getFileName)
                 .collect(java.util.stream.Collectors.toSet()));
 

@@ -5,7 +5,7 @@
 
 .dokumentacija-body {
     -fx-background-color: transparent;
-    -fx-padding: 18px 22px 18px 22px;
+    -fx-padding: 0;
 }
 
 /* ========== HERO HEADER BANNER ========== */

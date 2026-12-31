@@ -342,14 +342,15 @@
 }
 
 .donut-value {
-    -fx-text-fill: #1B1A2E;
-    -fx-font-size: 22px;
+    -fx-text-fill: #312E81;
+    -fx-font-size: 25px;
     -fx-font-weight: bold;
 }
 
 .donut-caption {
-    -fx-text-fill: #777B8D;
-    -fx-font-size: 9px;
+    -fx-text-fill: #64748B;
+    -fx-font-size: 9.5px;
+    -fx-font-weight: bold;
 }
 
 /* TABELA ČASOVA - PRAZNO STANJE */

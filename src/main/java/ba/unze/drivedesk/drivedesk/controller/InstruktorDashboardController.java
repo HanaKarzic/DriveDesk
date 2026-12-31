@@ -8,6 +8,8 @@ import ba.unze.drivedesk.drivedesk.dao.LessonDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLCandidateDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLInstructorDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLLessonDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLVehicleDAO;
+import ba.unze.drivedesk.drivedesk.dao.VehicleDAO;
 import ba.unze.drivedesk.drivedesk.model.Candidate;
 import ba.unze.drivedesk.drivedesk.model.CandidateDocumentSummary;
 import ba.unze.drivedesk.drivedesk.model.Document;
@@ -18,6 +20,7 @@ import ba.unze.drivedesk.drivedesk.model.Lesson;
 import ba.unze.drivedesk.drivedesk.model.LessonStatus;
 import ba.unze.drivedesk.drivedesk.model.LessonType;
 import ba.unze.drivedesk.drivedesk.model.User;
+import ba.unze.drivedesk.drivedesk.model.Vehicle;
 import ba.unze.drivedesk.drivedesk.service.DocumentService;
 import ba.unze.drivedesk.drivedesk.service.ExamService;
 import ba.unze.drivedesk.drivedesk.service.UserSession;
@@ -42,7 +45,9 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.ColumnConstraints;
@@ -54,6 +59,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import javafx.scene.shape.SVGPath;
 import javafx.util.Duration;
 
 import java.io.ByteArrayInputStream;
@@ -81,12 +87,14 @@ import ba.unze.drivedesk.drivedesk.controller.SettingsController;
 public class InstruktorDashboardController {
 
     private static final Locale BS_LOCALE = Locale.forLanguageTag("bs-BA");
+    private static final Insets DEFAULT_CONTENT_PADDING = new Insets(24, 30, 40, 30);
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter EXAM_DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy. HH:mm");
 
     private final InstructorDAO instructorDAO = new MySQLInstructorDAO();
     private final CandidateDAO candidateDAO = new MySQLCandidateDAO();
     private final LessonDAO lessonDAO = new MySQLLessonDAO();
+    private final VehicleDAO vehicleDAO = new MySQLVehicleDAO();
     private final ExamService examService = new ExamService();
     private final DocumentService documentService = new DocumentService();
     @FXML private Region notificationDot;
@@ -131,12 +139,20 @@ public class InstruktorDashboardController {
     // Home Panels
     @FXML private VBox todayLessonsList;
     @FXML private VBox todayLessonsEmptyBox;
+    @FXML private ScrollPane todayLessonsScroll;
     @FXML private Label upcomingExamCandidatesSubtitle;
     @FXML private VBox upcomingExamCandidatesList;
     @FXML private VBox upcomingExamCandidatesEmptyBox;
+    @FXML private ScrollPane upcomingExamCandidatesScroll;
     @FXML private Label remindersCountBadge;
     @FXML private VBox remindersContainer;
     @FXML private VBox remindersEmptyBox;
+    @FXML private ScrollPane remindersScroll;
+    @FXML private Label myVehicleName, myVehicleDetails, myVehicleMileage, myVehicleStatus, vehicleMileageFeedback;
+    @FXML private TextField vehicleMileageInput;
+    @FXML private Button vehicleMileageSaveButton;
+    private Vehicle assignedVehicle;
+    private Integer currentInstructorId;
 
     // Medical Preview Modal
     @FXML private StackPane medicalPreviewOverlay;
@@ -170,6 +186,9 @@ public class InstruktorDashboardController {
 
     @FXML
     private void initialize() {
+        if (contentArea != null) {
+            contentArea.setPadding(DEFAULT_CONTENT_PADDING);
+        }
         if (medicalPreviewOverlay != null) {
             medicalPreviewOverlay.setVisible(false);
             medicalPreviewOverlay.setManaged(false);
@@ -253,6 +272,8 @@ public class InstruktorDashboardController {
                 return;
             }
             Instructor instructor = instructorOpt.get();
+            currentInstructorId = instructor.getInstructorId();
+            refreshInstructorVehicle();
             String fullName = (safe(instructor.getFirstName()) + " " + safe(instructor.getLastName())).trim();
             if (!fullName.isEmpty()) {
                 if (headerWelcomeLabel != null) {
@@ -284,25 +305,99 @@ public class InstruktorDashboardController {
                     .filter(l -> l.getLessonStatus() == LessonStatus.COMPLETED)
                     .count();
 
-            LocalDateTime cutoff = LocalDateTime.now().minusHours(1);
-            List<Exam> upcomingExams = myExams.stream()
-                    .filter(e -> e.getStatus() == ExamStatus.SCHEDULED)
-                    .filter(e -> e.getExamDate() == null || !e.getExamDate().isBefore(cutoff))
-                    .sorted(Comparator.comparing(e -> e.getExamDate() != null ? e.getExamDate() : LocalDateTime.MAX))
-                    .toList();
-            if (upcomingExams.isEmpty()) {
-                upcomingExams = myExams.stream()
-                        .filter(e -> e.getStatus() == ExamStatus.SCHEDULED)
-                        .sorted(Comparator.comparing(e -> e.getExamDate() != null ? e.getExamDate() : LocalDateTime.MAX))
-                        .toList();
-            }
+            List<Exam> upcomingExams = upcomingScheduledExams(myExams, today);
 
             updateStatCards(myCandidates.size(), todaysLessons.size(), completedLessons, upcomingExams.size());
             loadMedicalStatuses(currentUser, instructor.getInstructorId(), myCandidates, upcomingExams);
             renderTodayLessons(todaysLessons, candidateById);
             renderUpcomingExamCandidates(upcomingExams, candidateById);
-            renderReminders(upcomingExams);
+            renderReminders(upcomingExams, candidateById);
         } catch (DAOException ignored) {
+        }
+    }
+
+    static List<Exam> upcomingScheduledExams(List<Exam> exams, LocalDate today) {
+        LocalDate referenceDate = today == null ? LocalDate.now() : today;
+        if (exams == null || exams.isEmpty()) {
+            return List.of();
+        }
+        return exams.stream()
+                .filter(exam -> exam != null
+                        && exam.getStatus() == ExamStatus.SCHEDULED
+                        && exam.getExamDate() != null
+                        && !exam.getExamDate().toLocalDate().isBefore(referenceDate))
+                .sorted(Comparator.comparing(Exam::getExamDate))
+                .toList();
+    }
+
+    private void refreshInstructorVehicle() {
+        try {
+            assignedVehicle = vehicleDAO.findByInstructorId(currentInstructorId).stream().findFirst().orElse(null);
+        } catch (RuntimeException exception) {
+            assignedVehicle = null;
+            myVehicleName.setText("Podaci o vozilu nisu dostupni");
+            myVehicleDetails.setText("Provjerite vezu s bazom podataka.");
+            myVehicleMileage.setText("—");
+            myVehicleStatus.setText("Nedostupno");
+            vehicleMileageInput.setDisable(true);
+            vehicleMileageSaveButton.setDisable(true);
+            return;
+        }
+        if (assignedVehicle == null) {
+            myVehicleName.setText("Vozilo nije dodijeljeno");
+            myVehicleDetails.setText("Za dodjelu vozila obratite se administratoru.");
+            myVehicleMileage.setText("—");
+            myVehicleStatus.setText("Nedodijeljeno");
+            vehicleMileageInput.clear();
+            vehicleMileageInput.setDisable(true);
+            vehicleMileageSaveButton.setDisable(true);
+            return;
+        }
+
+        myVehicleName.setText(assignedVehicle.getDisplayName() + " (" + assignedVehicle.getYear() + ")");
+        String registration = assignedVehicle.getRegistrationExpiry() == null
+                ? "Registracija nije unesena"
+                : "Registracija do " + assignedVehicle.getRegistrationExpiry().format(DateTimeFormatter.ofPattern("dd.MM.yyyy."));
+        String service = assignedVehicle.isInService() ? "Na servisu"
+                : assignedVehicle.isServiceDue() ? "Servis je dospio" : "Aktivno";
+        String plate = safe(assignedVehicle.getPlate()).isBlank() ? "Tablice nisu unesene" : assignedVehicle.getPlate();
+        myVehicleDetails.setText(plate + " • " + registration);
+        myVehicleMileage.setText(java.text.NumberFormat.getIntegerInstance(BS_LOCALE)
+                .format(assignedVehicle.getMileage()) + " km");
+        myVehicleStatus.setText(service);
+        vehicleMileageInput.setDisable(false);
+        vehicleMileageSaveButton.setDisable(false);
+        vehicleMileageFeedback.setText(assignedVehicle.isServiceDue() && !assignedVehicle.isInService()
+                ? "Servis je dospio prema kilometraži." : "");
+    }
+
+    @FXML
+    private void saveVehicleMileage() {
+        if (assignedVehicle == null || currentInstructorId == null) return;
+        try {
+            String entered = vehicleMileageInput.getText() == null ? "" : vehicleMileageInput.getText().trim();
+            int mileage = Integer.parseInt(entered);
+            if (mileage <= assignedVehicle.getMileage()) {
+                vehicleMileageFeedback.setText("Nova kilometraža mora biti veća od postojeće.");
+                return;
+            }
+            if (mileage < 0) {
+                vehicleMileageFeedback.setText("Unesite kilometražu veću ili jednaku nuli.");
+                return;
+            }
+            boolean updated = vehicleDAO.updateMileageForInstructor(
+                    assignedVehicle.getVehicleId(), currentInstructorId, mileage);
+            if (!updated) {
+                vehicleMileageFeedback.setText("Kilometraža nije sačuvana. Osvježite podatke i pokušajte ponovo.");
+                return;
+            }
+            vehicleMileageInput.clear();
+            vehicleMileageFeedback.setText("Kilometraža je sačuvana.");
+            refreshInstructorVehicle();
+        } catch (NumberFormatException exception) {
+            vehicleMileageFeedback.setText("Unesite cijeli broj kilometara.");
+        } catch (RuntimeException exception) {
+            vehicleMileageFeedback.setText("Ažuriranje kilometraže nije uspjelo.");
         }
     }
 
@@ -375,10 +470,14 @@ public class InstruktorDashboardController {
         }
         todayLessonsList.getChildren().clear();
         if (lessons.isEmpty()) {
+            todayLessonsScroll.setVisible(false);
+            todayLessonsScroll.setManaged(false);
             todayLessonsEmptyBox.setVisible(true);
             todayLessonsEmptyBox.setManaged(true);
             return;
         }
+        todayLessonsScroll.setVisible(true);
+        todayLessonsScroll.setManaged(true);
         todayLessonsEmptyBox.setVisible(false);
         todayLessonsEmptyBox.setManaged(false);
 
@@ -401,6 +500,11 @@ public class InstruktorDashboardController {
                 case CANCELLED -> "Otkazan";
                 default -> "Zakazan";
             };
+            String statusClass = switch (lesson.getLessonStatus() != null ? lesson.getLessonStatus() : LessonStatus.SCHEDULED) {
+                case COMPLETED -> "schedule-status-completed";
+                case CANCELLED -> "schedule-status-cancelled";
+                default -> "schedule-status-scheduled";
+            };
 
             Label timeLbl = new Label(timeText);
             timeLbl.getStyleClass().add("schedule-row-time");
@@ -409,7 +513,7 @@ public class InstruktorDashboardController {
             Label typeLbl = new Label(typeText);
             typeLbl.getStyleClass().add("schedule-row-text");
             Label statusLbl = new Label(statusText);
-            statusLbl.getStyleClass().add("schedule-row-text");
+            statusLbl.getStyleClass().addAll("schedule-status", statusClass);
 
             row.add(timeLbl, 0, 0);
             row.add(candLbl, 1, 0);
@@ -425,6 +529,8 @@ public class InstruktorDashboardController {
         }
         upcomingExamCandidatesList.getChildren().clear();
         if (upcomingExams.isEmpty()) {
+            upcomingExamCandidatesScroll.setVisible(false);
+            upcomingExamCandidatesScroll.setManaged(false);
             upcomingExamCandidatesEmptyBox.setVisible(true);
             upcomingExamCandidatesEmptyBox.setManaged(true);
             if (upcomingExamCandidatesSubtitle != null) {
@@ -433,6 +539,8 @@ public class InstruktorDashboardController {
             return;
         }
 
+        upcomingExamCandidatesScroll.setVisible(true);
+        upcomingExamCandidatesScroll.setManaged(true);
         upcomingExamCandidatesEmptyBox.setVisible(false);
         upcomingExamCandidatesEmptyBox.setManaged(false);
         if (upcomingExamCandidatesSubtitle != null) {
@@ -452,6 +560,12 @@ public class InstruktorDashboardController {
             String dateStr = exam.getExamDate() != null ? exam.getExamDate().format(EXAM_DATE_FMT) : "Termin na čekanju";
             String typeLabel = exam.getExamType() != null ? exam.getExamType().getBadgeLabel() : "Ispit";
             String catLabel = !safe(exam.getCategoryCode()).isEmpty() ? exam.getCategoryCode() : "B";
+
+            StackPane avatar = new StackPane();
+            avatar.getStyleClass().add("exam-candidate-avatar");
+            Label initials = new Label(candidateInitials(candName));
+            initials.getStyleClass().add("exam-candidate-avatar-text");
+            avatar.getChildren().add(initials);
 
             Label nameLbl = new Label(candName);
             nameLbl.getStyleClass().add("exam-candidate-name");
@@ -475,12 +589,12 @@ public class InstruktorDashboardController {
             medBadge.setOnMouseExited(e -> playScalePulse(medBadge, 1.0));
             medBadge.setOnAction(e -> openMedicalPreviewForCandidate(exam.getCandidateId(), candName));
 
-            row.getChildren().addAll(infoBox, medBadge);
+            row.getChildren().addAll(avatar, infoBox, medBadge);
             upcomingExamCandidatesList.getChildren().add(row);
         }
     }
 
-    private void renderReminders(List<Exam> upcomingExams) {
+    private void renderReminders(List<Exam> upcomingExams, Map<Integer, Candidate> candidateById) {
         if (remindersContainer == null || remindersEmptyBox == null || remindersCountBadge == null) {
             return;
         }
@@ -488,29 +602,39 @@ public class InstruktorDashboardController {
         int count = 0;
 
         for (Exam exam : upcomingExams) {
-            String candName = !safe(exam.getCandidateName()).isEmpty() ? exam.getCandidateName() : "Kandidat";
-            String dateStr = exam.getExamDate() != null ? exam.getExamDate().format(EXAM_DATE_FMT) : "uskoro";
+            Candidate candidate = candidateById.get(exam.getCandidateId());
+            String candName = !safe(exam.getCandidateName()).isEmpty()
+                    ? exam.getCandidateName()
+                    : candidate != null ? (safe(candidate.getFirstName()) + " " + safe(candidate.getLastName())).trim()
+                    : "Kandidat #" + exam.getCandidateId();
+            String dateStr = exam.getExamDate() != null ? exam.getExamDate().format(EXAM_DATE_FMT) : "Termin nije unesen";
             boolean delivered = hasMedicalDelivered(exam.getCandidateId());
 
-            VBox item = new VBox(2);
+            HBox item = new HBox(10);
+            item.setAlignment(Pos.CENTER_LEFT);
             item.getStyleClass().add("reminder-row");
-            if (!delivered) {
-                item.getStyleClass().add("reminder-row-warn");
-                Label title = new Label("Nedostaje ljekarsko: " + candName);
-                title.getStyleClass().add("reminder-title");
-                Label desc = new Label("Ispit zakazan za " + dateStr + " — provjerite dokumentaciju.");
-                desc.getStyleClass().add("reminder-desc");
-                desc.setWrapText(true);
-                item.getChildren().addAll(title, desc);
-            } else {
-                Label title = new Label("Ispit: " + candName);
-                title.getStyleClass().add("reminder-title");
-                Label desc = new Label((exam.getExamType() != null ? exam.getExamType().getDisplayName() : "Ispit")
-                        + " • " + dateStr + " (Ljekarsko dostavljeno)");
-                desc.getStyleClass().add("reminder-desc");
-                desc.setWrapText(true);
-                item.getChildren().addAll(title, desc);
-            }
+            item.getStyleClass().add(delivered ? "reminder-row-exam" : "reminder-row-warn");
+
+            StackPane icon = new StackPane();
+            icon.getStyleClass().addAll("reminder-icon", delivered ? "reminder-icon-calendar" : "reminder-icon-warning");
+            SVGPath iconPath = new SVGPath();
+            iconPath.setContent(delivered
+                    ? "M4 3v3m12-3v3M3 8h14M4 5h12a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1z"
+                    : "M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z");
+            iconPath.getStyleClass().add("reminder-icon-svg");
+            icon.getChildren().add(iconPath);
+
+            String examType = exam.getExamType() != null ? exam.getExamType().getDisplayName() : "Ispit";
+            Label title = new Label(delivered ? "Predstojeći ispit" : "Nedostaje ljekarsko uvjerenje");
+            title.getStyleClass().add("reminder-title");
+            Label candidateLine = new Label(candName + " · " + examType);
+            candidateLine.getStyleClass().add("reminder-candidate");
+            Label dateLine = new Label(dateStr);
+            dateLine.getStyleClass().add("reminder-date");
+            VBox details = new VBox(2, title, candidateLine, dateLine);
+            details.setMinWidth(0);
+            HBox.setHgrow(details, Priority.ALWAYS);
+            item.getChildren().addAll(icon, details);
             item.setOnMouseClicked(e -> openMedicalPreviewForCandidate(exam.getCandidateId(), candName));
             remindersContainer.getChildren().add(item);
             count++;
@@ -518,6 +642,8 @@ public class InstruktorDashboardController {
 
         remindersCountBadge.setText(String.valueOf(count));
         boolean empty = count == 0;
+        remindersScroll.setVisible(!empty);
+        remindersScroll.setManaged(!empty);
         remindersEmptyBox.setVisible(empty);
         remindersEmptyBox.setManaged(empty);
     }
@@ -692,6 +818,15 @@ public class InstruktorDashboardController {
         return value == null ? "" : value.trim();
     }
 
+    private String candidateInitials(String name) {
+        String[] parts = safe(name).split("\\s+");
+        if (parts.length == 0 || parts[0].isBlank()) return "?";
+        String first = parts[0].substring(0, 1);
+        return parts.length > 1 && !parts[parts.length - 1].isBlank()
+                ? (first + parts[parts.length - 1].substring(0, 1)).toUpperCase(BS_LOCALE)
+                : first.toUpperCase(BS_LOCALE);
+    }
+
 
     // Označavanje trenutno aktivne stranice
     private void setActive(HBox selectedItem) {
@@ -767,6 +902,16 @@ public class InstruktorDashboardController {
         loadInstructorPage(
                 "/ba/unze/drivedesk/drivedesk/instruktor/pages/evidencija-casova.fxml"
         );
+    }
+
+    @FXML
+    private void scheduleFromHome() {
+        setActive(navLessons);
+        loadInstructorPage("/ba/unze/drivedesk/drivedesk/instruktor/pages/evidencija-casova.fxml", controller -> {
+            if (controller instanceof InstructorLessonsViewController lessons) {
+                javafx.application.Platform.runLater(lessons::openLessonDialog);
+            }
+        });
     }
 
     @FXML
@@ -912,6 +1057,10 @@ public class InstruktorDashboardController {
             }
 
             Parent page = loader.load();
+            if (!resourcePath.endsWith("/moji-kandidati.fxml")
+                    && !resourcePath.endsWith("/evidencija-casova.fxml")) {
+                DashboardController.decoratePageHeader(page);
+            }
             preparePage.accept(loader.getController());
             contentArea.getChildren().setAll(page);
             ThemeManager.install(contentArea.getScene());

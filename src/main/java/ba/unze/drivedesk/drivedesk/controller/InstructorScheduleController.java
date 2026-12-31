@@ -121,14 +121,13 @@ public class InstructorScheduleController {
         GridPane row = new GridPane();
         row.setHgap(10);
         row.getStyleClass().add("schedule-data-row");
-        for (double width : new double[]{12,13,22,12,13,14,14}) {
+        for (double width : new double[]{12,12,24,12,18,11,11}) {
             ColumnConstraints column = new ColumnConstraints();
             column.setPercentWidth(width);
             row.getColumnConstraints().add(column);
         }
-        String duration = l.getDurationMinutes() == null ? "—" : l.getDurationMinutes() + " min";
         String[] cells = {l.getLessonDate().format(DATE), l.getLessonDate().format(TIME),
-                entry.candidateName(), entry.categoryCode(), duration, status(l.getLessonStatus()),
+                entry.candidateName(), entry.categoryCode(), entry.vehicleName(), status(l.getLessonStatus()),
                 l.getLessonType() == null ? "—" : l.getLessonType() == LessonType.THEORY ? "Teorija" : "Vožnja"};
         for (int i = 0; i < cells.length; i++) {
             Label label = new Label(cells[i]);

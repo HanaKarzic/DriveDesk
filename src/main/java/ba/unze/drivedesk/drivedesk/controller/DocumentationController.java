@@ -1543,6 +1543,7 @@ public class DocumentationController {
                 candidateProgress.setPrefWidth(135);
                 candidateProgress.setPrefHeight(5);
                 candidateProgress.getStyleClass().add("candidate-progress");
+                updateDocumentProgressStyle(candidateProgress, summary.isComplete());
                 VBox textBox = new VBox(3, name, jmbg, candidateProgress);
                 HBox.setHgrow(textBox, Priority.ALWAYS);
 
@@ -1587,6 +1588,7 @@ public class DocumentationController {
         docCountLabel.getStyleClass().removeAll("pill-gray", "pill-green", "pill-orange");
         docCountLabel.getStyleClass().add(summary.isComplete() ? "pill-green" : "pill-orange");
         docProgress.setProgress(total > 0 ? (double) submitted / total : 0.0);
+        updateDocumentProgressStyle(docProgress, summary.isComplete());
 
         checklistContainer.getChildren().clear();
         int idx = 0;
@@ -1667,12 +1669,17 @@ public class DocumentationController {
                 markSubmittedButton.getStyleClass().add(newVal ? "doc-action-submitted" : "doc-action-submit");
                 int subNow = summary.getSubmittedCount();
                 docCountLabel.setText(subNow + " / " + summary.getTotalCount() + " dokumenata");
+                boolean completeNow = summary.isComplete();
+                docCountLabel.getStyleClass().removeAll("pill-gray", "pill-green", "pill-orange");
+                docCountLabel.getStyleClass().add(completeNow ? "pill-green" : "pill-orange");
+                updateDocumentProgressStyle(docProgress, completeNow);
                 double targetProgress = summary.getTotalCount() > 0 ? (double) subNow / summary.getTotalCount() : 0.0;
                 Timeline progressAnimation = new Timeline(new KeyFrame(Duration.millis(260),
                         new KeyValue(docProgress.progressProperty(), targetProgress, Interpolator.EASE_OUT)));
                 progressAnimation.play();
                 try {
                     documentService.saveCandidateDocumentStates(currentUser, summary.getCandidateId(), summary.getItems(), noteField.getText());
+                    renderCandidatesList();
                 } catch (RuntimeException ex) {
                     changing[0] = true;
                     item.setSubmitted(oldVal);
@@ -1685,6 +1692,10 @@ public class DocumentationController {
                     int restored = summary.getSubmittedCount();
                     docCountLabel.setText(restored + " / " + summary.getTotalCount() + " dokumenata");
                     docProgress.setProgress(summary.getTotalCount() > 0 ? (double) restored / summary.getTotalCount() : 0.0);
+                    boolean restoredComplete = summary.isComplete();
+                    docCountLabel.getStyleClass().removeAll("pill-gray", "pill-green", "pill-orange");
+                    docCountLabel.getStyleClass().add(restoredComplete ? "pill-green" : "pill-orange");
+                    updateDocumentProgressStyle(docProgress, restoredComplete);
                     changing[0] = false;
                     showAnimatedToast("Status nije sačuvan", ex.getMessage() == null ? "Provjerite vezu s bazom." : ex.getMessage(), true);
                 }
@@ -1724,13 +1735,21 @@ public class DocumentationController {
         return DocumentCategory.DOKUMENTACIJA_KANDIDATA;
     }
 
+    private void updateDocumentProgressStyle(ProgressBar progressBar, boolean complete) {
+        progressBar.getStyleClass().removeAll("documents-progress-complete", "documents-progress-incomplete");
+        progressBar.getStyleClass().add(complete ? "documents-progress-complete" : "documents-progress-incomplete");
+    }
+
     private void clearSelectedCandidateDetails() {
         selectedCandidateSummary = null;
         candidateAvatarLabel.setText("?");
         candidateNameLabel.setText("Nije odabran kandidat");
         candidateInfoLabel.setText("Odaberite kandidata sa liste da vidite dokumentaciju.");
         docCountLabel.setText("0 / 0 dokumenata");
+        docCountLabel.getStyleClass().removeAll("pill-green", "pill-orange");
+        if (!docCountLabel.getStyleClass().contains("pill-gray")) docCountLabel.getStyleClass().add("pill-gray");
         docProgress.setProgress(0);
+        updateDocumentProgressStyle(docProgress, false);
         checklistContainer.getChildren().clear();
         noteField.clear();
         noteField.setDisable(true);

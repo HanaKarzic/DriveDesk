@@ -8,6 +8,8 @@ import ba.unze.drivedesk.drivedesk.dao.MySQLCandidateDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLExamDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLInstructorDAO;
 import ba.unze.drivedesk.drivedesk.dao.MySQLLessonDAO;
+import ba.unze.drivedesk.drivedesk.dao.MySQLVehicleDAO;
+import ba.unze.drivedesk.drivedesk.dao.VehicleDAO;
 import ba.unze.drivedesk.drivedesk.model.Candidate;
 import ba.unze.drivedesk.drivedesk.model.CandidateCategoryInfo;
 import ba.unze.drivedesk.drivedesk.model.Instructor;
@@ -29,9 +31,10 @@ public class InstructorLessonService {
     private final CandidateDAO candidateDAO = new MySQLCandidateDAO();
     private final LessonDAO lessonDAO = new MySQLLessonDAO();
     private final ExamDAO examDAO = new MySQLExamDAO();
+    private final VehicleDAO vehicleDAO = new MySQLVehicleDAO();
 
     public record LessonEntry(Lesson lesson, String candidateName,
-                              String jmbg, String categoryCode) {}
+                              String jmbg, String categoryCode, String vehicleName) {}
 
     public record Overview(List<LessonEntry> lessons, List<Candidate> activeCandidates) {}
 
@@ -85,6 +88,9 @@ public class InstructorLessonService {
         Map<Integer, Optional<Candidate>> candidates = new HashMap<>();
         Map<Integer, String> categories = new HashMap<>();
         examDAO.findAllCategories().forEach(c -> categories.put(c.categoryId(), c.categoryCode()));
+        String assignedVehicle = vehicleDAO.findByInstructorId(instructorId).stream().findFirst()
+                .map(vehicle -> vehicle.getDisplayName() + " • " + vehicle.getPlate())
+                .orElse("—");
 
         // Cas je istorijski vezan za instruktora koji ga je evidentirao.
         // Ne odbacujemo stare casove arhiviranog ili prerasporedjenog kandidata.
@@ -92,10 +98,12 @@ public class InstructorLessonService {
                 .map(lesson -> {
                     Optional<Candidate> candidate = candidates.computeIfAbsent(
                             lesson.getCandidateId(), candidateDAO::findById);
+                    String vehicle = lesson.getVehicle() == null || lesson.getVehicle().isBlank()
+                            ? assignedVehicle : lesson.getVehicle().trim();
                     return new LessonEntry(lesson,
                             candidate.map(InstructorLessonService::fullName).orElse("Nepoznat kandidat"),
                             candidate.map(Candidate::getJmbg).orElse(""),
-                            categories.getOrDefault(lesson.getCategoryId(), "—"));
+                            categories.getOrDefault(lesson.getCategoryId(), "—"), vehicle);
                 })
                 .toList();
 

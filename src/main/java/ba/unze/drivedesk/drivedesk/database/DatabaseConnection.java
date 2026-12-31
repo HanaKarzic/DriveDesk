@@ -4,13 +4,14 @@ package ba.unze.drivedesk.drivedesk.database;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 
 public class DatabaseConnection {
 
     private static final String URL =
             System.getenv().getOrDefault(
                     "DB_URL",
-                    "jdbc:mysql://localhost:3306/drivedesk_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+                    "jdbc:mysql://localhost:3306/drivedesk_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci"
             );
 
     private static final String USER =
@@ -31,6 +32,11 @@ public class DatabaseConnection {
             );
         }
 
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+        Properties properties = new Properties();
+        properties.setProperty("user", USER);
+        properties.setProperty("password", PASSWORD);
+        properties.setProperty("characterEncoding", "UTF-8");
+        properties.setProperty("connectionCollation", "utf8mb4_unicode_ci");
+        return DriverManager.getConnection(URL, properties);
     }
 }

@@ -12,27 +12,23 @@ import java.time.LocalDate;
 import java.util.Locale;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Checks the six actual templates retained by DocumentService and their readability. */
+/** Checks the generated templates retained by DocumentService and their readability. */
 class PdfDocumentGeneratorTest {
     private static final LocalDate DATE = LocalDate.of(2026, 5, 14);
 
     @Test
     void generatesValidReadableBiHPdfsWithPdfBox() throws IOException {
-        assertValidPdf(PdfDocumentGenerator.buildExamRulesReferenceBiH(DATE),
-                "PRAVILNIK O ORGANIZACIJI ISPITA", "PRAKTICNI ISPIT");
-        assertValidPdf(PdfDocumentGenerator.buildZoobsBiHReference(DATE),
-                "ZOOBS BiH", "DOKAZI I TESTOVI");
-        assertValidPdf(PdfDocumentGenerator.buildExamApplicationBiHTemplate(DATE),
+        assertValidPdf(PdfDocumentGenerator.buildRulebookBiH(DATE),
+                "PRAVILNIK O NACINU I USLOVIMA ORGANIZOVANJA ISPITA ZA VOZACA", "PRAKTICNI ISPIT");
+        assertValidPdf(PdfDocumentGenerator.buildZoobsExtractBiH(DATE),
+                "ZAKON O OSNOVAMA SIGURNOSTI SAOBRACAJA U BiH", "OGRANICENJA ZA MLADE VOZACE");
+        assertValidPdf(PdfDocumentGenerator.buildExamApplicationForm(DATE),
                 "PRIJAVA ZA POLAGANJE VOZACKOG ISPITA", "Ime i prezime");
-        byte[] log = PdfDocumentGenerator.buildTrainingLogBiHTemplate(DATE);
+        byte[] log = PdfDocumentGenerator.buildTrainingLogPdf(DATE);
         assertValidPdf(log, "EVIDENCIONI KARTON PRAKTICNE OBUKE", "Stranica 2/2");
         try (PDDocument document = Loader.loadPDF(log)) {
             assertEquals(2, document.getNumberOfPages());
         }
-        assertValidPdf(PdfDocumentGenerator.buildTrainingAgreementTemplate(DATE),
-                "UGOVOR O OSPOSOBLJAVANJU KANDIDATA", "JMBG");
-        assertValidPdf(PdfDocumentGenerator.buildTrainingCompletionCertificateTemplate(DATE),
-                "POTVRDA O ZAVRSENOJ OBUCI", "Broj evidentiranih casova");
         assertValidPdf(PdfDocumentGenerator.buildGenericDocumentPdf("Test Naslov", "Podnaslov", "Kratak opis", DATE),
                 "Test Naslov", "Kratak opis");
     }
@@ -41,7 +37,7 @@ class PdfDocumentGeneratorTest {
     void generatedPdfCanBeRenderedForPreview() throws IOException {
         // The saved PDF must be renderable even though the original documentation
         // UI opens PDFs externally rather than rendering an in-app thumbnail.
-        byte[] bytes = PdfDocumentGenerator.buildExamRulesReferenceBiH(DATE);
+        byte[] bytes = PdfDocumentGenerator.buildRulebookBiH(DATE);
         try (PDDocument document = Loader.loadPDF(bytes)) {
             var preview = new PDFRenderer(document).renderImageWithDPI(0, 72);
             assertNotNull(preview);

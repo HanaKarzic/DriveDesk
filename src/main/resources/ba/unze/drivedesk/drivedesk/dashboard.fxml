@@ -20,8 +20,10 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.shape.Arc?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
@@ -258,10 +260,10 @@
                             </StackPane>
                         </HBox>
 
-                        <Label text="0" styleClass="stat-value"/>
+                        <Label fx:id="activeCandidatesValue" text="—" styleClass="stat-value"/>
 
                         <HBox alignment="CENTER_LEFT" styleClass="stat-footer">
-                            <Label text="+0 ovog mjeseca" styleClass="stat-badge, badge-purple"/>
+                            <Label fx:id="activeCandidatesNote" text="Podaci se učitavaju" styleClass="stat-badge, badge-purple"/>
                             <Region HBox.hgrow="ALWAYS"/>
                             <StackPane styleClass="spark-box">
                                 <SVGPath styleClass="sparkline, spark-purple"
@@ -306,10 +308,10 @@
                             </StackPane>
                         </HBox>
 
-                        <Label text="0" styleClass="stat-value"/>
+                        <Label fx:id="weeklyExamsValue" text="—" styleClass="stat-value"/>
 
                         <HBox alignment="CENTER_LEFT" styleClass="stat-footer">
-                            <Label text="0 zakazanih • 0 položenih" styleClass="stat-note"/>
+                            <Label fx:id="weeklyExamsNote" text="Podaci se učitavaju" styleClass="stat-note"/>
                             <Region HBox.hgrow="ALWAYS"/>
                             <StackPane styleClass="spark-box">
                                 <SVGPath styleClass="sparkline, spark-orange"
@@ -330,10 +332,10 @@
                             </StackPane>
                         </HBox>
 
-                        <Label text="0 KM" styleClass="stat-value"/>
+                        <Label fx:id="monthlyRevenueValue" text="—" styleClass="stat-value"/>
 
                         <HBox alignment="CENTER_LEFT" styleClass="stat-footer">
-                            <Label text="+0% od prošlog mjeseca" styleClass="stat-badge, badge-green"/>
+                            <Label fx:id="monthlyRevenueNote" text="Uplate u tekućem mjesecu" styleClass="stat-badge, badge-green"/>
                             <Region HBox.hgrow="ALWAYS"/>
                             <StackPane styleClass="spark-box">
                                 <SVGPath styleClass="sparkline, spark-violet"
@@ -351,7 +353,7 @@
                         <ColumnConstraints percentWidth="50" minWidth="0"/>
                     </columnConstraints>
                     <rowConstraints>
-                        <RowConstraints minHeight="215" prefHeight="215" maxHeight="215" vgrow="NEVER"/>
+                        <RowConstraints minHeight="230" prefHeight="230" maxHeight="240" vgrow="NEVER"/>
                         <RowConstraints minHeight="210" prefHeight="210" vgrow="ALWAYS"/>
                     </rowConstraints>
 
@@ -371,7 +373,7 @@
                         </HBox>
 
                         <StackPane VBox.vgrow="ALWAYS" minHeight="0" prefHeight="0">
-                            <LineChart animated="false"
+                            <LineChart fx:id="incomeLessonsChart" animated="false"
                                        createSymbols="false"
                                        legendVisible="false"
                                        horizontalGridLinesVisible="true"
@@ -386,7 +388,7 @@
                                     <NumberAxis forceZeroInRange="true" side="LEFT"/>
                                 </yAxis>
                             </LineChart>
-                            <Label text="Statistika će biti prikazana nakon povezivanja baze podataka."
+                            <Label fx:id="chartEmptyMessage" text="Nema podataka za odabrani period."
                                    styleClass="chart-empty-message"
                                    mouseTransparent="true"/>
                         </StackPane>
@@ -402,22 +404,27 @@
                                     onAction="#openStatisticsFromHome"
                                     styleClass="stats-shortcut-link"/>
                         </HBox>
-                        <HBox alignment="CENTER" spacing="14" VBox.vgrow="ALWAYS">
-                            <StackPane minWidth="112" minHeight="112">
-                                <Circle radius="48" fill="TRANSPARENT"
-                                        styleClass="donut-track" stroke="#E9EAF0" strokeWidth="13"/>
-                                <VBox alignment="CENTER" spacing="1">
-                                    <Label text="0%" styleClass="donut-value"/>
-                                    <Label text="Prolaznost" styleClass="donut-caption"/>
-                                </VBox>
-                            </StackPane>
-                            <VBox spacing="10" alignment="CENTER_LEFT">
-                                <Label text="●  Položili: 0" styleClass="legend-blue"/>
-                                <Label text="●  Pali: 0" styleClass="legend-red"/>
-                                <Label text="●  U toku: 0" styleClass="legend-orange"/>
+                        <StackPane alignment="CENTER" minHeight="132" prefHeight="132" maxHeight="132"
+                                   VBox.vgrow="ALWAYS">
+                            <Pane minWidth="132" prefWidth="132" maxWidth="132"
+                                  minHeight="132" prefHeight="132" maxHeight="132">
+                                <Circle centerX="66" centerY="66" radius="52" fill="TRANSPARENT"
+                                        styleClass="donut-track" stroke="#E8EAF3" strokeWidth="12"/>
+                                <Arc fx:id="passRateArc" centerX="66" centerY="66" radiusX="52" radiusY="52"
+                                     startAngle="90" length="0" fill="TRANSPARENT" stroke="#4F46E5"
+                                     strokeWidth="12" type="OPEN"/>
+                            </Pane>
+                            <VBox alignment="CENTER" spacing="1">
+                                <Label fx:id="passRateValue" text="0%" styleClass="donut-value"/>
+                                <Label text="Prolaznost" styleClass="donut-caption"/>
                             </VBox>
+                        </StackPane>
+                        <HBox alignment="CENTER" spacing="16">
+                            <Label fx:id="passedExamsValue" text="●  Položili: 0" styleClass="legend-blue"/>
+                            <Label fx:id="failedExamsValue" text="●  Pali: 0" styleClass="legend-red"/>
+                            <Label fx:id="scheduledExamsValue" text="●  Zakazani: 0" styleClass="legend-orange"/>
                         </HBox>
-                        <Label text="Nema podataka o ispitima." styleClass="panel-subtitle"/>
+                        <Label fx:id="examStatsMessage" text="Nema podataka o ispitima." styleClass="panel-subtitle"/>
                     </VBox>
 
                     <!-- DANAŠNJI ČASOVI VOŽNJE -->

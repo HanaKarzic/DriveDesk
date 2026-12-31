@@ -259,9 +259,103 @@
 /* Kartice imaju isti bijeli izgled i tanku obojenu gornju ivicu kao
    adminove kartice, ali bez brojčanih statistika. */
 .candidate-page .statistics-row .kpi-card {
-    -fx-min-height: 106px;
-    -fx-pref-height: 106px;
-    -fx-max-height: 106px;
+    -fx-min-height: 82px;
+    -fx-pref-height: 82px;
+    -fx-max-height: 82px;
+    -fx-background-radius: 13px;
+    -fx-border-radius: 13px;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(30, 27, 75, 0.16), 11, 0, 0, 3);
+}
+
+.candidate-page .statistics-row .kpi-card-indigo {
+    -fx-background-color: linear-gradient(to bottom right, #4C1D95, #7C3AED);
+    -fx-border-color: #C4B5FD;
+}
+
+.candidate-page .statistics-row .kpi-card-emerald {
+    -fx-background-color: linear-gradient(to bottom right, #065F46, #059669);
+    -fx-border-color: #A7F3D0;
+}
+
+.candidate-page .statistics-row .kpi-card-amber {
+    -fx-background-color: linear-gradient(to bottom right, #92400E, #B45309);
+    -fx-border-color: #FDE68A;
+}
+
+.candidate-page .statistics-row .kpi-card-rose {
+    -fx-background-color: linear-gradient(to bottom right, #881337, #BE185D);
+    -fx-border-color: #FBCFE8;
+}
+
+.candidate-page .kpi-card-inner {
+    -fx-padding: 9px 12px;
+}
+
+.candidate-page .kpi-label {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.candidate-page .kpi-description {
+    -fx-text-fill: #F8FAFC;
+    -fx-font-size: 10px;
+}
+
+.candidate-page .kpi-icon-circle {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-background-radius: 999px;
+    -fx-border-color: rgba(255, 255, 255, 0.65);
+    -fx-border-radius: 999px;
+}
+
+.candidate-page .kpi-decor-circle {
+    -fx-fill: rgba(255, 255, 255, 0.12);
+}
+
+.candidate-page .kpi-decor-circle-soft {
+    -fx-fill: rgba(255, 255, 255, 0.08);
+}
+
+.candidate-page .candidate-content,
+.candidate-page .kandidati-body,
+.candidate-page .table-card,
+.candidate-page .candidate-list-scroll {
+    -fx-min-width: 0;
+    -fx-max-width: Infinity;
+}
+
+.candidate-page .table-title-row {
+    -fx-padding: 10px 12px;
+    -fx-spacing: 8px;
+}
+
+.candidate-page .hero-main-button {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8px;
+    -fx-border-color: #D8CCF7;
+    -fx-border-radius: 8px;
+    -fx-text-fill: #49308F;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.candidate-page .archive-toggle-button {
+    -fx-background-color: #F1EDFA;
+    -fx-background-radius: 8px;
+    -fx-border-color: #DDD4F4;
+    -fx-border-radius: 8px;
+    -fx-text-fill: #49308F;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.candidate-page .archive-toggle-button,
+.candidate-page .hero-main-button {
+    -fx-min-width: 72px;
+    -fx-padding: 7px 10px;
+    -fx-font-size: 10px;
 }
 
 .candidate-page .filter-helper {

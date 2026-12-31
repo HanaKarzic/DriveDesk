@@ -33,6 +33,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -162,6 +163,7 @@ public class PaymentController {
 
     private final ObservableList<Payment> payments = FXCollections.observableArrayList();
     private List<Payment> allPayments = List.of();
+    private List<Payment> filteredPayments = List.of();
     private List<Candidate> accessibleCandidates = List.of();
     private Map<Integer, Candidate> candidatesById = Map.of();
     private Map<Integer, Instructor> instructorsById = Map.of();
@@ -176,6 +178,8 @@ public class PaymentController {
     private Payment activeReceiptPayment;
     private Integer highlightedPaymentId;
     private Integer selectedInstructorCandidateId;
+    private int paymentsPageIndex;
+    private int paymentsPageSize = 10;
     private boolean updatingAmountField;
     private boolean overlayOpen;
     private boolean initialLoadComplete;
@@ -222,6 +226,11 @@ public class PaymentController {
     @FXML private VBox tableCard;
     @FXML private Label tableHintLabel;
     @FXML private Label paginationInfo;
+    @FXML private Label paymentsPageRangeLabel;
+    @FXML private ComboBox<Integer> paymentsPageSizeSelector;
+    @FXML private HBox paymentsPageButtons;
+    @FXML private Button paymentsPreviousPageButton;
+    @FXML private Button paymentsNextPageButton;
     @FXML private TableView<Payment> paymentsTable;
     @FXML private TableColumn<Payment, Payment> candidateColumn;
     @FXML private TableColumn<Payment, String> instructorColumn;
@@ -293,6 +302,7 @@ public class PaymentController {
         HelloApplication.enhanceButtons(mainPageContent);
         HelloApplication.enhanceButtons(drawerOverlay);
         applyRoundedClip(heroBannerCard, 28);
+        DashboardController.addHeaderDecoration(heroBannerCard);
         applyRoundedClip(kpiTotalCard, 28);
         applyRoundedClip(kpiPendingCard, 28);
         applyRoundedClip(kpiMonthCard, 28);
@@ -300,6 +310,7 @@ public class PaymentController {
         configureKpiCardAnimations();
         configureFilterControls();
         configureTable();
+        configurePagination();
         configureFormControls();
         applyRolePresentation();
         loadPayments();
@@ -347,10 +358,14 @@ public class PaymentController {
             if (!admin) {
                 mainPageContent.getStyleClass().add("instructor-mode");
                 mainPageContent.setSpacing(14);
+                if (instructorProgressSection != null) {
+                    VBox.setMargin(instructorProgressSection, new Insets(8, 0, 0, 0));
+                }
                 if (instructorProgressSection != null) instructorProgressSection.setSpacing(9);
                 if (candidateProgressList != null) candidateProgressList.setSpacing(16);
             } else {
                 mainPageContent.setSpacing(10);
+                if (instructorProgressSection != null) VBox.setMargin(instructorProgressSection, Insets.EMPTY);
             }
         }
         if (roleChipLabel != null) {
@@ -513,6 +528,7 @@ public class PaymentController {
         if (paymentsTable == null) {
             return;
         }
+        paymentsTable.setFixedCellSize(58);
 
         paymentsTable.setRowFactory(table -> new TableRow<>() {
             private boolean pulseRunning;
@@ -705,6 +721,102 @@ public class PaymentController {
         paymentsTable.setItems(payments);
     }
 
+    private void configurePagination() {
+        if (paymentsPageSizeSelector != null) {
+            paymentsPageSizeSelector.setItems(FXCollections.observableArrayList(10, 20, 50));
+            paymentsPageSizeSelector.getSelectionModel().select(Integer.valueOf(paymentsPageSize));
+            paymentsPageSizeSelector.setOnAction(event -> {
+                Integer selectedPageSize = paymentsPageSizeSelector.getValue();
+                if (selectedPageSize != null && selectedPageSize > 0) {
+                    paymentsPageSize = selectedPageSize;
+                    paymentsPageIndex = 0;
+                    showPaymentsPage(0);
+                }
+            });
+        }
+    }
+
+    @FXML
+    private void goToPreviousPaymentsPage() {
+        showPaymentsPage(paymentsPageIndex - 1);
+    }
+
+    @FXML
+    private void goToNextPaymentsPage() {
+        showPaymentsPage(paymentsPageIndex + 1);
+    }
+
+    private void showPaymentsPage(int requestedPage) {
+        int totalRows = filteredPayments.size();
+        int pageCount = Math.max(1, (totalRows + paymentsPageSize - 1) / paymentsPageSize);
+        paymentsPageIndex = Math.max(0, Math.min(requestedPage, pageCount - 1));
+
+        int fromIndex = Math.min(paymentsPageIndex * paymentsPageSize, totalRows);
+        int toIndex = Math.min(fromIndex + paymentsPageSize, totalRows);
+        payments.setAll(filteredPayments.subList(fromIndex, toIndex));
+
+        if (paymentsPageRangeLabel != null) {
+            int rangeStart = totalRows == 0 ? 0 : fromIndex + 1;
+            paymentsPageRangeLabel.setText("Prikaz " + rangeStart + "–" + toIndex + " od " + totalRows + " uplata");
+        }
+        if (paymentsPreviousPageButton != null) {
+            paymentsPreviousPageButton.setDisable(paymentsPageIndex == 0);
+        }
+        if (paymentsNextPageButton != null) {
+            paymentsNextPageButton.setDisable(paymentsPageIndex >= pageCount - 1);
+        }
+        renderPaymentPageButtons(pageCount);
+        resizePaymentsTable(payments.size());
+        updateCounts();
+    }
+
+    private void renderPaymentPageButtons(int pageCount) {
+        if (paymentsPageButtons == null) {
+            return;
+        }
+        paymentsPageButtons.getChildren().clear();
+
+        int start = Math.max(0, Math.min(paymentsPageIndex - 2, pageCount - 5));
+        int end = Math.min(pageCount, start + 5);
+        if (start > 0) {
+            addPaymentsPageButton(0);
+            if (start > 1) addPaginationEllipsis();
+        }
+        for (int page = start; page < end; page++) {
+            addPaymentsPageButton(page);
+        }
+        if (end < pageCount) {
+            if (end < pageCount - 1) addPaginationEllipsis();
+            addPaymentsPageButton(pageCount - 1);
+        }
+    }
+
+    private void addPaymentsPageButton(int pageIndex) {
+        Button pageButton = new Button(Integer.toString(pageIndex + 1));
+        pageButton.getStyleClass().add("page-number");
+        if (pageIndex == paymentsPageIndex) {
+            pageButton.getStyleClass().add("page-active");
+        }
+        pageButton.setOnAction(event -> showPaymentsPage(pageIndex));
+        paymentsPageButtons.getChildren().add(pageButton);
+    }
+
+    private void addPaginationEllipsis() {
+        Label ellipsis = new Label("…");
+        ellipsis.getStyleClass().add("pagination-ellipsis");
+        paymentsPageButtons.getChildren().add(ellipsis);
+    }
+
+    private void resizePaymentsTable(int visibleRows) {
+        if (paymentsTable == null) {
+            return;
+        }
+        double height = visibleRows == 0 ? 260 : 52 + visibleRows * 58.0;
+        paymentsTable.setMinHeight(height);
+        paymentsTable.setPrefHeight(height);
+        paymentsTable.setMaxHeight(height);
+    }
+
     private StackPane createAvatarCircle(Candidate candidate, String fullName, boolean large) {
         String initials;
         int colorKey;
@@ -853,11 +965,11 @@ public class PaymentController {
             applyFilters();
         } catch (DAOException e) {
             allPayments = List.of();
+            filteredPayments = List.of();
             accessibleCandidates = List.of();
-            payments.clear();
+            showPaymentsPage(0);
             updateStatistics(List.of(), List.of());
             renderInstructorProgressCards();
-            updateCounts();
             showInlineBannerError("Uplate nisu učitane: " + e.getMessage());
         }
     }
@@ -1236,9 +1348,10 @@ public class PaymentController {
                 .toList()
                 : accessibleCandidates;
 
-        payments.setAll(filtered);
+        filteredPayments = filtered;
+        paymentsPageIndex = 0;
+        showPaymentsPage(0);
         updateStatistics(filtered, scopedCandidates);
-        updateCounts();
 
         if (initialLoadComplete && paymentsTable != null) {
             FadeTransition tableRefresh = new FadeTransition(Duration.millis(200), paymentsTable);
@@ -2006,7 +2119,7 @@ public class PaymentController {
 
     private void updateCounts() {
         if (paginationInfo != null) {
-            paginationInfo.setText("Prikazano " + payments.size() + " od " + allPayments.size() + " uplata");
+            paginationInfo.setText("Ukupno " + filteredPayments.size() + " uplata");
         }
     }
 

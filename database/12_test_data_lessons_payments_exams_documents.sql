@@ -190,7 +190,10 @@ SELECT
 FROM instructors i
 JOIN users u ON u.user_id = i.user_id
 LEFT JOIN candidates c ON c.instructor_id = i.instructor_id
-WHERE u.username IN ('amila.cehajic', 'demo.instruktor')
+WHERE u.username IN (
+    'amila.cehajic', 'haris.begic', 'lejla.kovacevic',
+    'jasmin.cengic', 'amina.hadzic', 'kenan.saric'
+)
 GROUP BY u.username
 ORDER BY u.username;
 

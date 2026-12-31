@@ -156,19 +156,19 @@
 
                 <columnConstraints>
                     <ColumnConstraints percentWidth="12"/>
-                    <ColumnConstraints percentWidth="13"/>
-                    <ColumnConstraints percentWidth="22"/>
                     <ColumnConstraints percentWidth="12"/>
-                    <ColumnConstraints percentWidth="13"/>
-                    <ColumnConstraints percentWidth="14"/>
-                    <ColumnConstraints percentWidth="14"/>
+                    <ColumnConstraints percentWidth="24"/>
+                    <ColumnConstraints percentWidth="12"/>
+                    <ColumnConstraints percentWidth="18"/>
+                    <ColumnConstraints percentWidth="11"/>
+                    <ColumnConstraints percentWidth="11"/>
                 </columnConstraints>
 
                 <Label text="Datum" GridPane.columnIndex="0"/>
                 <Label text="Vrijeme" GridPane.columnIndex="1"/>
                 <Label text="Kandidat" GridPane.columnIndex="2"/>
                 <Label text="Kategorija" GridPane.columnIndex="3"/>
-                <Label text="Trajanje" GridPane.columnIndex="4"/>
+                <Label text="Vozilo" GridPane.columnIndex="4"/>
                 <Label text="Status" GridPane.columnIndex="5"/>
                 <Label text="Vrsta"
                        GridPane.columnIndex="6"

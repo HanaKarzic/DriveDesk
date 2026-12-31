@@ -87,6 +87,10 @@ public class MySQLVehicleDAO implements VehicleDAO {
     }
     @Override public boolean delete(int id) { return execute("DELETE FROM vehicles WHERE vehicle_id=?", s -> s.setInt(1,id)); }
     @Override public boolean updateMileage(int id,int mileage) { return execute("UPDATE vehicles SET mileage=? WHERE vehicle_id=? AND mileage<=?", s -> {s.setInt(1,mileage);s.setInt(2,id);s.setInt(3,mileage);}); }
+    @Override public boolean updateMileageForInstructor(int id, int instructorId, int mileage) {
+        return execute("UPDATE vehicles SET mileage=? WHERE vehicle_id=? AND instructor_id=? AND mileage<=?",
+                s -> { s.setInt(1, mileage); s.setInt(2, id); s.setInt(3, instructorId); s.setInt(4, mileage); });
+    }
     @Override public boolean markService(int id, String serviceType) { return execute("UPDATE vehicles SET last_service_mileage=mileage,last_service_date=CURRENT_DATE,last_service_type=? WHERE vehicle_id=?", s -> {s.setString(1, "VELIKI".equalsIgnoreCase(serviceType) ? "VELIKI" : "MALI");s.setInt(2,id);}); }
     @Override public boolean renewRegistration(int id, LocalDate expiry) { return execute("UPDATE vehicles SET registration_expiry=? WHERE vehicle_id=?", s -> {s.setDate(1,Date.valueOf(expiry));s.setInt(2,id);}); }
     private boolean execute(String sql, Binder binder) { try(Connection c=DatabaseConnection.getConnection();PreparedStatement s=c.prepareStatement(sql)){binder.bind(s);return s.executeUpdate()>0;}catch(SQLException ex){throw new DAOException("Greška pri ažuriranju vozila.",ex);} }

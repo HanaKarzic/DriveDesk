@@ -430,9 +430,9 @@
     -fx-background-radius: 999px;
 }
 
-.dot-indigo  { -fx-background-color: #4f46e5; }
-.dot-emerald { -fx-background-color: #059669; }
-.dot-slate   { -fx-background-color: #64748b; }
+.dot-indigo  { -fx-background-color: #6366F1; }
+.dot-emerald { -fx-background-color: #10B981; }
+.dot-amber   { -fx-background-color: #F59E0B; }
 
 .pie-legend-label {
     -fx-font-size: 11px;
@@ -446,6 +446,10 @@
     -fx-font-weight: bold;
     -fx-text-fill: #334155;
 }
+
+.legend-meta-indigo { -fx-text-fill: #6366F1; }
+.legend-meta-emerald { -fx-text-fill: #10B981; -fx-font-size: 9px; }
+.legend-meta-amber { -fx-text-fill: #F59E0B; }
 
 /* =========================================
    ROW 4: STRUCTURAL INSTRUCTOR & FINANCIAL WIREFRAME
@@ -754,4 +758,5 @@
     -fx-border-color: rgba(110, 231, 183, 0.6);
     -fx-text-fill: #ECFDF5;
 }
+
 

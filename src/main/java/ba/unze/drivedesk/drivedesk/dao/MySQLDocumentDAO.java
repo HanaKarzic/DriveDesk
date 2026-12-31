@@ -6,6 +6,7 @@ import ba.unze.drivedesk.drivedesk.model.CandidateDocumentSummary;
 import ba.unze.drivedesk.drivedesk.model.Document;
 import ba.unze.drivedesk.drivedesk.model.DocumentCategory;
 import ba.unze.drivedesk.drivedesk.model.DocumentVisibility;
+import ba.unze.drivedesk.drivedesk.service.CandidateDocumentRequirements;
 
 import java.sql.Connection;
 import java.sql.Date;
@@ -161,6 +162,12 @@ public class MySQLDocumentDAO implements DocumentDAO {
     private static final String FIND_CANDIDATES_BASE_SQL = """
             SELECT candidate_id, instructor_id, first_name, last_name, jmbg
             FROM candidates
+            """;
+
+    private static final String FIND_CANDIDATE_CATEGORIES_SQL = """
+            SELECT cc.candidate_id, category.category_code
+            FROM candidate_categories cc
+            JOIN categories category ON category.category_id = cc.category_id
             """;
 
     private static final String FIND_DOC_TYPES_SQL = """
@@ -493,6 +500,15 @@ public class MySQLDocumentDAO implements DocumentDAO {
                 }
             }
 
+            Map<Integer, List<String>> categoryCodesByCandidate = new HashMap<>();
+            try (PreparedStatement stmt = connection.prepareStatement(FIND_CANDIDATE_CATEGORIES_SQL);
+                 ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    categoryCodesByCandidate.computeIfAbsent(rs.getInt("candidate_id"), ignored -> new ArrayList<>())
+                            .add(rs.getString("category_code"));
+                }
+            }
+
             Map<Integer, CandidateDocumentSummary> byCandidate = new LinkedHashMap<>();
             String candSql = instructorIdFilter != null
                     ? FIND_CANDIDATES_BASE_SQL + " WHERE instructor_id = ? ORDER BY last_name, first_name"
@@ -511,8 +527,12 @@ public class MySQLDocumentDAO implements DocumentDAO {
                         summary.setLastName(rs.getString("last_name"));
                         summary.setJmbg(rs.getString("jmbg"));
                         List<CandidateDocumentItem> items = new ArrayList<>();
+                        List<String> categoryCodes = categoryCodesByCandidate.getOrDefault(summary.getCandidateId(), List.of());
                         for (int i = 0; i < typeIds.size(); i++) {
-                            items.add(new CandidateDocumentItem(typeIds.get(i)[0], typeNames.get(i), false, null));
+                            String documentName = typeNames.get(i);
+                            if (CandidateDocumentRequirements.isRequiredForCandidate(documentName, categoryCodes)) {
+                                items.add(new CandidateDocumentItem(typeIds.get(i)[0], documentName, false, null));
+                            }
                         }
                         summary.setItems(items);
                         byCandidate.put(summary.getCandidateId(), summary);

@@ -156,9 +156,9 @@ CREATE TABLE exams (
                        exam_id INT AUTO_INCREMENT PRIMARY KEY,
                        candidate_id INT NOT NULL,
                        category_id INT NOT NULL,
-                       exam_type ENUM('THEORY', 'PRACTICAL') NOT NULL,
+                       exam_type ENUM('THEORY', 'FIRST_AID', 'PRACTICAL') NOT NULL,
                        exam_date DATETIME NOT NULL,
-                       result ENUM('PASSED', 'FAILED') NOT NULL,
+                       result ENUM('PASSED', 'FAILED', 'SCHEDULED') NOT NULL,
                        score DECIMAL(5,2),
 
                        CONSTRAINT fk_exams_candidates

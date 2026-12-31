@@ -2,13 +2,20 @@ package ba.unze.drivedesk.drivedesk.service;
 
 import ba.unze.drivedesk.drivedesk.dao.ExamDAO.CategoryOption;
 import ba.unze.drivedesk.drivedesk.model.Candidate;
+import ba.unze.drivedesk.drivedesk.model.Exam;
+import ba.unze.drivedesk.drivedesk.model.ExamStatus;
 import ba.unze.drivedesk.drivedesk.model.Instructor;
 import ba.unze.drivedesk.drivedesk.model.Lesson;
 import ba.unze.drivedesk.drivedesk.model.LessonStatus;
 import ba.unze.drivedesk.drivedesk.model.LessonType;
+import ba.unze.drivedesk.drivedesk.model.Payment;
+import ba.unze.drivedesk.drivedesk.model.TrainingStatus;
+import ba.unze.drivedesk.drivedesk.model.Vehicle;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -64,6 +71,50 @@ class AdminDashboardServiceTest {
                 List.of(theory), List.of(), List.of(), List.of());
         assertTrue(result.drivingLessons().isEmpty());
         assertEquals(1L, result.scheduledToday());
+    }
+
+    @Test
+    void shouldAggregateDashboardCardsChartsAndDatabaseReminders() {
+        Candidate active = candidate(1, "Amina", "Čengić", "0000000000001", false);
+        active.setTrainingStatus(TrainingStatus.ACTIVE);
+        Candidate archived = candidate(2, "Iva", "Ramić", "0000000000002", true);
+        archived.setTrainingStatus(TrainingStatus.ACTIVE);
+
+        Lesson today = lesson(1, TODAY, 9, LessonType.PRACTICAL, LessonStatus.SCHEDULED);
+        Lesson cancelled = lesson(2, TODAY, 10, LessonType.PRACTICAL, LessonStatus.CANCELLED);
+
+        Exam scheduled = new Exam(1, 1, 1, null, TODAY.plusDays(2).atTime(10, 0), ExamStatus.SCHEDULED, null);
+        scheduled.setCandidateName("Amina Čengić");
+        Exam passed = new Exam(2, 1, 1, null, TODAY.plusDays(1).atTime(11, 0), ExamStatus.PASSED, null);
+        Exam failed = new Exam(3, 1, 1, null, TODAY.plusDays(8).atTime(12, 0), ExamStatus.FAILED, null);
+
+        Payment currentPayment = payment(TODAY.atTime(12, 0), "125.50");
+        Payment previousPayment = payment(TODAY.minusMonths(1).withDayOfMonth(1).atTime(12, 0), "80.00");
+        Vehicle vehicle = new Vehicle();
+        vehicle.setMake("Škoda");
+        vehicle.setModel("Fabia");
+        vehicle.setPlate("A12-K-345");
+        vehicle.setRegistrationExpiry(TODAY.plusDays(15));
+
+        AdminDashboardService.DashboardSummary summary = AdminDashboardService.summarize(TODAY,
+                List.of(active, archived), List.of(today, cancelled), List.of(scheduled, passed, failed),
+                List.of(currentPayment, previousPayment), List.of(vehicle));
+
+        assertEquals(1, summary.activeCandidates());
+        assertEquals(1, summary.lessonsToday());
+        assertEquals(2, summary.examsThisWeek());
+        assertEquals(new BigDecimal("125.50"), summary.monthlyRevenue());
+        assertEquals(1, summary.passedExams());
+        assertEquals(1, summary.failedExams());
+        assertEquals(1, summary.scheduledExams());
+        assertEquals(6, summary.monthlyMetrics().size());
+        assertEquals(1, summary.monthlyMetrics().getLast().lessons());
+        assertEquals(new BigDecimal("125.50"), summary.monthlyMetrics().getLast().revenue());
+        assertEquals(2, summary.reminders().size());
+        assertTrue(summary.reminders().stream().anyMatch(r -> r.title().equals("Predstojeći ispit")
+                && r.detail().contains("Amina Čengić")));
+        assertTrue(summary.reminders().stream().anyMatch(r -> r.title().equals("Registracija ističe")
+                && r.detail().contains("A12-K-345")));
     }
 
     @Test
@@ -136,5 +187,12 @@ class AdminDashboardServiceTest {
 
     private static Lesson lesson(int id, LocalDate date, int hour, LessonType type, LessonStatus status) {
         return new Lesson(id, 1, 2, 3, date.atTime(hour, 0), type, status);
+    }
+
+    private static Payment payment(LocalDateTime date, String amount) {
+        Payment payment = new Payment();
+        payment.setPaymentDate(date);
+        payment.setAmount(new BigDecimal(amount));
+        return payment;
     }
 }

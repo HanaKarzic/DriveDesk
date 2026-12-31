@@ -4,7 +4,7 @@ import java.util.Optional;
 
 public enum ExamType {
     THEORY("Teorija (Testovi)", "Teorija", "THEORY", "exam-type-theory"),
-    FIRST_AID("Prva pomoć", "Prva pomoć", "THEORY", "exam-type-first-aid"),
+    FIRST_AID("Prva pomoć", "Prva pomoć", "FIRST_AID", "exam-type-first-aid"),
     PRACTICAL("Vožnja (Praktični dio)", "Vožnja", "PRACTICAL", "exam-type-practical");
 
     private final String displayName;

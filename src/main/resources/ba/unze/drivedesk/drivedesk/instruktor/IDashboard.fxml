@@ -555,15 +555,20 @@
                                        VBox.vgrow="ALWAYS"
                                        minHeight="0">
 
-                                <ScrollPane fitToWidth="true" styleClass="transparent-scroll" hbarPolicy="NEVER">
+                                <ScrollPane fx:id="todayLessonsScroll" fitToWidth="true" styleClass="transparent-scroll" hbarPolicy="NEVER">
                                     <content>
                                         <VBox fx:id="todayLessonsList" spacing="6"/>
                                     </content>
                                 </ScrollPane>
 
                                 <VBox fx:id="todayLessonsEmptyBox" alignment="CENTER" spacing="7">
-                                    <Label text="Nema zakazanih časova" styleClass="empty-title"/>
-                                    <Label text="Trenutno nema termina za prikaz." styleClass="empty-description"/>
+                                    <StackPane styleClass="empty-state-icon">
+                                        <SVGPath content="M4 3v3m12-3v3M3 8h14M4 5h12a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1z"
+                                                 styleClass="empty-state-svg"/>
+                                    </StackPane>
+                                    <Label text="Nema zakazanih časova za danas" styleClass="empty-title"/>
+                                    <Label text="Zakažite termin kada budete spremni." styleClass="empty-description"/>
+                                    <Button text="+ Zakaži čas" onAction="#scheduleFromHome" styleClass="empty-state-action"/>
                                 </VBox>
 
                             </StackPane>
@@ -597,7 +602,7 @@
                                        VBox.vgrow="ALWAYS"
                                        minHeight="0">
 
-                                <ScrollPane fitToWidth="true" styleClass="transparent-scroll" hbarPolicy="NEVER">
+                                <ScrollPane fx:id="upcomingExamCandidatesScroll" fitToWidth="true" styleClass="transparent-scroll" hbarPolicy="NEVER">
                                     <content>
                                         <VBox fx:id="upcomingExamCandidatesList" spacing="8"/>
                                     </content>
@@ -667,10 +672,25 @@
 
                             </GridPane>
 
-                            <Region VBox.vgrow="ALWAYS"/>
-
-                            <Label text="Brz pristup najčešćim aktivnostima."
-                                   styleClass="empty-description"/>
+                            <HBox styleClass="vehicle-dashboard-card" spacing="12" alignment="CENTER_LEFT">
+                                <VBox spacing="4" HBox.hgrow="ALWAYS" minWidth="0">
+                                    <HBox alignment="CENTER_LEFT" spacing="7">
+                                        <Label text="Moje vozilo" styleClass="vehicle-card-heading"/>
+                                        <Label fx:id="myVehicleStatus" text="—" styleClass="vehicle-status-chip"/>
+                                    </HBox>
+                                    <Label fx:id="myVehicleName" text="Podaci se učitavaju…" styleClass="vehicle-card-name" wrapText="true"/>
+                                    <Label fx:id="myVehicleDetails" text="" styleClass="vehicle-card-details" wrapText="true"/>
+                                </VBox>
+                                <VBox spacing="4" alignment="CENTER_RIGHT">
+                                    <Label text="Kilometraža" styleClass="vehicle-card-details"/>
+                                    <Label fx:id="myVehicleMileage" text="—" styleClass="vehicle-mileage-value"/>
+                                    <HBox spacing="5" alignment="CENTER_RIGHT">
+                                        <TextField fx:id="vehicleMileageInput" promptText="Nova km" styleClass="vehicle-mileage-input" prefWidth="86"/>
+                                        <Button fx:id="vehicleMileageSaveButton" text="Sačuvaj" onAction="#saveVehicleMileage" styleClass="vehicle-save-button"/>
+                                    </HBox>
+                                </VBox>
+                            </HBox>
+                            <Label fx:id="vehicleMileageFeedback" text="" styleClass="vehicle-mileage-feedback" wrapText="true"/>
 
                         </VBox>
 
@@ -694,7 +714,7 @@
 
                             <StackPane styleClass="reminders-panel" VBox.vgrow="ALWAYS">
 
-                                <ScrollPane fitToWidth="true" styleClass="transparent-scroll" hbarPolicy="NEVER">
+                                <ScrollPane fx:id="remindersScroll" fitToWidth="true" styleClass="transparent-scroll" hbarPolicy="NEVER">
                                     <content>
                                         <VBox fx:id="remindersContainer" spacing="7"/>
                                     </content>

@@ -28,10 +28,10 @@
       styleClass="candidate-page"
       stylesheets="@../css/moji-kandidati.css">
 
-    <VBox fx:id="pageContent" styleClass="candidate-content" spacing="16"
+    <VBox fx:id="pageContent" styleClass="candidate-content" spacing="12"
           maxWidth="Infinity" maxHeight="Infinity" minHeight="0">
 
-      <VBox styleClass="kandidati-body" spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
+      <VBox styleClass="kandidati-body" spacing="8" VBox.vgrow="ALWAYS" minHeight="0">
 
         <StackPane fx:id="candidateHero" styleClass="candidate-hero">
           <HBox alignment="CENTER_LEFT" spacing="12" styleClass="hero-content">

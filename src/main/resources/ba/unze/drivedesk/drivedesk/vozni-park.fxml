@@ -12,8 +12,8 @@
         <HBox styleClass="fleet-hero-content" spacing="14" alignment="CENTER_LEFT">
             <VBox spacing="3" HBox.hgrow="ALWAYS">
                 <Label text="UPRAVLJANJE VOZILIMA" styleClass="fleet-kicker"/>
-                <Label text="Vozni park" styleClass="fleet-title"/>
-                <Label text="Vozila, servis, registracije i zaduženja instruktora" styleClass="fleet-subtitle"/>
+                <Label text="Vozni park — pregled vozila po instruktorima" styleClass="fleet-title"/>
+                <Label text="Godište, tablice, registracija, kilometraža i status svakog zaduženog vozila" styleClass="fleet-subtitle"/>
             </VBox>
             <Button text="+ Dodaj vozilo" styleClass="fleet-primary" onAction="#addVehicle"/>
         </HBox>

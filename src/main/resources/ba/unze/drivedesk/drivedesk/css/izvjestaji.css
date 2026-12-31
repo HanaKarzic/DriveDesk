@@ -1,5 +1,6 @@
 .rep-root {
     -fx-background-color: transparent;
+    -fx-padding: 0;
 }
 
 .rep-hero {
